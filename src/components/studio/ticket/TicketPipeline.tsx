@@ -172,14 +172,15 @@ export function TicketPipeline({ tickets }: { tickets: TicketListItem[] }) {
         statuses={FILTER_STATUSES}
       />
 
-      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+      <div className="-mx-4 overflow-x-auto px-4 pb-2 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
+        <div className="flex w-max min-w-full gap-4">
         {columns.map((column) => {
           const isTarget = dropTarget === column.id && draggingNumber != null;
           return (
             <section
               key={column.id}
               className={cn(
-                "flex min-h-[16rem] flex-col rounded-xl border transition-colors",
+                "flex min-h-[16rem] w-[min(90vw,28rem)] shrink-0 flex-col rounded-xl border transition-colors",
                 column.tone.column,
                 isTarget && column.tone.drop,
               )}
@@ -271,6 +272,7 @@ export function TicketPipeline({ tickets }: { tickets: TicketListItem[] }) {
             </section>
           );
         })}
+        </div>
       </div>
 
       <Dialog

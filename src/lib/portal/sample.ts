@@ -249,11 +249,18 @@ const reports: ReportRecord[] = [
   },
 ];
 
-const login: PortalLogin = {
-  id: "sample-login",
-  email: "lena@northwind.example",
-  full_name: "Lena Ortiz",
-};
+const logins: PortalLogin[] = [
+  {
+    id: "sample-login",
+    email: "lena@northwind.example",
+    full_name: "Lena Ortiz",
+  },
+  {
+    id: "sample-login-2",
+    email: "ops@northwind.example",
+    full_name: "Northwind Ops",
+  },
+];
 
 export function sampleDirectory() {
   return {
@@ -309,7 +316,7 @@ export function sampleBundle(id: string) {
     reports: reports.filter((report) => report.client_id === client.id),
     invoices: invoices.filter((invoice) => invoice.client_id === client.id),
     paymentMethods,
-    login: client.id === northwind.id ? login : null,
+    logins: client.id === northwind.id ? logins : [],
     tickets: sampleTickets().filter((ticket) => ticket.client_id === client.id),
     ticketsPending: false,
   };

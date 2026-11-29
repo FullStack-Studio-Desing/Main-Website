@@ -271,11 +271,12 @@ export function parseReport(formData: FormData) {
 export function parseLogin(formData: FormData) {
   const email = raw(formData, "email").toLowerCase();
   const password = String(formData.get("password") ?? "");
+  const full_name = text(raw(formData, "full_name"), 120) || null;
   if (!EMAIL_RE.test(email)) return { error: "Enter a valid login email." };
   if (password && (password.length < 8 || password.length > 72)) {
     return { error: "Passwords need to be 8 to 72 characters." };
   }
-  return { value: { email, password: password || null } };
+  return { value: { email, password: password || null, full_name } };
 }
 
 export function parsePaymentStatus(value: string) {

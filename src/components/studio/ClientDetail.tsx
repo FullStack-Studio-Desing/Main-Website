@@ -5,6 +5,7 @@ import {
   createProject,
   createReport,
   deletePayment,
+  deletePortalLogin,
   savePortalLogin,
 } from "@/lib/portal/actions";
 import { createInvoice } from "@/lib/portal/billing-actions";
@@ -62,7 +63,7 @@ export function ClientDetail({
   reports,
   invoices,
   paymentMethods,
-  login,
+  logins,
   tickets = [],
   ticketsPending = false,
 }: {
@@ -72,7 +73,7 @@ export function ClientDetail({
   reports: ReportRecord[];
   invoices: InvoiceRecord[];
   paymentMethods: PaymentMethodRecord[];
-  login: PortalLogin | null;
+  logins: PortalLogin[];
   tickets?: TicketListItem[];
   ticketsPending?: boolean;
 }) {
@@ -94,7 +95,7 @@ export function ClientDetail({
     { value: "billing", label: "Cards", count: paymentMethods.length },
     { value: "reports", label: "Reports", count: reports.length },
     { value: "support", label: "Support", count: ticketsPending ? undefined : tickets.length },
-    { value: "access", label: "Portal access" },
+    { value: "access", label: "Portal access", count: logins.length },
   ];
 
   return (
@@ -358,22 +359,88 @@ export function ClientDetail({
           </TabSection>
         </TabsContent>
 
-        <TabsContent value="access" className="mt-4">
+        <TabsContent value="access" className="mt-4 space-y-4">
           <SectionCard
-            title="Portal login"
-            description={
-              login
-                ? `${login.email} can sign in and see this plan, its payments, and published reports.`
-                : "Create a login so this client can open their own portal."
-            }
-            className="max-w-xl"
+            title="Portal logins"
+            description="Each person can sign in and see this company’s plan, payments, and published reports."
+            contentClassName={logins.length > 0 ? "p-0" : undefined}
           >
-            <AccessForm
-              action={savePortalLogin.bind(null, client.id)}
-              login={login}
-              defaultEmail={client.email}
-            />
+            {logins.length === 0 ? (
+              <EmptyState
+                icon={<UserRound />}
+                title="No portal logins yet"
+                description="Create one or more logins so people at this company can open their portal."
+              />
+            ) : (
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead className="pl-6">Person</TableHead>
+                    <TableHead className="w-0 pr-6">
+                      <span className="sr-only">Actions</span>
+                    </TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {logins.map((login) => (
+                    <TableRow key={login.id}>
+                      <TableCell className="min-w-[180px] pl-6">
+                        <span className="block font-medium">
+                          {login.full_name || login.email}
+                        </span>
+                        {login.full_name ? (
+                          <span className="block text-xs text-muted-foreground">
+                            {login.email}
+                          </span>
+                        ) : null}
+                      </TableCell>
+                      <TableCell className="pr-6 text-right">
+                        <div className="flex items-center justify-end gap-1">
+                          {real ? (
+                            <>
+                              <FormDialog
+                                trigger="Reset password"
+                                title="Reset password"
+                                description={`Set a new password for ${login.email}.`}
+                                variant="ghost"
+                                size="sm"
+                                showIcon={false}
+                              >
+                                <AccessForm
+                                  action={savePortalLogin.bind(null, client.id)}
+                                  login={login}
+                                />
+                              </FormDialog>
+                              <ConfirmForm
+                                label="Remove"
+                                message={`Remove portal access for ${login.email}? They will not be able to sign in.`}
+                                action={deletePortalLogin.bind(null, client.id, login.id)}
+                              />
+                            </>
+                          ) : null}
+                        </div>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            )}
           </SectionCard>
+
+          {real ? (
+            <SectionCard
+              title="Add login"
+              description="Create another person who can sign in to this company’s portal."
+              className="max-w-xl"
+            >
+              <AccessForm
+                action={savePortalLogin.bind(null, client.id)}
+                login={null}
+                defaultEmail={logins.length === 0 ? client.email : undefined}
+                defaultName={logins.length === 0 ? client.contact_name : undefined}
+              />
+            </SectionCard>
+          ) : null}
         </TabsContent>
       </HashTabs>
     </div>

@@ -6,6 +6,7 @@ import { AdminTicketList } from "@/components/studio/ticket/AdminTicketList";
 import { EmptyState, SectionCard, StatCard, StatusBadge } from "@/components/studio/ui";
 import type { TicketListItem } from "@/lib/portal/types";
 import { BillingPanel, billingTotals } from "@/components/studio/project/BillingPanel";
+import { ContractsPanel } from "@/components/studio/project/ContractsPanel";
 import { ProjectProgress } from "@/components/studio/project/ProjectProgress";
 import { TaskBoard } from "@/components/studio/project/TaskBoard";
 import { UpdateTimeline, UpdateTimelineItem } from "@/components/studio/project/UpdateTimeline";
@@ -26,13 +27,14 @@ export function ProjectWorkspace({
   tickets?: TicketListItem[];
   ticketsPending?: boolean;
 }) {
-  const { project, tasks, updates, invoices, payments, tasksReady } = workspace;
+  const { project, tasks, updates, invoices, payments, contracts, tasksReady, contractsReady } =
+    workspace;
   const progress = taskProgress(tasks);
   const totals = billingTotals(project, invoices, payments);
 
   return (
     <Tabs defaultValue="overview" className="mt-8">
-      <TabsList className="grid h-auto w-full grid-cols-3 gap-1 sm:grid-cols-5 sm:inline-flex sm:w-auto sm:gap-0">
+      <TabsList className="grid h-auto w-full grid-cols-3 gap-1 sm:grid-cols-6 sm:inline-flex sm:w-auto sm:gap-0">
         <TabsTrigger value="overview" className="px-2 sm:px-3">Overview</TabsTrigger>
         <TabsTrigger value="tasks" className="px-2 sm:px-3">
           Tasks
@@ -47,6 +49,14 @@ export function ProjectWorkspace({
           {updates.length > 0 ? (
             <span className="ml-1.5 hidden tabular-nums text-muted-foreground sm:inline">
               {updates.length}
+            </span>
+          ) : null}
+        </TabsTrigger>
+        <TabsTrigger value="contracts" className="px-2 sm:px-3">
+          Contracts
+          {contractsReady && contracts.length > 0 ? (
+            <span className="ml-1.5 hidden tabular-nums text-muted-foreground sm:inline">
+              {contracts.length}
             </span>
           ) : null}
         </TabsTrigger>
@@ -121,6 +131,17 @@ export function ProjectWorkspace({
           <UpdatesFeed projectId={project.id} updates={updates} />
         ) : (
           <MigrationNotice />
+        )}
+      </TabsContent>
+
+      <TabsContent value="contracts" className="mt-6">
+        {contractsReady ? (
+          <ContractsPanel projectId={project.id} contracts={contracts} />
+        ) : (
+          <MigrationNotice
+            subject="Project contracts are not installed yet"
+            migration="20261129120000_project_contracts.sql"
+          />
         )}
       </TabsContent>
 

@@ -3,6 +3,10 @@ import Link from "next/link";
 import { FileText, FolderKanban, LifeBuoy, Plus, Users, Wallet } from "lucide-react";
 import { Blocked, PreviewNote, QueryError } from "@/components/studio/Blocked";
 import {
+  GoogleCalendarCard,
+  type CalendarCardState,
+} from "@/components/studio/GoogleCalendarCard";
+import {
   EmptyState,
   PageIntro,
   SectionCard,
@@ -40,6 +44,20 @@ import type {
   TicketListItem,
 } from "@/lib/portal/types";
 import { ticketWaitingLabel } from "@/components/studio/ticket/waiting-label";
+import {
+  calendarGridRange,
+  calendarListRange,
+  calendarWeekRange,
+  formatCalendarMonthKey,
+  parseCalendarMonth,
+  parseCalendarView,
+  parseCalendarWeekStart,
+  type CalendarView,
+} from "@/lib/portal/calendar-grid";
+import {
+  isGoogleCalendarConfigured,
+  listUpcomingGoogleEvents,
+} from "@/server/google/calendar";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
@@ -48,8 +66,29 @@ export const metadata: Metadata = {
 
 const DUE_SOON_DAYS = 14;
 
-export default async function AdminOverviewPage() {
+type PageProps = {
+  searchParams?: Promise<{
+    calendar?: string;
+    reason?: string;
+    cal?: string;
+    calWeek?: string;
+    calView?: string;
+  }>;
+};
+
+export default async function AdminOverviewPage({ searchParams }: PageProps) {
   const session = await requireAdmin();
+  const params = searchParams ? await searchParams : {};
+  const month = parseCalendarMonth(params.cal);
+  const monthKey = formatCalendarMonthKey(month.year, month.month);
+  const weekKey = parseCalendarWeekStart(params.calWeek);
+  const calendarView = parseCalendarView(params.calView);
+  const calendarNotice =
+    params.calendar === "connected"
+      ? "connected"
+      : params.calendar === "error"
+        ? `error:${params.reason || "unknown"}`
+        : null;
 
   if (session.kind !== "ready") {
     if (session.kind === "unconfigured" && showPreview()) {
@@ -76,6 +115,10 @@ export default async function AdminOverviewPage() {
               ticketInbox={previewCounts.open + previewCounts.awaitingStudio}
               ticketAwaitingStudio={previewCounts.awaitingStudio}
               openTickets={openTickets}
+              calendar={{ status: "not_configured" }}
+              calendarMonthKey={monthKey}
+              calendarWeekKey={weekKey}
+              calendarView={calendarView}
             />
           </div>
         </>
@@ -84,15 +127,23 @@ export default async function AdminOverviewPage() {
     return <Blocked session={session} />;
   }
 
-  const [clientsResult, paymentsResult, projectsResult, invoicesResult, countsResult, ticketsResult] =
-    await Promise.all([
-      listClients(),
-      listPayments(),
-      listProjects(),
-      listInvoices(),
-      ticketCounts({}),
-      listAdminTickets({ status: "open_inbox", limit: 50 }),
-    ]);
+  const [
+    clientsResult,
+    paymentsResult,
+    projectsResult,
+    invoicesResult,
+    countsResult,
+    ticketsResult,
+    calendarResult,
+  ] = await Promise.all([
+    listClients(),
+    listPayments(),
+    listProjects(),
+    listInvoices(),
+    ticketCounts({}),
+    listAdminTickets({ status: "open_inbox", limit: 50 }),
+    loadCalendarState(session.userId, calendarView, month.year, month.month, weekKey),
+  ]);
   if (!clientsResult.ok) return <QueryError reason={clientsResult.reason} />;
   if (!paymentsResult.ok) return <QueryError reason={paymentsResult.reason} />;
 
@@ -118,8 +169,45 @@ export default async function AdminOverviewPage() {
       ticketAwaitingStudio={ticketAwaitingStudio}
       openTickets={openTickets}
       ticketsPending={!ticketsReady}
+      calendar={calendarResult}
+      calendarNotice={calendarNotice}
+      calendarMonthKey={monthKey}
+      calendarWeekKey={weekKey}
+      calendarView={calendarView}
     />
   );
+}
+
+async function loadCalendarState(
+  userId: string,
+  view: CalendarView,
+  year: number,
+  month: number,
+  weekKey: string,
+): Promise<CalendarCardState> {
+  if (!isGoogleCalendarConfigured()) return { status: "not_configured" };
+  const range =
+    view === "week"
+      ? calendarWeekRange(weekKey)
+      : view === "list"
+        ? calendarListRange(45)
+        : calendarGridRange(year, month);
+  const result = await listUpcomingGoogleEvents(userId, {
+    timeMin: range.timeMin,
+    timeMax: range.timeMax,
+    max: view === "list" ? 100 : 150,
+  });
+  if (result.ok) {
+    return {
+      status: "connected",
+      googleEmail: result.connection.googleEmail,
+      events: result.events,
+    };
+  }
+  if (result.reason === "not_connected") return { status: "not_connected" };
+  if (result.reason === "not_configured") return { status: "not_configured" };
+  if (result.reason === "schema") return { status: "schema" };
+  return { status: "error", message: result.message };
 }
 
 /** Awaiting studio first, then oldest activity. */
@@ -153,6 +241,11 @@ function Overview({
   ticketAwaitingStudio = 0,
   openTickets = [],
   ticketsPending = false,
+  calendar,
+  calendarNotice = null,
+  calendarMonthKey,
+  calendarWeekKey,
+  calendarView = "month",
 }: {
   stats: DirectoryStats;
   clients: ClientListItem[];
@@ -165,6 +258,11 @@ function Overview({
   ticketAwaitingStudio?: number;
   openTickets?: TicketListItem[];
   ticketsPending?: boolean;
+  calendar: CalendarCardState;
+  calendarNotice?: string | null;
+  calendarMonthKey: string;
+  calendarWeekKey: string;
+  calendarView?: CalendarView;
 }) {
   const today = todayISO();
   const recentPayments = payments.slice(0, 6);
@@ -243,6 +341,14 @@ function Overview({
           icon={<LifeBuoy />}
         />
       </div>
+
+      <GoogleCalendarCard
+        state={calendar}
+        notice={calendarNotice}
+        monthKey={calendarMonthKey}
+        weekKey={calendarWeekKey}
+        view={calendarView}
+      />
 
       <div className="grid gap-6 lg:grid-cols-2">
         <SectionCard

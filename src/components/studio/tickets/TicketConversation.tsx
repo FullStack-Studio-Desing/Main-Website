@@ -32,6 +32,7 @@ import {
   useTicketAttachments,
   type TicketAttachments,
 } from "./TicketAttachmentPicker";
+import { TicketTimeTracker } from "./TicketTimeTracker";
 
 function linkify(text: string) {
   const urlRe = /(https?:\/\/[^\s]+)/g;
@@ -200,6 +201,8 @@ export function TicketConversation({
 }) {
   const router = useRouter();
   const { ticket, messages } = detail;
+  const timeSessions = detail.timeSessions ?? [];
+  const timeTotalSeconds = detail.timeTotalSeconds ?? 0;
   const boundReply = useMemo(() => replyToTicket.bind(null, ticket.number), [ticket.number]);
   const boundAdmin = useMemo(() => adminReply.bind(null, ticket.number), [ticket.number]);
   const [replyState, replyAction, replyPending] = useActionState(boundReply, null);
@@ -304,44 +307,54 @@ export function TicketConversation({
             </div>
 
             {mode === "admin" ? (
-              <div className="space-y-3 border-t pt-4">
-                <h2 className="text-sm font-medium">Internal notes</h2>
-                {internalNotes.length === 0 ? (
-                  <p className="text-sm text-muted-foreground">No internal notes yet.</p>
-                ) : (
-                  <div className="space-y-3">
-                    {internalNotes.map((message) => (
-                      <MessageLine key={message.id} message={message} perspective="admin" />
-                    ))}
-                  </div>
-                )}
-                <form action={adminAction} className="space-y-2">
-                  <input type="hidden" name="kind" value="internal_note" />
-                  <div className="relative">
-                    <Textarea
-                      name="body"
-                      rows={1}
-                      required
-                      placeholder="Add an internal note…"
-                      className="min-h-0 resize-none py-2.5 pr-11"
-                    />
-                    <Button
-                      type="submit"
-                      size="icon"
-                      variant="ghost"
-                      disabled={adminPending}
-                      className="absolute right-1 top-1/2 size-8 -translate-y-1/2 text-foreground"
-                      aria-label={adminPending ? "Saving note" : "Save note"}
-                    >
-                      {adminPending ? (
-                        <Loader2 className="size-4 animate-spin" />
-                      ) : (
-                        <SendHorizontal className="size-4" />
-                      )}
-                    </Button>
-                  </div>
-                </form>
-              </div>
+              <>
+                <div className="space-y-3 border-t pt-4">
+                  <TicketTimeTracker
+                    ticketNumber={ticket.number}
+                    sessions={timeSessions}
+                    totalSeconds={timeTotalSeconds}
+                    onUpdated={onUpdated}
+                  />
+                </div>
+                <div className="space-y-3 border-t pt-4">
+                  <h2 className="text-sm font-medium">Internal notes</h2>
+                  {internalNotes.length === 0 ? (
+                    <p className="text-sm text-muted-foreground">No internal notes yet.</p>
+                  ) : (
+                    <div className="space-y-3">
+                      {internalNotes.map((message) => (
+                        <MessageLine key={message.id} message={message} perspective="admin" />
+                      ))}
+                    </div>
+                  )}
+                  <form action={adminAction} className="space-y-2">
+                    <input type="hidden" name="kind" value="internal_note" />
+                    <div className="relative">
+                      <Textarea
+                        name="body"
+                        rows={1}
+                        required
+                        placeholder="Add an internal note…"
+                        className="min-h-0 resize-none py-2.5 pr-11"
+                      />
+                      <Button
+                        type="submit"
+                        size="icon"
+                        variant="ghost"
+                        disabled={adminPending}
+                        className="absolute right-1 top-1/2 size-8 -translate-y-1/2 text-foreground"
+                        aria-label={adminPending ? "Saving note" : "Save note"}
+                      >
+                        {adminPending ? (
+                          <Loader2 className="size-4 animate-spin" />
+                        ) : (
+                          <SendHorizontal className="size-4" />
+                        )}
+                      </Button>
+                    </div>
+                  </form>
+                </div>
+              </>
             ) : null}
           </div>
         </section>
@@ -413,6 +426,17 @@ export function TicketConversation({
                 <br />
                 <StatusBadge status={ticket.status} className="mt-1" />
               </div>
+              {mode === "admin" ? (
+                <TicketTimeTracker
+                  ticketNumber={ticket.number}
+                  sessions={timeSessions}
+                  totalSeconds={timeTotalSeconds}
+                  onUpdated={() => {
+                    router.refresh();
+                    onUpdated?.();
+                  }}
+                />
+              ) : null}
               {mode === "client" && ticket.status === "awaiting_client" ? (
                 <Button
                   type="button"
