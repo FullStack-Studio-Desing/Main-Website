@@ -69,6 +69,7 @@ export function StudioShell({
   pathname: initialPathname,
   email,
   preview = false,
+  wide = false,
   children,
 }: {
   homeHref: string;
@@ -76,6 +77,8 @@ export function StudioShell({
   pathname: string;
   email?: string;
   preview?: boolean;
+  /** Wider main column (admin CRM). */
+  wide?: boolean;
   children: ReactNode;
 }) {
   // The layout's pathname is frozen at first render; usePathname tracks client navigation.
@@ -104,7 +107,12 @@ export function StudioShell({
             <AccountMenu email={email} preview={preview} homeHref={homeHref} variant="header" />
           </div>
         </header>
-        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
+        <main
+          className={cn(
+            "mx-auto w-full flex-1 px-4 py-6 sm:px-6 sm:py-8 lg:px-8",
+            wide ? "max-w-[90rem]" : "max-w-6xl",
+          )}
+        >
           {children}
         </main>
       </div>

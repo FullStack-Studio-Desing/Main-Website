@@ -72,9 +72,15 @@
   --radius: 0.5rem;
   color: hsl(var(--foreground));
   background: hsl(var(--background));
+  color-scheme: light;
 }
 
-/* Dark mode only affects admin/portal shells, not the marketing site. */
+/*
+ * Dark mode: set tokens on html.dark so portaled UI (dialogs, menus, toasts,
+ * selects) inherits them even when rendered outside .studio-app.
+ * Brand --color-* vars stay unchanged so the marketing site keeps its look.
+ */
+html.dark,
 html.dark .studio-app {
   --background: 0 0% 7%;
   --foreground: 0 0% 98%;
@@ -84,17 +90,21 @@ html.dark .studio-app {
   --popover-foreground: 0 0% 98%;
   --primary: 0 0% 98%;
   --primary-foreground: 0 0% 9%;
-  --secondary: 0 0% 14%;
+  --secondary: 0 0% 16%;
   --secondary-foreground: 0 0% 98%;
   --muted: 0 0% 14%;
-  --muted-foreground: 0 0% 64%;
-  --accent: 0 0% 14%;
+  --muted-foreground: 0 0% 65%;
+  --accent: 0 0% 16%;
   --accent-foreground: 0 0% 98%;
-  --destructive: 0 62% 45%;
+  --destructive: 0 72% 51%;
   --destructive-foreground: 0 0% 98%;
-  --border: 0 0% 18%;
-  --input: 0 0% 18%;
+  --border: 0 0% 20%;
+  --input: 0 0% 20%;
   --ring: 0 0% 83%;
+}
+
+html.dark .studio-app {
+  color-scheme: dark;
 }
 
 @layer base {
@@ -103,6 +113,12 @@ html.dark .studio-app {
   ::before,
   ::after {
     --tw-ring-color: rgb(217 222 202 / 0.9);
+  }
+
+  html.dark *,
+  html.dark ::before,
+  html.dark ::after {
+    --tw-ring-color: rgb(212 212 212 / 0.45);
   }
 
   * {

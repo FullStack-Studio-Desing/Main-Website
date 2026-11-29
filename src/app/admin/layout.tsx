@@ -49,6 +49,7 @@ export default async function AdminLayout({
       email={session.kind === "ready" ? session.email : undefined}
       preview={session.kind === "unconfigured"}
       nav={navItems}
+      wide
     >
       {children}
       <Toaster position="top-right" />
