@@ -30,8 +30,12 @@ export type TicketStatus =
   | "awaiting_studio"
   | "awaiting_client"
   | "in_progress"
+  | "blocked"
   | "resolved"
   | "closed";
+
+/** Admin support board columns. */
+export type TicketPipelineColumn = "not_started" | "working" | "blocked" | "resolved";
 export type TicketPriority = "low" | "normal" | "high" | "urgent";
 export type TicketCategory =
   | "bug"

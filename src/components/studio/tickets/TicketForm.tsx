@@ -10,17 +10,11 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent } from "@/components/ui/card";
 import type { ProjectRecord } from "@/lib/portal/types";
-import { TicketAttachmentPicker, useTicketAttachments } from "./TicketAttachmentPicker";
-
-const categories = [
-  "bug",
-  "change_request",
-  "question",
-  "content_update",
-  "billing",
-  "account",
-  "other",
-] as const;
+import {
+  TicketAttachButton,
+  TicketAttachmentList,
+  useTicketAttachments,
+} from "./TicketAttachmentPicker";
 
 export function TicketForm({ projects }: { projects: ProjectRecord[] }) {
   const router = useRouter();
@@ -73,38 +67,33 @@ export function TicketForm({ projects }: { projects: ProjectRecord[] }) {
               ))}
             </select>
           </Field>
-          <Field label="Category">
-            <select
-              name="category"
-              defaultValue="question"
-              className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm capitalize"
-            >
-              {categories.map((value) => (
-                <option key={value} value={value}>
-                  {value.replace(/_/g, " ")}
-                </option>
-              ))}
-            </select>
-          </Field>
           <Field label="Title">
             <Input name="title" required maxLength={140} placeholder="Short summary" />
           </Field>
-          <Field label="Description" hint="Include steps, links, or what you expected.">
-            <Textarea name="description" required rows={6} className="min-h-[8rem]" />
-          </Field>
-          <Field label="Priority">
-            <select
-              name="priority"
-              defaultValue="normal"
-              className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+          <Field label="Description" hint="Drop files on this field or use the paperclip.">
+            <div
+              className="relative"
+              onDragOver={(event) => {
+                event.preventDefault();
+              }}
+              onDrop={(event) => {
+                event.preventDefault();
+                if (!busy && event.dataTransfer.files.length) attachments.add(event.dataTransfer.files);
+              }}
             >
-              <option value="low">Low</option>
-              <option value="normal">Normal</option>
-              <option value="high">High</option>
-            </select>
-          </Field>
-          <Field label="Attachments" hint="Screenshots, PDFs, documents or short videos.">
-            <TicketAttachmentPicker attachments={attachments} disabled={busy} />
+              <Textarea
+                name="description"
+                required
+                rows={6}
+                className="min-h-[8rem] pb-10 pl-10"
+              />
+              <TicketAttachButton
+                attachments={attachments}
+                disabled={busy}
+                className="absolute bottom-2 left-2"
+              />
+            </div>
+            <TicketAttachmentList attachments={attachments} disabled={busy} />
           </Field>
           <Button type="submit" disabled={busy}>
             {attachments.uploading ? "Uploading files…" : pending ? "Opening…" : "Open ticket"}

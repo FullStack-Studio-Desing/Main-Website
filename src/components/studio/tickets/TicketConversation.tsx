@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { FileText } from "lucide-react";
+import { FileText, Loader2, SendHorizontal } from "lucide-react";
 import { useActionState, useEffect, useMemo, useRef } from "react";
 import { toast } from "sonner";
 import {
@@ -26,7 +26,9 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 import {
-  TicketAttachmentPicker,
+  TicketAttachButton,
+  TicketAttachmentList,
+  TicketChatDropZone,
   useTicketAttachments,
   type TicketAttachments,
 } from "./TicketAttachmentPicker";
@@ -101,7 +103,11 @@ function AttachmentList({ files }: { files: FileLink[] }) {
 }
 
 /** Uploads picked files after a reply is saved, then refreshes the thread. */
-function useReplyUploads(state: TicketActionState, files: TicketAttachments) {
+function useReplyUploads(
+  state: TicketActionState,
+  files: TicketAttachments,
+  onUpdated?: () => void,
+) {
   const router = useRouter();
   const handled = useRef<TicketActionState>(null);
 
@@ -113,21 +119,31 @@ function useReplyUploads(state: TicketActionState, files: TicketAttachments) {
       return;
     }
     if (!state.notice) return;
+    const finish = () => {
+      router.refresh();
+      onUpdated?.();
+    };
     if (!files.count || !state.ticketId || !state.messageId) {
       toast.success(state.notice);
-      router.refresh();
+      finish();
       return;
     }
     void files.upload(state.ticketId, state.messageId).then((result) => {
       if (result.failed) toast.warning(`${result.failed} file(s) failed to upload. Try attaching them again.`);
       else toast.success(state.notice);
       files.clear();
-      router.refresh();
+      finish();
     });
-  }, [state, files, router]);
+  }, [state, files, router, onUpdated]);
 }
 
-function MessageLine({ message }: { message: MessageWithFiles }) {
+function MessageLine({
+  message,
+  perspective = "client",
+}: {
+  message: MessageWithFiles;
+  perspective?: "client" | "admin";
+}) {
   if (message.kind === "event") {
     const event = message.event;
     const to = event && typeof event.to === "string" ? event.to.replace(/_/g, " ") : "updated";
@@ -138,8 +154,16 @@ function MessageLine({ message }: { message: MessageWithFiles }) {
     );
   }
 
-  const mine = message.author_role === "client";
+  const fromClient = message.author_role === "client";
+  const mine = perspective === "client" ? fromClient : !fromClient;
   const internal = message.kind === "internal_note";
+  const label = internal
+    ? "Internal note · only the studio sees this"
+    : fromClient
+      ? perspective === "admin"
+        ? "Client"
+        : "You"
+      : message.author_name ?? "FullStack Studio";
 
   return (
     <div
@@ -151,12 +175,7 @@ function MessageLine({ message }: { message: MessageWithFiles }) {
       )}
     >
       <p className="text-xs text-muted-foreground">
-        {internal
-          ? "Internal note · only the studio sees this"
-          : mine
-            ? "You"
-            : message.author_name ?? "FullStack Studio"}{" "}
-        · {formatDate(message.created_at)}
+        {label} · {formatDate(message.created_at)}
       </p>
       {message.body ? <p className="mt-2 whitespace-pre-line break-words">{linkify(message.body)}</p> : null}
       {message.attachments?.length ? <AttachmentList files={message.attachments} /> : null}
@@ -168,10 +187,16 @@ export function TicketConversation({
   detail,
   backHref,
   mode,
+  embedded = false,
+  onUpdated,
 }: {
   detail: TicketDetail;
   backHref: string;
   mode: "client" | "admin";
+  /** Compact layout for dialogs — no back link, denser header. */
+  embedded?: boolean;
+  /** Called after a successful reply / note so parent popups can reload. */
+  onUpdated?: () => void;
 }) {
   const router = useRouter();
   const { ticket, messages } = detail;
@@ -181,8 +206,8 @@ export function TicketConversation({
   const [adminState, adminAction, adminPending] = useActionState(boundAdmin, null);
   const clientFiles = useTicketAttachments();
   const adminFiles = useTicketAttachments();
-  useReplyUploads(replyState, clientFiles);
-  useReplyUploads(adminState, adminFiles);
+  useReplyUploads(replyState, clientFiles, onUpdated);
+  useReplyUploads(adminState, adminFiles, onUpdated);
 
   useEffect(() => {
     void markTicketRead(ticket.number, mode === "client" ? "client" : "studio");
@@ -199,6 +224,151 @@ export function TicketConversation({
       message.author_role === "client" && message.kind === "reply" && message.body === ticket.description,
   );
 
+  const internalNotes = messages.filter((message) => message.kind === "internal_note");
+  const thread = messages.filter((message) => {
+    if (message.id === opening?.id) return false;
+    if (mode === "client" && message.kind === "internal_note") return false;
+    // Popup keeps notes under the request; full page keeps them in the thread.
+    if (embedded && message.kind === "internal_note") return false;
+    return true;
+  });
+
+  const files = mode === "client" ? clientFiles : adminFiles;
+  const busy = mode === "client" ? clientBusy : adminBusy;
+  const sending = files.uploading || replyPending || adminPending;
+
+  const replyForm =
+    mode === "client" && closed ? (
+      <p className="text-sm text-muted-foreground">
+        This ticket is closed.{" "}
+        <Link href="/portal/tickets/new" className="underline underline-offset-2">
+          Open a new ticket
+        </Link>
+        .
+      </p>
+    ) : (
+      <form
+        action={mode === "client" ? replyAction : adminAction}
+        className="space-y-3 border-t pt-4"
+      >
+        {mode === "admin" ? <input type="hidden" name="kind" value="reply" /> : null}
+        {(mode === "client" ? replyState : adminState)?.error ? (
+          <Alert tone="error">{(mode === "client" ? replyState : adminState)?.error}</Alert>
+        ) : null}
+        <div className="relative">
+          <Textarea
+            name="body"
+            rows={1}
+            className="min-h-0 resize-none py-2.5 pl-10 pr-11"
+            placeholder={mode === "client" ? "Write a reply" : "Reply to the client"}
+            required={!files.count}
+          />
+          <TicketAttachButton
+            attachments={files}
+            disabled={busy || (mode === "client" && !canClientReply)}
+            className="absolute left-1.5 top-1/2 -translate-y-1/2"
+          />
+          <Button
+            type="submit"
+            size="icon"
+            variant="ghost"
+            disabled={busy || (mode === "client" && !canClientReply)}
+            className="absolute right-1 top-1/2 size-8 -translate-y-1/2 text-foreground"
+            aria-label={sending ? "Sending" : "Send"}
+          >
+            {sending ? (
+              <Loader2 className="size-4 animate-spin" />
+            ) : (
+              <SendHorizontal className="size-4" />
+            )}
+          </Button>
+        </div>
+        <TicketAttachmentList attachments={files} disabled={busy} />
+      </form>
+    );
+
+  if (embedded) {
+    return (
+      <div className="grid h-full min-h-0 gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(18rem,24rem)]">
+        <section className="flex min-h-0 min-w-0 flex-col overflow-hidden">
+          <div className="min-h-0 flex-1 space-y-4 overflow-y-auto pr-1">
+            <div className="space-y-2">
+              <h1 className="text-lg font-semibold tracking-tight">{ticket.title}</h1>
+              {ticket.project_name ? (
+                <p className="text-sm text-muted-foreground">{ticket.project_name}</p>
+              ) : null}
+            </div>
+            <div className="rounded-lg border bg-muted/30 p-4">
+              <p className="whitespace-pre-line break-words text-sm leading-relaxed">{ticket.description}</p>
+              {opening?.attachments?.length ? <AttachmentList files={opening.attachments} /> : null}
+            </div>
+
+            {mode === "admin" ? (
+              <div className="space-y-3 border-t pt-4">
+                <h2 className="text-sm font-medium">Internal notes</h2>
+                {internalNotes.length === 0 ? (
+                  <p className="text-sm text-muted-foreground">No internal notes yet.</p>
+                ) : (
+                  <div className="space-y-3">
+                    {internalNotes.map((message) => (
+                      <MessageLine key={message.id} message={message} perspective="admin" />
+                    ))}
+                  </div>
+                )}
+                <form action={adminAction} className="space-y-2">
+                  <input type="hidden" name="kind" value="internal_note" />
+                  <div className="relative">
+                    <Textarea
+                      name="body"
+                      rows={1}
+                      required
+                      placeholder="Add an internal note…"
+                      className="min-h-0 resize-none py-2.5 pr-11"
+                    />
+                    <Button
+                      type="submit"
+                      size="icon"
+                      variant="ghost"
+                      disabled={adminPending}
+                      className="absolute right-1 top-1/2 size-8 -translate-y-1/2 text-foreground"
+                      aria-label={adminPending ? "Saving note" : "Save note"}
+                    >
+                      {adminPending ? (
+                        <Loader2 className="size-4 animate-spin" />
+                      ) : (
+                        <SendHorizontal className="size-4" />
+                      )}
+                    </Button>
+                  </div>
+                </form>
+              </div>
+            ) : null}
+          </div>
+        </section>
+
+        <TicketChatDropZone
+          attachments={files}
+          disabled={busy || (mode === "client" && !canClientReply)}
+          className="flex min-h-0 flex-col overflow-hidden rounded-xl border bg-card"
+        >
+          <div className="shrink-0 border-b px-4 py-3">
+            <h2 className="text-sm font-medium">Conversation</h2>
+          </div>
+          <div className="min-h-0 flex-1 space-y-3 overflow-y-auto p-4">
+            {thread.length === 0 ? (
+              <p className="text-sm text-muted-foreground">No replies yet. Drop files here or use the clip.</p>
+            ) : (
+              thread.map((message) => (
+                <MessageLine key={message.id} message={message} perspective={mode} />
+              ))
+            )}
+          </div>
+          <div className="shrink-0 px-4 pb-4">{replyForm}</div>
+        </TicketChatDropZone>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-6">
       <BackLink href={backHref}>Back to tickets</BackLink>
@@ -210,32 +380,30 @@ export function TicketConversation({
             {ticket.project_name ?? "General"} · Opened {formatDate(ticket.created_at)}
           </p>
         </div>
-        <div className="flex flex-wrap gap-2">
-          <StatusBadge status={ticket.status} />
-          <StatusBadge status={ticket.category} />
-          <StatusBadge status={ticket.priority} />
-        </div>
+        <StatusBadge status={ticket.status} />
       </div>
 
       <div className="grid gap-6 lg:grid-cols-[1fr_260px]">
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-base">Conversation</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="rounded-lg border bg-muted/30 p-4">
-              <p className="text-xs font-medium text-muted-foreground">Original request</p>
-              <p className="mt-2 whitespace-pre-line break-words text-sm">{ticket.description}</p>
-              {opening?.attachments?.length ? <AttachmentList files={opening.attachments} /> : null}
-            </div>
-            {messages.map((message) =>
-              message.id === opening?.id ||
-              (mode === "client" && message.kind === "internal_note") ? null : (
-                <MessageLine key={message.id} message={message} />
-              ),
-            )}
-          </CardContent>
-        </Card>
+        <TicketChatDropZone
+          attachments={files}
+          disabled={busy || (mode === "client" && !canClientReply)}
+        >
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-base">Conversation</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="rounded-lg border bg-muted/30 p-4">
+                <p className="text-xs font-medium text-muted-foreground">Original request</p>
+                <p className="mt-2 whitespace-pre-line break-words text-sm">{ticket.description}</p>
+                {opening?.attachments?.length ? <AttachmentList files={opening.attachments} /> : null}
+              </div>
+              {thread.map((message) => (
+                <MessageLine key={message.id} message={message} perspective={mode} />
+              ))}
+            </CardContent>
+          </Card>
+        </TicketChatDropZone>
 
         <aside className="space-y-4">
           <Card>
@@ -284,59 +452,7 @@ export function TicketConversation({
         </aside>
       </div>
 
-      {mode === "client" ? (
-        closed ? (
-          <p className="text-sm text-muted-foreground">
-            This ticket is closed.{" "}
-            <Link href="/portal/tickets/new" className="underline underline-offset-2">
-              Open a new ticket
-            </Link>
-            .
-          </p>
-        ) : (
-          <form action={replyAction} className="sticky bottom-0 space-y-3 border-t bg-background py-4">
-            {replyState?.error ? <Alert tone="error">{replyState.error}</Alert> : null}
-            <Textarea
-              name="body"
-              rows={4}
-              placeholder="Write a reply"
-              className="min-h-[5rem]"
-              required={!clientFiles.count}
-            />
-            <TicketAttachmentPicker attachments={clientFiles} disabled={clientBusy} />
-            <Button type="submit" disabled={clientBusy || !canClientReply}>
-              {clientFiles.uploading ? "Uploading files…" : replyPending ? "Sending…" : "Send reply"}
-            </Button>
-          </form>
-        )
-      ) : (
-        <form action={adminAction} className="space-y-3 border-t pt-4">
-          {adminState?.error ? <Alert tone="error">{adminState.error}</Alert> : null}
-          <Textarea
-            name="body"
-            rows={4}
-            className="min-h-[5rem]"
-            placeholder="Reply to the client"
-            required={!adminFiles.count}
-          />
-          <TicketAttachmentPicker attachments={adminFiles} disabled={adminBusy} />
-          <div className="flex flex-wrap gap-2">
-            <select name="kind" defaultValue="reply" className="h-10 rounded-md border bg-background px-3 text-sm">
-              <option value="reply">Public reply</option>
-              <option value="internal_note">Internal note</option>
-            </select>
-            <select name="status" defaultValue="awaiting_client" className="h-10 rounded-md border bg-background px-3 text-sm">
-              <option value="awaiting_client">Waiting on client</option>
-              <option value="in_progress">In progress</option>
-              <option value="resolved">Resolved</option>
-              <option value="closed">Closed</option>
-            </select>
-            <Button type="submit" disabled={adminBusy}>
-              {adminFiles.uploading ? "Uploading files…" : adminPending ? "Sending…" : "Send"}
-            </Button>
-          </div>
-        </form>
-      )}
+      {replyForm}
     </div>
   );
 }

@@ -11,9 +11,11 @@ import type {
   ActionState,
   TicketActionState,
   TicketCategory,
+  TicketDetail,
   TicketPriority,
   TicketStatus,
 } from "@/lib/portal/types";
+import { getAdminTicket } from "@/lib/portal/ticket-queries";
 import { isUuid } from "@/lib/portal/validators";
 import { ticketRateLimit } from "@/lib/portal/ticket-rate-limit";
 import { deleteObject, headObject, presignPut } from "@/server/storage/r2";
@@ -49,6 +51,7 @@ const ticketStatuses: TicketStatus[] = [
   "awaiting_studio",
   "awaiting_client",
   "in_progress",
+  "blocked",
   "resolved",
   "closed",
 ];
@@ -101,6 +104,15 @@ async function adminGate(): Promise<{ userId: string } | { error: string }> {
     return { error: state?.error ?? "The portal is not ready yet." };
   }
   return { userId: session.userId };
+}
+
+/** Load a full ticket thread for the admin pipeline popup. */
+export async function loadAdminTicketDetail(number: string): Promise<TicketDetail | null> {
+  const gate = await adminGate();
+  if ("error" in gate) return null;
+  const result = await getAdminTicket(number);
+  if (!result.ok) return null;
+  return result.data;
 }
 
 function safeDbError(error: { code?: string; message?: string } | null, fallback: string): ActionState {
