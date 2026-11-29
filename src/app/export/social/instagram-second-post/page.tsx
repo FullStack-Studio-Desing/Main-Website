@@ -67,21 +67,23 @@ export default function InstagramSecondPostExportPage() {
             fill="var(--color-mint)"
             opacity={0.75}
           />
+          <text
+            x={320}
+            y={348}
+            textAnchor="middle"
+            className="fill-neon/20 font-display text-[96px] uppercase tracking-[-0.04em]"
+            style={{ fontFamily: "var(--font-display)" }}
+          >
+            24/7
+          </text>
         </svg>
-
-        <p
-          aria-hidden
-          className="pointer-events-none absolute left-10 top-[340px] select-none font-display text-[200px] uppercase leading-[0.8] tracking-[-0.04em] text-neon/10"
-        >
-          24/7
-        </p>
 
         <motionSafeRotationLadder />
 
-        <div className="relative z-10 flex h-full flex-col justify-between px-16 pb-20 pt-20">
+        <div className="relative z-10 flex h-full flex-col px-16 pb-20 pt-20">
           <motionSafeTopRow />
 
-          <div className="max-w-[640px]">
+          <div className="mt-auto max-w-[640px] pb-6">
             <h1
               data-font-role="display"
               className="font-display text-[120px] uppercase leading-[0.84] tracking-[-0.02em] text-white"
