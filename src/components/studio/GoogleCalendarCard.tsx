@@ -18,9 +18,11 @@ import {
   List,
   MapPin,
   Paperclip,
+  Pencil,
   Phone,
   Repeat,
-  Unplug,
+  Settings,
+  Trash2,
   Users,
   Video,
   X,
@@ -52,15 +54,29 @@ import {
   type CalendarView,
 } from "@/lib/portal/calendar-grid";
 import {
-  disconnectGoogleCalendarAction,
+  deleteGoogleCalendarEventAction,
   respondToGoogleCalendarEventAction,
+  updateGoogleCalendarEventAction,
 } from "@/lib/portal/google-calendar-actions";
 import type {
   CalendarCardState,
   GoogleCalendarEvent,
   GoogleEventResponse,
 } from "@/lib/portal/google-calendar-types";
-import { EmptyState, SectionCard } from "@/components/studio/ui";
+import { CreateMeetingForm } from "@/components/studio/CreateMeetingForm";
+import { FormDialog } from "@/components/studio/FormDialog";
+import { EmptyState, Field, SectionCard } from "@/components/studio/ui";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -70,7 +86,9 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 
 export type { CalendarCardState };
@@ -80,7 +98,7 @@ export function GoogleCalendarCard({
   notice,
   monthKey,
   weekKey,
-  view: viewProp = "month",
+  view: viewProp = "week",
 }: {
   state: CalendarCardState;
   notice?: string | null;
@@ -91,7 +109,7 @@ export function GoogleCalendarCard({
   view?: CalendarView;
 }) {
   const router = useRouter();
-  const [pending, startTransition] = useTransition();
+  const [meetingKey, setMeetingKey] = useState(0);
   const [selected, setSelected] = useState<GoogleCalendarEvent | null>(null);
   const [dayEvents, setDayEvents] = useState<{
     date: string;
@@ -130,31 +148,24 @@ export function GoogleCalendarCard({
     );
   }, [notice, router, view, resolvedMonthKey, resolvedWeekKey]);
 
-  if (state.status === "not_configured") {
+  if (state.status === "not_configured" || state.status === "schema") {
     return (
       <SectionCard
         title="Calendar"
-        description="Connect Google Calendar to see upcoming events here."
+        description="Connect Google Calendar in Config to see events and create Meet calls."
+        action={
+          <Button asChild size="sm" variant="outline">
+            <Link href="/admin/config">
+              <Settings className="size-3.5" />
+              Open Config
+            </Link>
+          </Button>
+        }
       >
         <p className="text-sm text-muted-foreground">
-          Add <code className="font-mono text-[13px]">GOOGLE_CLIENT_ID</code> and{" "}
-          <code className="font-mono text-[13px]">GOOGLE_CLIENT_SECRET</code> to the
-          server env, then refresh. See{" "}
-          <code className="font-mono text-[13px]">docs/google-calendar.md</code>.
-        </p>
-      </SectionCard>
-    );
-  }
-
-  if (state.status === "schema") {
-    return (
-      <SectionCard title="Calendar" description="Google Calendar connection.">
-        <p className="text-sm text-muted-foreground">
-          Run{" "}
-          <code className="font-mono text-[13px]">
-            supabase/migrations/20261129150000_admin_google_calendar.sql
-          </code>
-          , then refresh this page.
+          {state.status === "schema"
+            ? "Run the Google Calendar SQL migration, then connect in Config."
+            : "Add Google OAuth env vars on the server, then connect in Config."}
         </p>
       </SectionCard>
     );
@@ -167,12 +178,12 @@ export function GoogleCalendarCard({
         description="Could not load events."
         action={
           <Button asChild size="sm">
-            <Link href="/api/google/calendar/connect">Reconnect</Link>
+            <Link href="/admin/config">Open Config</Link>
           </Button>
         }
       >
         <p className="text-sm text-muted-foreground">
-          {state.message ?? "Something went wrong talking to Google. Try reconnecting."}
+          {state.message ?? "Something went wrong talking to Google. Reconnect in Config."}
         </p>
       </SectionCard>
     );
@@ -182,20 +193,23 @@ export function GoogleCalendarCard({
     return (
       <SectionCard
         title="Calendar"
-        description="See your Google Calendar agenda on this dashboard."
+        description="See your agenda and create Google Meet meetings from here."
         action={
           <Button asChild size="sm">
-            <Link href="/api/google/calendar/connect">Connect Google Calendar</Link>
+            <Link href="/admin/config">
+              <Settings className="size-3.5" />
+              Connect in Config
+            </Link>
           </Button>
         }
       >
         <EmptyState
           icon={<CalendarDays />}
           title="Not connected"
-          description="Connect once with Google. We only request read-only calendar access."
+          description="Connect Google Calendar once in Config, then schedule Meet calls and invite guests from this dashboard."
           action={
             <Button asChild>
-              <Link href="/api/google/calendar/connect">Connect Google Calendar</Link>
+              <Link href="/admin/config">Open Config</Link>
             </Button>
           }
         />
@@ -223,6 +237,15 @@ export function GoogleCalendarCard({
       description={state.googleEmail}
       action={
         <div className="flex flex-wrap items-center gap-1">
+          <FormDialog
+            key={meetingKey}
+            trigger="New meeting"
+            title="New meeting"
+            description="Creates a Google Calendar event with an optional Meet link and guest invites."
+            size="sm"
+          >
+            <CreateMeetingForm onSuccess={() => setMeetingKey((key) => key + 1)} />
+          </FormDialog>
           <ViewSwitcher
             view={view}
             monthKey={resolvedMonthKey}
@@ -261,31 +284,6 @@ export function GoogleCalendarCard({
           ) : (
             <p className="mr-2 text-sm font-medium text-foreground">{navLabel}</p>
           )}
-          <Button asChild variant="ghost" size="sm">
-            <a href="https://calendar.google.com" target="_blank" rel="noreferrer">
-              Open Google
-              <ExternalLink className="size-3.5" />
-            </a>
-          </Button>
-          <Button
-            variant="ghost"
-            size="sm"
-            disabled={pending}
-            onClick={() =>
-              startTransition(async () => {
-                const result = await disconnectGoogleCalendarAction();
-                if (result?.error) {
-                  toast.error(result.error);
-                  return;
-                }
-                toast.success(result?.notice ?? "Disconnected");
-                router.refresh();
-              })
-            }
-          >
-            <Unplug className="size-3.5" />
-            {pending ? "Disconnecting…" : "Disconnect"}
-          </Button>
         </div>
       }
     >
@@ -309,6 +307,7 @@ export function GoogleCalendarCard({
           if (!open) setSelected(null);
         }}
         onEventUpdated={setSelected}
+        onEventDeleted={() => setSelected(null)}
       />
 
       <Dialog
@@ -365,8 +364,8 @@ function ViewSwitcher({
   weekKey: string;
 }) {
   const options: { id: CalendarView; label: string; icon: ReactNode }[] = [
-    { id: "month", label: "Month", icon: <LayoutGrid className="size-3.5" /> },
     { id: "week", label: "Days", icon: <Columns3 className="size-3.5" /> },
+    { id: "month", label: "Month", icon: <LayoutGrid className="size-3.5" /> },
     { id: "list", label: "List", icon: <List className="size-3.5" /> },
   ];
   return (
@@ -641,13 +640,17 @@ function EventDetailsDialog({
   event,
   onOpenChange,
   onEventUpdated,
+  onEventDeleted,
 }: {
   event: GoogleCalendarEvent | null;
   onOpenChange: (open: boolean) => void;
   onEventUpdated: (event: GoogleCalendarEvent) => void;
+  onEventDeleted: () => void;
 }) {
   const router = useRouter();
   const [rsvpPending, startRsvp] = useTransition();
+  const [mutatePending, startMutate] = useTransition();
+  const [editing, setEditing] = useState(false);
   const description = event?.description ? stripHtml(event.description) : null;
   const video =
     event?.conference.find((entry) => entry.type === "video") ||
@@ -676,6 +679,11 @@ function EventDetailsDialog({
       ? [event.creatorName, event.creatorEmail].filter(Boolean).join(" · ")
       : null;
   const myInvite = event?.attendees.find((person) => person.self) ?? null;
+  const editDefaults = event ? eventEditDefaults(event) : null;
+
+  useEffect(() => {
+    setEditing(false);
+  }, [event?.id]);
 
   function respond(response: GoogleEventResponse) {
     if (!event) return;
@@ -696,8 +704,59 @@ function EventDetailsDialog({
     });
   }
 
+  function saveEdit(formData: FormData) {
+    if (!event) return;
+    startMutate(async () => {
+      const result = await updateGoogleCalendarEventAction({
+        eventId: event.id,
+        title: String(formData.get("title") ?? ""),
+        description: String(formData.get("description") ?? ""),
+        location: String(formData.get("location") ?? ""),
+        date: String(formData.get("date") ?? ""),
+        startTime: String(formData.get("start_time") ?? ""),
+        endTime: String(formData.get("end_time") ?? ""),
+        endDate: String(formData.get("end_date") ?? ""),
+        allDay: event.allDay,
+        guests: String(formData.get("guests") ?? ""),
+        timeZone:
+          String(formData.get("time_zone") ?? "").trim() ||
+          event.startTimeZone ||
+          Intl.DateTimeFormat().resolvedOptions().timeZone ||
+          "UTC",
+      });
+      if (result?.error) {
+        toast.error(result.error);
+        return;
+      }
+      toast.success(result?.notice ?? "Event updated");
+      if (result.event) onEventUpdated(result.event);
+      setEditing(false);
+      router.refresh();
+    });
+  }
+
+  function removeEvent() {
+    if (!event) return;
+    startMutate(async () => {
+      const result = await deleteGoogleCalendarEventAction(event.id);
+      if (result?.error) {
+        toast.error(result.error);
+        return;
+      }
+      toast.success(result?.notice ?? "Event deleted");
+      onEventDeleted();
+      router.refresh();
+    });
+  }
+
   return (
-    <Dialog open={Boolean(event)} onOpenChange={onOpenChange}>
+    <Dialog
+      open={Boolean(event)}
+      onOpenChange={(open) => {
+        if (!open) setEditing(false);
+        onOpenChange(open);
+      }}
+    >
       <DialogContent className="studio-app flex max-h-[90dvh] flex-col gap-0 overflow-hidden p-0 sm:max-w-2xl">
         {event ? (
           <>
@@ -728,229 +787,434 @@ function EventDetailsDialog({
                   <Badge variant="outline">{eventTypeLabel(event.eventType)}</Badge>
                 ) : null}
               </div>
-              <DialogTitle className="text-xl leading-snug">{event.title}</DialogTitle>
+              <DialogTitle className="text-xl leading-snug">
+                {editing ? "Edit event" : event.title}
+              </DialogTitle>
               <DialogDescription className="text-sm text-muted-foreground">
-                {eventRangeLabel(event)}
-                {event.startTimeZone ? ` · ${event.startTimeZone}` : ""}
+                {editing
+                  ? "Changes sync to Google Calendar and notify guests."
+                  : `${eventRangeLabel(event)}${event.startTimeZone ? ` · ${event.startTimeZone}` : ""}`}
               </DialogDescription>
             </DialogHeader>
 
             <ScrollArea className="max-h-[min(60dvh,32rem)] px-6">
-              <div className="space-y-5 py-5 text-sm">
-                {event.location ? (
-                  <DetailRow icon={<MapPin className="size-4" />} label="Location">
-                    {event.location}
-                  </DetailRow>
-                ) : null}
+              {editing && editDefaults ? (
+                <form
+                  id="edit-calendar-event"
+                  className="grid gap-5 py-5 sm:grid-cols-2"
+                  action={saveEdit}
+                >
+                  <input type="hidden" name="time_zone" value={editDefaults.timeZone} />
+                  <Field label="Title" className="sm:col-span-2">
+                    <Input
+                      name="title"
+                      required
+                      maxLength={200}
+                      defaultValue={editDefaults.title}
+                    />
+                  </Field>
+                  {event.allDay ? (
+                    <>
+                      <Field label="Starts">
+                        <Input name="date" type="date" required defaultValue={editDefaults.date} />
+                      </Field>
+                      <Field label="Ends">
+                        <Input
+                          name="end_date"
+                          type="date"
+                          required
+                          defaultValue={editDefaults.endDate}
+                        />
+                      </Field>
+                    </>
+                  ) : (
+                    <>
+                      <Field label="Date">
+                        <Input name="date" type="date" required defaultValue={editDefaults.date} />
+                      </Field>
+                      <div className="grid grid-cols-2 gap-3">
+                        <Field label="Starts">
+                          <Input
+                            name="start_time"
+                            type="time"
+                            required
+                            defaultValue={editDefaults.startTime}
+                          />
+                        </Field>
+                        <Field label="Ends">
+                          <Input
+                            name="end_time"
+                            type="time"
+                            required
+                            defaultValue={editDefaults.endTime}
+                          />
+                        </Field>
+                      </div>
+                    </>
+                  )}
+                  <Field label="Location" className="sm:col-span-2">
+                    <Input name="location" defaultValue={editDefaults.location} />
+                  </Field>
+                  <Field label="Guests" className="sm:col-span-2">
+                    <Textarea
+                      name="guests"
+                      rows={3}
+                      defaultValue={editDefaults.guests}
+                      placeholder="one@email.com, two@email.com"
+                      className="font-mono text-sm"
+                    />
+                    <p className="mt-1.5 text-xs text-muted-foreground">
+                      Comma or line-separated emails. Guests are notified of changes.
+                    </p>
+                  </Field>
+                  <Field label="Notes" className="sm:col-span-2">
+                    <Textarea
+                      name="description"
+                      rows={4}
+                      defaultValue={editDefaults.description}
+                    />
+                  </Field>
+                </form>
+              ) : (
+                <div className="space-y-5 py-5 text-sm">
+                  {event.location ? (
+                    <DetailRow icon={<MapPin className="size-4" />} label="Location">
+                      {event.location}
+                    </DetailRow>
+                  ) : null}
 
-                {video || phoneEntries.length > 0 || otherConference.length > 0 ? (
-                  <DetailRow icon={<Video className="size-4" />} label="Conference">
-                    <div className="space-y-2">
-                      {video?.uri ? (
-                        <a
-                          href={video.uri}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="inline-flex items-center gap-1.5 font-medium text-foreground underline-offset-4 hover:underline"
-                        >
-                          {video.label || "Join video call"}
-                          <ExternalLink className="size-3.5" />
-                        </a>
-                      ) : null}
-                      {phoneEntries.map((entry) => (
-                        <div key={`${entry.uri}-${entry.label}`} className="flex items-start gap-2">
-                          <Phone className="mt-0.5 size-3.5 text-muted-foreground" />
-                          <div>
+                  {video || phoneEntries.length > 0 || otherConference.length > 0 ? (
+                    <DetailRow icon={<Video className="size-4" />} label="Conference">
+                      <div className="space-y-2">
+                        {video?.uri ? (
+                          <a
+                            href={video.uri}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="inline-flex items-center gap-1.5 font-medium text-foreground underline-offset-4 hover:underline"
+                          >
+                            {video.label || "Join video call"}
+                            <ExternalLink className="size-3.5" />
+                          </a>
+                        ) : null}
+                        {phoneEntries.map((entry) => (
+                          <div key={`${entry.uri}-${entry.label}`} className="flex items-start gap-2">
+                            <Phone className="mt-0.5 size-3.5 text-muted-foreground" />
+                            <div>
+                              {entry.uri ? (
+                                <a
+                                  href={entry.uri}
+                                  className="text-foreground underline-offset-4 hover:underline"
+                                >
+                                  {entry.label}
+                                </a>
+                              ) : (
+                                <span>{entry.label}</span>
+                              )}
+                              {entry.pin ? (
+                                <p className="text-xs text-muted-foreground">PIN {entry.pin}</p>
+                              ) : null}
+                            </div>
+                          </div>
+                        ))}
+                        {otherConference.map((entry) => (
+                          <div key={`${entry.uri}-${entry.label}`}>
                             {entry.uri ? (
                               <a
                                 href={entry.uri}
-                                className="text-foreground underline-offset-4 hover:underline"
+                                target="_blank"
+                                rel="noreferrer"
+                                className="underline-offset-4 hover:underline"
                               >
                                 {entry.label}
                               </a>
                             ) : (
-                              <span>{entry.label}</span>
+                              entry.label
                             )}
-                            {entry.pin ? (
-                              <p className="text-xs text-muted-foreground">PIN {entry.pin}</p>
-                            ) : null}
                           </div>
-                        </div>
-                      ))}
-                      {otherConference.map((entry) => (
-                        <div key={`${entry.uri}-${entry.label}`}>
-                          {entry.uri ? (
+                        ))}
+                      </div>
+                    </DetailRow>
+                  ) : null}
+
+                  {organizer ? (
+                    <DetailRow icon={<Users className="size-4" />} label="Organizer">
+                      {organizer}
+                    </DetailRow>
+                  ) : null}
+
+                  {creator && creator !== organizer ? (
+                    <DetailRow icon={<Users className="size-4" />} label="Created by">
+                      {creator}
+                    </DetailRow>
+                  ) : null}
+
+                  {event.attendees.length > 0 ? (
+                    <DetailRow
+                      icon={<Users className="size-4" />}
+                      label={`Guests (${event.attendees.length})`}
+                    >
+                      <ul className="divide-y divide-border rounded-md border">
+                        {event.attendees.map((person) => (
+                          <li
+                            key={`${person.email ?? person.name}-${person.response}`}
+                            className="flex items-start justify-between gap-3 px-3 py-2"
+                          >
+                            <div className="min-w-0">
+                              <p className="truncate font-medium text-foreground">
+                                {person.name}
+                                {person.self ? " (you)" : ""}
+                                {person.organizer ? " · organizer" : ""}
+                                {person.optional ? " · optional" : ""}
+                              </p>
+                              {person.email && person.email !== person.name ? (
+                                <p className="truncate text-xs text-muted-foreground">
+                                  {person.email}
+                                </p>
+                              ) : null}
+                            </div>
+                            <Badge
+                              variant={
+                                person.response === "accepted"
+                                  ? "secondary"
+                                  : person.response === "declined"
+                                    ? "destructive"
+                                    : "outline"
+                              }
+                              className="shrink-0"
+                            >
+                              {attendeeResponseLabel(person.response)}
+                            </Badge>
+                          </li>
+                        ))}
+                      </ul>
+                    </DetailRow>
+                  ) : null}
+
+                  {description ? (
+                    <DetailRow icon={<FileText className="size-4" />} label="Description">
+                      <p className="whitespace-pre-wrap text-muted-foreground">{description}</p>
+                    </DetailRow>
+                  ) : null}
+
+                  {event.attachments.length > 0 ? (
+                    <DetailRow
+                      icon={<Paperclip className="size-4" />}
+                      label={`Attachments (${event.attachments.length})`}
+                    >
+                      <ul className="space-y-1.5">
+                        {event.attachments.map((file) => (
+                          <li key={file.url}>
                             <a
-                              href={entry.uri}
+                              href={file.url}
                               target="_blank"
                               rel="noreferrer"
-                              className="underline-offset-4 hover:underline"
+                              className="inline-flex items-center gap-1.5 underline-offset-4 hover:underline"
                             >
-                              {entry.label}
+                              {file.title}
+                              <ExternalLink className="size-3.5" />
                             </a>
-                          ) : (
-                            entry.label
-                          )}
-                        </div>
-                      ))}
-                    </div>
-                  </DetailRow>
-                ) : null}
-
-                {organizer ? (
-                  <DetailRow icon={<Users className="size-4" />} label="Organizer">
-                    {organizer}
-                  </DetailRow>
-                ) : null}
-
-                {creator && creator !== organizer ? (
-                  <DetailRow icon={<Users className="size-4" />} label="Created by">
-                    {creator}
-                  </DetailRow>
-                ) : null}
-
-                {event.attendees.length > 0 ? (
-                  <DetailRow
-                    icon={<Users className="size-4" />}
-                    label={`Guests (${event.attendees.length})`}
-                  >
-                    <ul className="divide-y divide-border rounded-md border">
-                      {event.attendees.map((person) => (
-                        <li
-                          key={`${person.email ?? person.name}-${person.response}`}
-                          className="flex items-start justify-between gap-3 px-3 py-2"
-                        >
-                          <div className="min-w-0">
-                            <p className="truncate font-medium text-foreground">
-                              {person.name}
-                              {person.self ? " (you)" : ""}
-                              {person.organizer ? " · organizer" : ""}
-                              {person.optional ? " · optional" : ""}
-                            </p>
-                            {person.email && person.email !== person.name ? (
-                              <p className="truncate text-xs text-muted-foreground">
-                                {person.email}
-                              </p>
+                            {file.mimeType ? (
+                              <span className="ml-2 text-xs text-muted-foreground">
+                                {file.mimeType}
+                              </span>
                             ) : null}
-                          </div>
-                          <Badge
-                            variant={
-                              person.response === "accepted"
-                                ? "secondary"
-                                : person.response === "declined"
-                                  ? "destructive"
-                                  : "outline"
-                            }
-                            className="shrink-0"
-                          >
-                            {attendeeResponseLabel(person.response)}
-                          </Badge>
-                        </li>
-                      ))}
-                    </ul>
-                  </DetailRow>
-                ) : null}
+                          </li>
+                        ))}
+                      </ul>
+                    </DetailRow>
+                  ) : null}
 
-                {description ? (
-                  <DetailRow icon={<FileText className="size-4" />} label="Description">
-                    <p className="whitespace-pre-wrap text-muted-foreground">{description}</p>
-                  </DetailRow>
-                ) : null}
+                  {recurrence.length > 0 ? (
+                    <DetailRow icon={<Repeat className="size-4" />} label="Recurrence">
+                      {recurrence.join(" · ")}
+                    </DetailRow>
+                  ) : event.recurring ? (
+                    <DetailRow icon={<Repeat className="size-4" />} label="Recurrence">
+                      Part of a repeating series
+                    </DetailRow>
+                  ) : null}
 
-                {event.attachments.length > 0 ? (
-                  <DetailRow
-                    icon={<Paperclip className="size-4" />}
-                    label={`Attachments (${event.attachments.length})`}
-                  >
-                    <ul className="space-y-1.5">
-                      {event.attachments.map((file) => (
-                        <li key={file.url}>
-                          <a
-                            href={file.url}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="inline-flex items-center gap-1.5 underline-offset-4 hover:underline"
-                          >
-                            {file.title}
-                            <ExternalLink className="size-3.5" />
-                          </a>
-                          {file.mimeType ? (
-                            <span className="ml-2 text-xs text-muted-foreground">
-                              {file.mimeType}
-                            </span>
-                          ) : null}
-                        </li>
-                      ))}
-                    </ul>
-                  </DetailRow>
-                ) : null}
-
-                {recurrence.length > 0 ? (
-                  <DetailRow icon={<Repeat className="size-4" />} label="Recurrence">
-                    {recurrence.join(" · ")}
-                  </DetailRow>
-                ) : event.recurring ? (
-                  <DetailRow icon={<Repeat className="size-4" />} label="Recurrence">
-                    Part of a repeating series
-                  </DetailRow>
-                ) : null}
-
-                {created || updated ? (
-                  <DetailRow icon={<Clock3 className="size-4" />} label="History">
-                    <div className="space-y-1 text-muted-foreground">
-                      {created ? <p>Created {created}</p> : null}
-                      {updated ? <p>Updated {updated}</p> : null}
-                    </div>
-                  </DetailRow>
-                ) : null}
-              </div>
+                  {created || updated ? (
+                    <DetailRow icon={<Clock3 className="size-4" />} label="History">
+                      <div className="space-y-1 text-muted-foreground">
+                        {created ? <p>Created {created}</p> : null}
+                        {updated ? <p>Updated {updated}</p> : null}
+                      </div>
+                    </DetailRow>
+                  ) : null}
+                </div>
+              )}
             </ScrollArea>
 
             <div className="flex flex-wrap items-center gap-2 border-t px-6 py-4">
-              {myInvite ? (
+              {editing ? (
                 <>
                   <Button
+                    type="submit"
+                    form="edit-calendar-event"
                     size="sm"
-                    disabled={rsvpPending || myInvite.response === "accepted"}
-                    onClick={() => respond("accepted")}
+                    disabled={mutatePending}
                   >
-                    <Check className="size-3.5" />
-                    {myInvite.response === "accepted" ? "Approved" : "Approve"}
+                    {mutatePending ? "Saving…" : "Save changes"}
                   </Button>
                   <Button
+                    type="button"
                     size="sm"
                     variant="outline"
-                    disabled={rsvpPending || myInvite.response === "tentative"}
-                    onClick={() => respond("tentative")}
+                    disabled={mutatePending}
+                    onClick={() => setEditing(false)}
                   >
-                    <HelpCircle className="size-3.5" />
-                    Maybe
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    disabled={rsvpPending || myInvite.response === "declined"}
-                    onClick={() => respond("declined")}
-                  >
-                    <X className="size-3.5" />
-                    Decline
+                    Cancel
                   </Button>
                 </>
-              ) : null}
-              {event.htmlLink ? (
-                <Button asChild variant="ghost" size="sm" className="sm:ml-auto">
-                  <a href={event.htmlLink} target="_blank" rel="noreferrer">
-                    Open in Google Calendar
-                    <ExternalLink className="size-3.5" />
-                  </a>
-                </Button>
-              ) : null}
+              ) : (
+                <>
+                  {myInvite ? (
+                    <>
+                      <Button
+                        size="sm"
+                        disabled={rsvpPending || mutatePending || myInvite.response === "accepted"}
+                        onClick={() => respond("accepted")}
+                      >
+                        <Check className="size-3.5" />
+                        {myInvite.response === "accepted" ? "Approved" : "Approve"}
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        disabled={rsvpPending || mutatePending || myInvite.response === "tentative"}
+                        onClick={() => respond("tentative")}
+                      >
+                        <HelpCircle className="size-3.5" />
+                        Maybe
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        disabled={rsvpPending || mutatePending || myInvite.response === "declined"}
+                        onClick={() => respond("declined")}
+                      >
+                        <X className="size-3.5" />
+                        Decline
+                      </Button>
+                    </>
+                  ) : null}
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    disabled={mutatePending}
+                    onClick={() => setEditing(true)}
+                  >
+                    <Pencil className="size-3.5" />
+                    Edit
+                  </Button>
+                  <AlertDialog>
+                    <AlertDialogTrigger asChild>
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        disabled={mutatePending}
+                        className="text-destructive hover:bg-destructive/10 hover:text-destructive"
+                      >
+                        <Trash2 className="size-3.5" />
+                        Delete
+                      </Button>
+                    </AlertDialogTrigger>
+                    <AlertDialogContent className="studio-app">
+                      <AlertDialogHeader>
+                        <AlertDialogTitle>Delete this event?</AlertDialogTitle>
+                        <AlertDialogDescription>
+                          Removes it from Google Calendar and notifies guests. This can’t be undone
+                          here.
+                        </AlertDialogDescription>
+                      </AlertDialogHeader>
+                      <AlertDialogFooter>
+                        <AlertDialogCancel>Cancel</AlertDialogCancel>
+                        <AlertDialogAction
+                          className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                          onClick={removeEvent}
+                        >
+                          Delete
+                        </AlertDialogAction>
+                      </AlertDialogFooter>
+                    </AlertDialogContent>
+                  </AlertDialog>
+                  {event.htmlLink ? (
+                    <Button asChild variant="ghost" size="sm" className="sm:ml-auto">
+                      <a href={event.htmlLink} target="_blank" rel="noreferrer">
+                        Open in Google Calendar
+                        <ExternalLink className="size-3.5" />
+                      </a>
+                    </Button>
+                  ) : null}
+                </>
+              )}
             </div>
           </>
         ) : null}
       </DialogContent>
     </Dialog>
   );
+}
+
+function eventEditDefaults(event: GoogleCalendarEvent) {
+  const timeZone =
+    event.startTimeZone ||
+    Intl.DateTimeFormat().resolvedOptions().timeZone ||
+    "UTC";
+  const guests = event.attendees
+    .map((person) => person.email)
+    .filter((email): email is string => Boolean(email))
+    .join(", ");
+
+  if (event.allDay) {
+    const startDate = event.start.slice(0, 10);
+    const exclusiveEnd = (event.end || event.start).slice(0, 10);
+    const inclusiveEnd = shiftDateStringLocal(exclusiveEnd, -1);
+    return {
+      title: event.title === "(No title)" ? "" : event.title,
+      description: event.description ? stripHtml(event.description) : "",
+      location: event.location ?? "",
+      date: startDate,
+      endDate: inclusiveEnd >= startDate ? inclusiveEnd : startDate,
+      startTime: "09:00",
+      endTime: "10:00",
+      guests,
+      timeZone,
+    };
+  }
+
+  const start = new Date(event.start);
+  const end = event.end ? new Date(event.end) : new Date(start.getTime() + 60 * 60 * 1000);
+  return {
+    title: event.title === "(No title)" ? "" : event.title,
+    description: event.description ? stripHtml(event.description) : "",
+    location: event.location ?? "",
+    date: localDateValue(start),
+    endDate: localDateValue(end),
+    startTime: localTimeValue(start),
+    endTime: localTimeValue(end),
+    guests,
+    timeZone,
+  };
+}
+
+function localDateValue(date: Date) {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, "0");
+  const d = String(date.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
+
+function localTimeValue(date: Date) {
+  return `${String(date.getHours()).padStart(2, "0")}:${String(date.getMinutes()).padStart(2, "0")}`;
+}
+
+function shiftDateStringLocal(date: string, days: number) {
+  const [year, month, day] = date.split("-").map(Number);
+  const next = new Date(Date.UTC(year, month - 1, day + days));
+  return next.toISOString().slice(0, 10);
 }
 
 function statusLabel(status: GoogleCalendarEvent["status"]) {

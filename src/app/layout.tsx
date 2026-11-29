@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Lilita_One, Geist } from "next/font/google";
+import { ThemeProvider } from "@/components/studio/ThemeProvider";
 import "./globals.css";
 import { cn } from "@/lib/utils";
 
@@ -31,8 +32,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={cn(lilita.variable, "font-sans", geist.variable)}>
-      <body className="antialiased">{children}</body>
+    <html lang="en" className={cn(lilita.variable, "font-sans", geist.variable)} suppressHydrationWarning>
+      <body className="antialiased">
+        <ThemeProvider>{children}</ThemeProvider>
+      </body>
     </html>
   );
 }

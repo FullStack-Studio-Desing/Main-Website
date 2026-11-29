@@ -185,7 +185,7 @@ export type CalendarView = "month" | "week" | "list";
 
 export function parseCalendarView(raw?: string | null): CalendarView {
   if (raw === "week" || raw === "list" || raw === "month") return raw;
-  return "month";
+  return "week";
 }
 
 export function todayInCalendarTz() {
@@ -329,7 +329,7 @@ export function calendarHref(opts: {
   weekKey?: string;
 }) {
   const params = new URLSearchParams();
-  if (opts.view !== "month") params.set("calView", opts.view);
+  if (opts.view !== "week") params.set("calView", opts.view);
   if (opts.view === "month" && opts.monthKey) params.set("cal", opts.monthKey);
   if (opts.view === "week" && opts.weekKey) params.set("calWeek", opts.weekKey);
   if (opts.view === "list" && opts.monthKey) params.set("cal", opts.monthKey);

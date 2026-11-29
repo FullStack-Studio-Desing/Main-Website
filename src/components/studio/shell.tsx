@@ -15,11 +15,13 @@ import {
   LifeBuoy,
   LogOut,
   Menu,
+  Settings,
   Users,
   Wallet,
   type LucideIcon,
 } from "lucide-react";
 import { LogoMark } from "@/components/LogoMark";
+import { ThemeToggleButton } from "@/components/studio/ThemeToggle";
 import { initials } from "@/components/studio/ui";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -55,6 +57,7 @@ const navIcons = {
   reports: BarChart3,
   company: Building2,
   wallet: Wallet,
+  config: Settings,
 } satisfies Record<string, LucideIcon>;
 
 export type StudioNavIcon = keyof typeof navIcons;
@@ -88,7 +91,7 @@ export function StudioShell({
           <NavLinks nav={nav} pathname={pathname} />
         </div>
         <div className="border-t p-3">
-          <AccountMenu email={email} preview={preview} variant="sidebar" />
+          <AccountMenu email={email} preview={preview} homeHref={homeHref} variant="sidebar" />
         </div>
       </aside>
 
@@ -96,8 +99,9 @@ export function StudioShell({
         <header className="sticky top-0 z-20 flex h-14 shrink-0 items-center gap-2 border-b bg-background px-4 lg:hidden">
           <MobileNav homeHref={homeHref} nav={nav} pathname={pathname} preview={preview} />
           <BrandLockup href={homeHref} compact />
-          <div className="ml-auto">
-            <AccountMenu email={email} preview={preview} variant="header" />
+          <div className="ml-auto flex items-center gap-1">
+            <ThemeToggleButton />
+            <AccountMenu email={email} preview={preview} homeHref={homeHref} variant="header" />
           </div>
         </header>
         <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
@@ -208,7 +212,8 @@ function BrandLockup({
 }) {
   return (
     <Link href={href} onClick={onNavigate} className="flex min-w-0 items-center gap-2 text-foreground">
-      <LogoMark className="size-6 shrink-0" tone="ink" />
+      <LogoMark className="size-6 shrink-0 dark:hidden" tone="ink" />
+      <LogoMark className="hidden size-6 shrink-0 dark:block" tone="white" />
       <span className="truncate text-base font-semibold tracking-tight">
         {compact ? "Studio" : brand.shortName}
       </span>
@@ -219,14 +224,17 @@ function BrandLockup({
 function AccountMenu({
   email,
   preview,
+  homeHref,
   variant,
 }: {
   email?: string;
   preview: boolean;
+  homeHref: string;
   variant: "sidebar" | "header";
 }) {
   const [pending, startTransition] = useTransition();
   const name = email ?? (preview ? "Preview mode" : "Signed in");
+  const isAdmin = homeHref.startsWith("/admin");
   const avatar = (
     <Avatar className="size-8 rounded-md">
       <AvatarFallback className="rounded-md bg-primary text-xs font-medium text-primary-foreground">
@@ -244,7 +252,7 @@ function AccountMenu({
             <span className="min-w-0 flex-1">
               <span className="block truncate text-sm font-medium">{name}</span>
               <span className="block truncate text-xs font-normal text-muted-foreground">
-                {preview ? "Sample data" : "Admin"}
+                {preview ? "Sample data" : isAdmin ? "Admin" : "Portal"}
               </span>
             </span>
             <ChevronsUpDown className="size-4 shrink-0 text-muted-foreground" />
@@ -265,6 +273,20 @@ function AccountMenu({
           <span className="block truncate text-sm font-medium">{name}</span>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
+        {variant === "sidebar" ? (
+          <div className="flex items-center justify-between px-2 py-1.5">
+            <span className="text-sm text-muted-foreground">Theme</span>
+            <ThemeToggleButton className="size-8" />
+          </div>
+        ) : null}
+        {isAdmin ? (
+          <DropdownMenuItem asChild>
+            <Link href="/admin/config">
+              <Settings className="size-4" />
+              Config
+            </Link>
+          </DropdownMenuItem>
+        ) : null}
         <DropdownMenuItem asChild>
           <Link href="/">
             <ExternalLink className="size-4" />

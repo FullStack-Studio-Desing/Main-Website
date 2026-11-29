@@ -48,8 +48,8 @@ export async function GET(request: NextRequest) {
 
 function redirectWithClear(origin: string, reason: string | null) {
   const path = reason
-    ? `/admin?calendar=error&reason=${encodeURIComponent(reason)}`
-    : "/admin?calendar=connected";
+    ? `/admin/config?calendar=error&reason=${encodeURIComponent(reason)}`
+    : "/admin/config?calendar=connected";
   const response = NextResponse.redirect(new URL(path, origin));
   response.cookies.set(STATE_COOKIE, "", {
     httpOnly: true,

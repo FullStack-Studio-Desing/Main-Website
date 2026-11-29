@@ -19,12 +19,12 @@ export async function GET() {
   }
   if (!isGoogleCalendarConfigured()) {
     return NextResponse.redirect(
-      new URL("/admin?calendar=error&reason=not_configured", absoluteOrigin()),
+      new URL("/admin/config?calendar=error&reason=not_configured", absoluteOrigin()),
     );
   }
   if (!hasServiceRole()) {
     return NextResponse.redirect(
-      new URL("/admin?calendar=error&reason=service_role", absoluteOrigin()),
+      new URL("/admin/config?calendar=error&reason=service_role", absoluteOrigin()),
     );
   }
 

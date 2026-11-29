@@ -19,6 +19,7 @@ const nav: StudioNavItem[] = [
   { href: "/admin/tickets", label: "Support", icon: "support" },
   { href: "/admin/invoices", label: "Invoices", icon: "invoices" },
   { href: "/admin/payments", label: "Payments", icon: "payments" },
+  { href: "/admin/config", label: "Config", icon: "config" },
 ];
 
 export default async function AdminLayout({
@@ -50,7 +51,7 @@ export default async function AdminLayout({
       nav={navItems}
     >
       {children}
-      <Toaster theme="light" position="top-right" />
+      <Toaster position="top-right" />
     </StudioShell>
   );
 }
