@@ -608,11 +608,11 @@ export async function getClientBundle(id: string): Promise<
     reports: ReportRecord[];
     invoices: InvoiceRecord[];
     paymentMethods: PaymentMethodRecord[];
-    login: PortalLogin | null;
+    logins: PortalLogin[];
   } | null>
 > {
   const supabase = await createClient();
-  const [clientRes, paymentsRes, projectsRes, reportsRes, invoicesRes, methodsRes, loginRes] =
+  const [clientRes, paymentsRes, projectsRes, reportsRes, invoicesRes, methodsRes, loginsRes] =
     await Promise.all([
       supabase.from("clients").select("*").eq("id", id).maybeSingle(),
       supabase
@@ -647,7 +647,7 @@ export async function getClientBundle(id: string): Promise<
         .select("id, email, full_name")
         .eq("client_id", id)
         .eq("role", "client")
-        .maybeSingle(),
+        .order("email", { ascending: true }),
     ]);
 
   if (clientRes.error) return failed(clientRes.error);
@@ -659,7 +659,7 @@ export async function getClientBundle(id: string): Promise<
   if (invoicesRes.error && !invoicesMissing) return failed(invoicesRes.error);
   const methodsMissing = Boolean(methodsRes.error && isSchemaError(methodsRes.error));
   if (methodsRes.error && !methodsMissing) return failed(methodsRes.error);
-  if (loginRes.error) return failed(loginRes.error);
+  if (loginsRes.error) return failed(loginsRes.error);
   if (!clientRes.data) return { ok: true, data: null };
 
   const clientRow = clientRes.data as ClientRow;
@@ -681,7 +681,7 @@ export async function getClientBundle(id: string): Promise<
       paymentMethods: methodsMissing
         ? []
         : ((methodsRes.data ?? []) as PaymentMethodRow[]).map(mapPaymentMethod),
-      login: (loginRes.data as PortalLogin | null) ?? null,
+      logins: (loginsRes.data as PortalLogin[] | null) ?? [],
     },
   };
 }

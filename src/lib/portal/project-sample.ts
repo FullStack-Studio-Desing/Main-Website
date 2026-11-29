@@ -1,5 +1,9 @@
 import { sampleBundle, sampleProject, sampleProjects } from "@/lib/portal/sample";
-import type { ProjectTaskRecord, ProjectUpdateRecord } from "@/lib/portal/types";
+import type {
+  ProjectContractRecord,
+  ProjectTaskRecord,
+  ProjectUpdateRecord,
+} from "@/lib/portal/types";
 import type { ClientProjectActivity, ProjectWorkspace } from "@/lib/portal/project-queries";
 
 // Preview data for the project workspace when Supabase is not connected.
@@ -111,6 +115,37 @@ const updates: ProjectUpdateRecord[] = [
   },
 ];
 
+const contracts: ProjectContractRecord[] = [
+  {
+    id: "sample-contract-1",
+    project_id: SITE,
+    client_id: CLIENT_ID,
+    uploaded_by: null,
+    file_name: "Northwind-MSA-2026.pdf",
+    content_type: "application/pdf",
+    size_bytes: 245_760,
+    label: "Master service agreement",
+    visible_to_client: true,
+    status: "ready",
+    created_at: "2026-09-15T14:00:00.000Z",
+    download_url: "/api/projects/contracts/sample-contract-1",
+  },
+  {
+    id: "sample-contract-2",
+    project_id: SITE,
+    client_id: CLIENT_ID,
+    uploaded_by: null,
+    file_name: "Site-SOW-v2.pdf",
+    content_type: "application/pdf",
+    size_bytes: 128_000,
+    label: "Statement of work",
+    visible_to_client: true,
+    status: "ready",
+    created_at: "2026-10-02T18:00:00.000Z",
+    download_url: "/api/projects/contracts/sample-contract-2",
+  },
+];
+
 export function sampleProjectWorkspace(id: string): ProjectWorkspace | null {
   const base = sampleProject(id);
   if (!base) return null;
@@ -127,7 +162,9 @@ export function sampleProjectWorkspace(id: string): ProjectWorkspace | null {
     payments: linked
       ? (bundle?.payments ?? []).map((payment) => ({ ...payment, project_id: id }))
       : [],
+    contracts: contracts.filter((item) => item.project_id === id),
     tasksReady: true,
+    contractsReady: true,
   };
 }
 

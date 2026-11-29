@@ -109,9 +109,25 @@ export type TicketListItem = TicketRecord & {
   unread?: boolean;
 };
 
+export type TicketTimeSession = {
+  id: string;
+  ticket_id: string;
+  client_id: string;
+  user_id: string | null;
+  started_at: string;
+  stopped_at: string | null;
+  note: string | null;
+  created_at: string;
+  user_name?: string | null;
+};
+
 export type TicketDetail = {
   ticket: TicketListItem;
   messages: (TicketMessageRecord & { attachments: TicketAttachmentRecord[] })[];
+  /** Admin-only timed work sessions on this ticket. */
+  timeSessions?: TicketTimeSession[];
+  /** Sum of session durations in seconds (running sessions counted through now). */
+  timeTotalSeconds?: number;
 };
 
 export type ActionState = {
@@ -326,6 +342,24 @@ export type ProjectUpdateRecord = {
   visible_to_client: boolean;
   created_at: string;
   updated_at: string;
+};
+
+export type ProjectContractStatus = "pending" | "ready" | "rejected";
+
+export type ProjectContractRecord = {
+  id: string;
+  project_id: string;
+  client_id: string;
+  uploaded_by: string | null;
+  file_name: string;
+  content_type: string;
+  size_bytes: number;
+  label: string | null;
+  visible_to_client: boolean;
+  status: ProjectContractStatus;
+  created_at: string;
+  /** Never expose R2 keys to the browser — use download_url instead. */
+  download_url?: string;
 };
 
 export type PaymentRefundRecord = {

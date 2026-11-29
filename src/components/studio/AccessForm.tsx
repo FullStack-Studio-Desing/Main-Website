@@ -10,10 +10,12 @@ export function AccessForm({
   action,
   login,
   defaultEmail,
+  defaultName,
 }: {
   action: (prev: ActionState, formData: FormData) => Promise<ActionState>;
   login: PortalLogin | null;
-  defaultEmail: string;
+  defaultEmail?: string;
+  defaultName?: string;
 }) {
   const [state, formAction] = useActionState(action, null);
 
@@ -26,18 +28,33 @@ export function AccessForm({
           {state.password}
         </p>
       ) : null}
+      {!login ? (
+        <Field label="Name" hint="Optional. Shown in the portal as this person’s display name.">
+          <Input
+            name="full_name"
+            type="text"
+            autoComplete="name"
+            maxLength={120}
+            defaultValue={defaultName}
+          />
+        </Field>
+      ) : null}
       <Field label="Login email">
         <Input
           name="email"
           type="email"
           required
           readOnly={Boolean(login)}
-          defaultValue={login?.email ?? defaultEmail}
+          defaultValue={login?.email ?? defaultEmail ?? ""}
         />
       </Field>
       <Field
         label="Password"
-        hint={login ? "Leave this blank to generate a new one." : "Leave this blank to generate a temporary password."}
+        hint={
+          login
+            ? "Leave this blank to generate a new one."
+            : "Leave this blank to generate a temporary password."
+        }
       >
         <Input
           name="password"
@@ -48,7 +65,9 @@ export function AccessForm({
           maxLength={72}
         />
       </Field>
-      <SubmitButton pendingLabel="Saving">{login ? "Update password" : "Create login"}</SubmitButton>
+      <SubmitButton pendingLabel="Saving">
+        {login ? "Update password" : "Create login"}
+      </SubmitButton>
     </form>
   );
 }

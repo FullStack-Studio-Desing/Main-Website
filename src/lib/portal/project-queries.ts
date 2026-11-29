@@ -10,6 +10,8 @@ import type {
   InvoiceStatus,
   PaymentRecord,
   PaymentStatus,
+  ProjectContractRecord,
+  ProjectContractStatus,
   ProjectRecord,
   ProjectStatus,
   ProjectTaskRecord,
@@ -26,8 +28,11 @@ export type ProjectWorkspace = {
   updates: ProjectUpdateRecord[];
   invoices: InvoiceRecord[];
   payments: PaymentRecord[];
+  contracts: ProjectContractRecord[];
   // False until the project tasks migration has been applied.
   tasksReady: boolean;
+  // False until the project contracts migration has been applied.
+  contractsReady: boolean;
 };
 
 export type ProjectActivityItem = ProjectRecord & {
@@ -82,6 +87,24 @@ type ProjectRow = Omit<ProjectRecord, "budget" | "status"> & {
   budget: number | string | null;
   status: string;
 };
+
+type ContractRow = {
+  id: string;
+  project_id: string;
+  client_id: string;
+  uploaded_by: string | null;
+  file_name: string;
+  content_type: string;
+  size_bytes: number | string;
+  label: string | null;
+  visible_to_client: boolean;
+  status: string;
+  created_at: string;
+};
+
+function contractUrl(id: string) {
+  return `/api/projects/contracts/${id}`;
+}
 
 function failed(error: { code?: string; message?: string }): QueryResult<never> {
   console.error("[portal]", error.code ?? "", error.message ?? "query failed");
@@ -154,6 +177,23 @@ function mapProject(row: ProjectRow): ProjectRecord {
   };
 }
 
+function mapContract(row: ContractRow): ProjectContractRecord {
+  return {
+    id: row.id,
+    project_id: row.project_id,
+    client_id: row.client_id,
+    uploaded_by: row.uploaded_by,
+    file_name: row.file_name,
+    content_type: row.content_type,
+    size_bytes: asNumber(row.size_bytes),
+    label: row.label,
+    visible_to_client: Boolean(row.visible_to_client),
+    status: row.status as ProjectContractStatus,
+    created_at: row.created_at,
+    download_url: contractUrl(row.id),
+  };
+}
+
 const priorityRank: Record<TaskPriority, number> = { urgent: 0, high: 1, normal: 2, low: 3 };
 
 // Open tasks first (by due date, then priority), finished tasks last.
@@ -182,7 +222,7 @@ export async function getProjectWorkspace(
   if (!base.data) return { ok: true, data: null };
 
   const supabase = await createClient();
-  const [tasksRes, updatesRes, invoicesRes, paymentsRes] = await Promise.all([
+  const [tasksRes, updatesRes, invoicesRes, paymentsRes, contractsRes] = await Promise.all([
     supabase
       .from("project_tasks")
       .select("*")
@@ -204,12 +244,21 @@ export async function getProjectWorkspace(
       .select("*")
       .eq("project_id", projectId)
       .order("created_at", { ascending: false }),
+    supabase
+      .from("project_contracts")
+      .select(
+        "id, project_id, client_id, uploaded_by, file_name, content_type, size_bytes, label, visible_to_client, status, created_at",
+      )
+      .eq("project_id", projectId)
+      .eq("status", "ready")
+      .order("created_at", { ascending: false }),
   ]);
 
   if (tasksRes.error && !missing(tasksRes.error)) return failed(tasksRes.error);
   if (updatesRes.error && !missing(updatesRes.error)) return failed(updatesRes.error);
   if (invoicesRes.error && !missing(invoicesRes.error)) return failed(invoicesRes.error);
   if (paymentsRes.error && !missing(paymentsRes.error)) return failed(paymentsRes.error);
+  if (contractsRes.error && !missing(contractsRes.error)) return failed(contractsRes.error);
 
   return {
     ok: true,
@@ -219,7 +268,11 @@ export async function getProjectWorkspace(
       updates: updatesRes.error ? [] : ((updatesRes.data ?? []) as UpdateRow[]).map(mapUpdate),
       invoices: invoicesRes.error ? [] : ((invoicesRes.data ?? []) as InvoiceRow[]).map(mapInvoice),
       payments: paymentsRes.error ? [] : ((paymentsRes.data ?? []) as PaymentRow[]).map(mapPayment),
+      contracts: contractsRes.error
+        ? []
+        : ((contractsRes.data ?? []) as ContractRow[]).map(mapContract),
       tasksReady: !tasksRes.error && !updatesRes.error,
+      contractsReady: !contractsRes.error,
     },
   };
 }

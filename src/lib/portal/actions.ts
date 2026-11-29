@@ -497,27 +497,20 @@ export async function savePortalLogin(
     return { error: "That email is already linked to another client." };
   }
 
-  const { data: linked, error: linkedError } = await admin
-    .from("profiles")
-    .select("id, email")
-    .eq("client_id", clientId)
-    .eq("role", "client")
-    .maybeSingle();
-  if (linkedError) return safeDbError(linkedError, "The login could not be checked.");
-  if (linked && linked.email.toLowerCase() !== parsed.value.email) {
-    return { error: `This client already signs in as ${linked.email}.` };
-  }
-
   const generated = !parsed.value.password;
   const password = parsed.value.password ?? temporaryPassword();
-  let userId = existing?.id ?? linked?.id ?? null;
+  const isUpdate = Boolean(existing?.id);
+  const fullName =
+    parsed.value.full_name ||
+    (!isUpdate ? (clientRes.data.contact_name as string | null) : null);
+  let userId = existing?.id ?? null;
 
   if (!userId) {
     const created = await admin.auth.admin.createUser({
       email: parsed.value.email,
       password,
       email_confirm: true,
-      user_metadata: { full_name: clientRes.data.contact_name },
+      user_metadata: fullName ? { full_name: fullName } : undefined,
     });
     if (created.error || !created.data.user) {
       logFailure("create login", created.error?.message);
@@ -532,6 +525,7 @@ export async function savePortalLogin(
     const updatedUser = await admin.auth.admin.updateUserById(userId, {
       password,
       email_confirm: true,
+      ...(parsed.value.full_name ? { user_metadata: { full_name: parsed.value.full_name } } : {}),
     });
     if (updatedUser.error) {
       logFailure("update login", updatedUser.error.message);
@@ -539,14 +533,21 @@ export async function savePortalLogin(
     }
   }
 
-  const profile = {
+  const profilePayload: {
+    id: string;
+    email: string;
+    role: "client";
+    client_id: string;
+    full_name?: string | null;
+  } = {
     id: userId,
     email: parsed.value.email,
-    full_name: clientRes.data.contact_name as string,
     role: "client",
     client_id: clientId,
   };
-  const saved = await admin.from("profiles").upsert(profile, { onConflict: "id" });
+  if (fullName !== null) profilePayload.full_name = fullName;
+
+  const saved = await admin.from("profiles").upsert(profilePayload, { onConflict: "id" });
   if (saved.error) return safeDbError(saved.error, "The login was created, but it could not be linked.");
 
   revalidatePath(`/admin/clients/${clientId}`);
@@ -556,4 +557,31 @@ export async function savePortalLogin(
         password,
       }
     : { notice: "Login saved. The password you entered is active." };
+}
+
+export async function deletePortalLogin(clientId: string, userId: string) {
+  const gate = await adminContext();
+  if ("error" in gate) return;
+  if (!isUuid(clientId) || !isUuid(userId)) return;
+  if (!hasServiceRole()) return;
+
+  const admin = createAdminClient();
+  const { data: profile, error } = await admin
+    .from("profiles")
+    .select("id, role, client_id")
+    .eq("id", userId)
+    .maybeSingle();
+  if (error || !profile || profile.role !== "client" || profile.client_id !== clientId) {
+    if (error) logFailure("delete login lookup", error.message);
+    return;
+  }
+
+  const removed = await admin.auth.admin.deleteUser(userId);
+  if (removed.error) {
+    logFailure("delete login", removed.error.message);
+    return;
+  }
+
+  revalidatePath(`/admin/clients/${clientId}`);
+  redirect(`/admin/clients/${clientId}#access`);
 }

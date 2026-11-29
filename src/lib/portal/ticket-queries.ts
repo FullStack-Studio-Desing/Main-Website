@@ -1,6 +1,7 @@
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
 import { isAuthKeyError, isSchemaError } from "@/lib/portal/errors";
+import { sessionDurationSeconds } from "@/lib/portal/format";
 import type { QueryResult } from "@/lib/portal/queries";
 import type {
   TicketAttachmentRecord,
@@ -14,6 +15,7 @@ import type {
   TicketPriority,
   TicketRecord,
   TicketStatus,
+  TicketTimeSession,
 } from "@/lib/portal/types";
 
 export type AdminTicketFilters = {
@@ -49,6 +51,9 @@ const MESSAGE_COLUMNS =
 
 const ATTACHMENT_COLUMNS =
   "id, ticket_id, message_id, client_id, uploaded_by, file_name, content_type, size_bytes, width, height, status, created_at";
+
+const TIME_SESSION_COLUMNS =
+  "id, ticket_id, client_id, user_id, started_at, stopped_at, note, created_at";
 
 const LIST_PAGE = 25;
 
@@ -86,6 +91,19 @@ function mapTicket(row: TicketRow): TicketRecord {
     closed_at: row.closed_at != null ? String(row.closed_at) : null,
     created_at: String(row.created_at),
     updated_at: String(row.updated_at),
+  };
+}
+
+function mapTimeSession(row: TicketRow): TicketTimeSession {
+  return {
+    id: String(row.id),
+    ticket_id: String(row.ticket_id),
+    client_id: String(row.client_id),
+    user_id: row.user_id != null ? String(row.user_id) : null,
+    started_at: String(row.started_at),
+    stopped_at: row.stopped_at != null ? String(row.stopped_at) : null,
+    note: row.note != null ? String(row.note) : null,
+    created_at: String(row.created_at),
   };
 }
 
@@ -151,6 +169,20 @@ async function loadClientNames(ids: string[]): Promise<Map<string, string>> {
   if (res.data) {
     for (const row of res.data) {
       map.set(String(row.id), String(row.company_name));
+    }
+  }
+  return map;
+}
+
+async function loadProfileNames(ids: string[]): Promise<Map<string, string>> {
+  const map = new Map<string, string>();
+  if (!ids.length) return map;
+  const supabase = await createClient();
+  const res = await supabase.from("profiles").select("id, full_name, email").in("id", ids);
+  if (res.data) {
+    for (const row of res.data) {
+      const name = row.full_name ? String(row.full_name) : String(row.email ?? "");
+      if (name) map.set(String(row.id), name);
     }
   }
   return map;
@@ -390,10 +422,27 @@ export async function getAdminTicket(number: string): Promise<QueryResult<Ticket
     byMessage.set(file.message_id, list);
   }
 
-  const [projectNames, clients, authors] = await Promise.all([
+  const sessionsRes = await supabase
+    .from("ticket_time_sessions")
+    .select(TIME_SESSION_COLUMNS)
+    .eq("ticket_id", ticket.id)
+    .order("started_at", { ascending: false })
+    .limit(100);
+  const sessionsMissing = Boolean(sessionsRes.error && isSchemaError(sessionsRes.error));
+  if (sessionsRes.error && !sessionsMissing) return failed(sessionsRes.error);
+
+  const timeSessions = sessionsMissing
+    ? []
+    : ((sessionsRes.data ?? []) as TicketRow[]).map(mapTimeSession);
+
+  const userIds = [
+    ...new Set(timeSessions.map((session) => session.user_id).filter((id): id is string => Boolean(id))),
+  ];
+  const [projectNames, clients, authors, userNames] = await Promise.all([
     ticket.project_id ? loadProjectNames([ticket.project_id]) : Promise.resolve(new Map()),
     loadClientNames([ticket.client_id]),
     lastMessageAuthors([ticket.id]),
+    userIds.length ? loadProfileNames(userIds) : Promise.resolve(new Map<string, string>()),
   ]);
 
   const messages = (messagesRes.data ?? []).map((row) => {
@@ -407,6 +456,16 @@ export async function getAdminTicket(number: string): Promise<QueryResult<Ticket
     (!ticket.studio_last_read_at ||
       new Date(ticket.last_message_at).getTime() > new Date(ticket.studio_last_read_at).getTime());
 
+  const now = Date.now();
+  const sessionsWithNames = timeSessions.map((session) => ({
+    ...session,
+    user_name: session.user_id ? userNames.get(session.user_id) ?? null : null,
+  }));
+  const timeTotalSeconds = sessionsWithNames.reduce(
+    (sum, session) => sum + sessionDurationSeconds(session, now),
+    0,
+  );
+
   return {
     ok: true,
     data: {
@@ -417,6 +476,8 @@ export async function getAdminTicket(number: string): Promise<QueryResult<Ticket
         unread,
       ),
       messages,
+      timeSessions: sessionsWithNames,
+      timeTotalSeconds,
     },
   };
 }

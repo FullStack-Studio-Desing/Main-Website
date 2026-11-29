@@ -195,7 +195,12 @@ export function sampleTicketDetail(number: string): TicketDetail | null {
             attachments: [],
           },
         ];
-  return { ticket, messages };
+  return {
+    ticket,
+    messages,
+    timeSessions: [],
+    timeTotalSeconds: 0,
+  };
 }
 
 export function sampleTicketCounts(): TicketCounts {

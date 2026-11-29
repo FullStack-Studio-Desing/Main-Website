@@ -1020,3 +1020,78 @@ export async function createTaskFromTicket(ticketNumber: string): Promise<Action
   revalidatePath(`/admin/projects/${loaded.ticket.project_id}`);
   return { notice: "Task created from ticket." };
 }
+
+/** Start a timed work session on a ticket. Stops any other open session for this admin. */
+export async function startTicketTimer(number: string): Promise<ActionState> {
+  const gate = await adminGate();
+  if ("error" in gate) return gate;
+
+  const loaded = await loadTicketByNumber(number);
+  if ("error" in loaded) return loaded;
+
+  const supabase = await createClient();
+  const openRes = await supabase
+    .from("ticket_time_sessions")
+    .select("id, ticket_id")
+    .eq("user_id", gate.userId)
+    .is("stopped_at", null);
+  if (openRes.error) return safeDbError(openRes.error, "The timer could not be started.");
+
+  const openRows = openRes.data ?? [];
+  const alreadyOnThis = openRows.find((row) => String(row.ticket_id) === loaded.ticket.id);
+  if (alreadyOnThis) return { notice: "Timer is already running on this ticket." };
+
+  if (openRows.length) {
+    const stopRes = await supabase
+      .from("ticket_time_sessions")
+      .update({ stopped_at: new Date().toISOString() })
+      .eq("user_id", gate.userId)
+      .is("stopped_at", null);
+    if (stopRes.error) return safeDbError(stopRes.error, "Could not stop the other running timer.");
+  }
+
+  const insert = await supabase.from("ticket_time_sessions").insert({
+    ticket_id: loaded.ticket.id,
+    client_id: loaded.ticket.client_id,
+    user_id: gate.userId,
+    started_at: new Date().toISOString(),
+  });
+  if (insert.error) return safeDbError(insert.error, "The timer could not be started.");
+
+  revalidateTicketPaths(loaded.ticket.number, loaded.ticket.client_id);
+  return {
+    notice: openRows.length
+      ? "Stopped the other timer and started a new session here."
+      : "Timer started.",
+  };
+}
+
+/** Stop the running timed work session on this ticket for the current admin. */
+export async function stopTicketTimer(number: string): Promise<ActionState> {
+  const gate = await adminGate();
+  if ("error" in gate) return gate;
+
+  const loaded = await loadTicketByNumber(number);
+  if ("error" in loaded) return loaded;
+
+  const supabase = await createClient();
+  const openRes = await supabase
+    .from("ticket_time_sessions")
+    .select("id")
+    .eq("ticket_id", loaded.ticket.id)
+    .eq("user_id", gate.userId)
+    .is("stopped_at", null)
+    .maybeSingle();
+  if (openRes.error) return safeDbError(openRes.error, "The timer could not be stopped.");
+  if (!openRes.data) return { error: "No running timer on this ticket." };
+
+  const stopRes = await supabase
+    .from("ticket_time_sessions")
+    .update({ stopped_at: new Date().toISOString() })
+    .eq("id", openRes.data.id)
+    .is("stopped_at", null);
+  if (stopRes.error) return safeDbError(stopRes.error, "The timer could not be stopped.");
+
+  revalidateTicketPaths(loaded.ticket.number, loaded.ticket.client_id);
+  return { notice: "Timer stopped." };
+}

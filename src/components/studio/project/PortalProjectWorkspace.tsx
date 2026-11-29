@@ -7,6 +7,7 @@ import type { ProjectWorkspace } from "@/lib/portal/project-queries";
 import type { ProjectTaskRecord } from "@/lib/portal/types";
 import { HashTabs } from "@/components/studio/HashTabs";
 import { BillingPanel, billingTotals } from "@/components/studio/project/BillingPanel";
+import { ContractsPanel } from "@/components/studio/project/ContractsPanel";
 import { ProjectProgress } from "@/components/studio/project/ProjectProgress";
 import {
   isOverdue as isTaskOverdue,
@@ -24,8 +25,10 @@ import { TabsContent } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
 
 export function PortalProjectWorkspace({ workspace }: { workspace: ProjectWorkspace }) {
-  const { project, tasks, updates, invoices, payments, tasksReady } = workspace;
+  const { project, tasks, updates, invoices, payments, contracts, tasksReady, contractsReady } =
+    workspace;
   const clientUpdates = updates.filter((update) => update.visible_to_client);
+  const clientContracts = contracts.filter((contract) => contract.visible_to_client);
   const progress = taskProgress(tasks);
   const totals = billingTotals(project, invoices, payments);
   const openTasks = tasks.filter((task) => task.status !== "done");
@@ -35,6 +38,11 @@ export function PortalProjectWorkspace({ workspace }: { workspace: ProjectWorksp
     { value: "overview", label: "Overview" },
     { value: "tasks", label: "Tasks", count: progress.open || undefined },
     { value: "updates", label: "Updates", count: clientUpdates.length || undefined },
+    {
+      value: "contracts",
+      label: "Contracts",
+      count: contractsReady ? clientContracts.length || undefined : undefined,
+    },
     { value: "billing", label: "Billing" },
     { value: "support", label: "Support" },
   ];
@@ -119,6 +127,14 @@ export function PortalProjectWorkspace({ workspace }: { workspace: ProjectWorksp
               <UpdateTimelineItem key={update.id} update={update} />
             ))}
           </UpdateTimeline>
+        )}
+      </TabsContent>
+
+      <TabsContent value="contracts" className="mt-6">
+        {contractsReady ? (
+          <ContractsPanel projectId={project.id} contracts={clientContracts} editable={false} />
+        ) : (
+          <p className="text-sm text-muted-foreground">Contracts are not available yet.</p>
         )}
       </TabsContent>
 
