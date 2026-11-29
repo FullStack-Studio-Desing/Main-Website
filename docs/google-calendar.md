@@ -1,6 +1,6 @@
 # Google Calendar on the admin dashboard
 
-Admins can connect their own Google Calendar with OAuth. Upcoming events show on `/admin`, and invites can be approved (RSVP) from the event popup. Tokens are stored server-side and never sent to the browser.
+Admins connect Google Calendar under **Config** (`/admin/config`). Upcoming events show on `/admin`, invites can be approved (RSVP) from the event popup, and new Google Meet meetings (with guests) can be created from the dashboard. Tokens are stored server-side and never sent to the browser.
 
 ## 1. Google Cloud OAuth client
 
@@ -14,10 +14,10 @@ Admins can connect their own Google Calendar with OAuth. Upcoming events show on
 
 Scopes used by the app:
 
-- `https://www.googleapis.com/auth/calendar.events` (read events + RSVP / update your response)
+- `https://www.googleapis.com/auth/calendar.events` (read/create events, RSVP, Google Meet links)
 - `https://www.googleapis.com/auth/userinfo.email`
 
-If Calendar was connected earlier with read-only access, **Disconnect** and **Connect** again so Google grants the events scope.
+If Calendar was connected earlier with read-only access, **Disconnect** and **Connect** again in Config so Google grants the events scope.
 
 ## 2. Environment variables
 
@@ -47,7 +47,8 @@ Table: `public.admin_google_calendar` (service role only; no browser RLS policie
 ## 4. Connect
 
 1. Restart `next dev` after setting env vars.
-2. Open `/admin` → **Connect Google Calendar**.
-3. Approve access in Google. You should land back on the dashboard with upcoming events.
+2. Open `/admin/config` → **Connect Google Calendar**.
+3. Approve access in Google. You should land back on Config as connected; the dashboard calendar fills in next.
+4. From `/admin`, use **New meeting** to schedule a Google Meet call and invite guests.
 
-Disconnect removes the row and revokes the refresh token with Google.
+Disconnect (Config) removes the row and revokes the refresh token with Google.

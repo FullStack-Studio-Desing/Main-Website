@@ -543,6 +543,293 @@ export async function respondToGoogleCalendarEvent(
   return { notice: `Event ${label}.` };
 }
 
+export type CreateGoogleMeetInput = {
+  title: string;
+  description?: string;
+  start: string; // ISO datetime local or absolute
+  end: string;
+  timeZone: string;
+  attendeeEmails: string[];
+  withMeet?: boolean;
+};
+
+export type UpdateGoogleEventInput = {
+  title: string;
+  description?: string;
+  location?: string;
+  /** Wall-clock `YYYY-MM-DDTHH:mm:ss` for timed, or `YYYY-MM-DD` for all-day. */
+  start: string;
+  end: string;
+  timeZone: string;
+  allDay: boolean;
+  attendeeEmails: string[];
+};
+
+export async function createGoogleMeetEvent(
+  userId: string,
+  input: CreateGoogleMeetInput,
+): Promise<{ notice: string; eventId: string; hangoutLink: string | null } | { error: string }> {
+  if (!isGoogleCalendarConfigured()) {
+    return { error: "Google Calendar is not configured on the server." };
+  }
+
+  const title = input.title.trim();
+  if (!title) return { error: "Add a meeting title." };
+  if (!input.start || !input.end) return { error: "Pick a start and end time." };
+  if (input.end <= input.start) return { error: "End time must be after the start time." };
+
+  const emails = [
+    ...new Set(
+      input.attendeeEmails
+        .map((email) => email.trim().toLowerCase())
+        .filter((email) => email.length > 0 && email.includes("@")),
+    ),
+  ];
+
+  const auth = await getAccessToken(userId);
+  if (!auth.ok) {
+    if (auth.reason === "not_connected") {
+      return { error: "Connect Google Calendar in Config first." };
+    }
+    return { error: auth.message ?? "Could not access Google Calendar." };
+  }
+
+  const withMeet = input.withMeet !== false;
+  const timeZone = input.timeZone.trim() || "UTC";
+  const requestId = `meet-${userId.slice(0, 8)}-${Date.now().toString(36)}`;
+
+  const body: Record<string, unknown> = {
+    summary: title,
+    description: input.description?.trim() || undefined,
+    // Wall-clock + timeZone (Google interprets local times without a Z suffix).
+    start: { dateTime: input.start, timeZone },
+    end: { dateTime: input.end, timeZone },
+    attendees: emails.map((email) => ({ email })),
+  };
+
+  if (withMeet) {
+    body.conferenceData = {
+      createRequest: {
+        requestId,
+        conferenceSolutionKey: { type: "hangoutsMeet" },
+      },
+    };
+  }
+
+  const calendarId = encodeURIComponent(auth.row.calendar_id || "primary");
+  const params = new URLSearchParams({
+    conferenceDataVersion: withMeet ? "1" : "0",
+    sendUpdates: emails.length ? "all" : "none",
+  });
+
+  const res = await fetch(
+    `https://www.googleapis.com/calendar/v3/calendars/${calendarId}/events?${params}`,
+    {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${auth.token}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(body),
+      cache: "no-store",
+    },
+  );
+
+  if (!res.ok) {
+    const text = await res.text();
+    console.error("[google-calendar] create event failed", res.status, text);
+    if (res.status === 403) {
+      return {
+        error:
+          "Google denied creating the event. Disconnect and reconnect Calendar in Config, then try again.",
+      };
+    }
+    return { error: "Could not create the meeting on Google Calendar." };
+  }
+
+  const created = (await res.json()) as {
+    id?: string;
+    hangoutLink?: string;
+    conferenceData?: { entryPoints?: Array<{ entryPointType?: string; uri?: string }> };
+  };
+  const hangoutLink =
+    created.hangoutLink?.trim() ||
+    created.conferenceData?.entryPoints?.find((entry) => entry.entryPointType === "video")?.uri?.trim() ||
+    null;
+
+  const guestNote = emails.length
+    ? ` Invites sent to ${emails.length} guest${emails.length === 1 ? "" : "s"}.`
+    : "";
+  const meetNote = hangoutLink ? " Google Meet link added." : withMeet ? " Meeting created." : " Event created.";
+
+  return {
+    notice: `${meetNote}${guestNote}`.trim(),
+    eventId: created.id ?? "",
+    hangoutLink,
+  };
+}
+
+export async function updateGoogleCalendarEvent(
+  userId: string,
+  eventId: string,
+  input: UpdateGoogleEventInput,
+): Promise<{ notice: string; event: GoogleCalendarEvent } | { error: string }> {
+  if (!isGoogleCalendarConfigured()) {
+    return { error: "Google Calendar is not configured on the server." };
+  }
+  if (!eventId.trim()) return { error: "That event could not be found." };
+
+  const title = input.title.trim();
+  if (!title) return { error: "Add a meeting title." };
+  if (!input.start || !input.end) return { error: "Pick a start and end time." };
+  if (input.end <= input.start) return { error: "End time must be after the start time." };
+
+  const emails = [
+    ...new Set(
+      input.attendeeEmails
+        .map((email) => email.trim().toLowerCase())
+        .filter((email) => email.length > 0 && email.includes("@")),
+    ),
+  ];
+
+  const auth = await getAccessToken(userId);
+  if (!auth.ok) {
+    if (auth.reason === "not_connected") {
+      return { error: "Connect Google Calendar in Config first." };
+    }
+    return { error: auth.message ?? "Could not access Google Calendar." };
+  }
+
+  const calendarId = encodeURIComponent(auth.row.calendar_id || "primary");
+  const encodedEventId = encodeURIComponent(eventId);
+  const headers = {
+    Authorization: `Bearer ${auth.token}`,
+    "Content-Type": "application/json",
+  };
+
+  const existing = await fetch(
+    `https://www.googleapis.com/calendar/v3/calendars/${calendarId}/events/${encodedEventId}`,
+    { headers: { Authorization: `Bearer ${auth.token}` }, cache: "no-store" },
+  );
+  if (!existing.ok) {
+    const text = await existing.text();
+    console.error("[google-calendar] load event for update failed", existing.status, text);
+    return { error: "Could not load that event from Google." };
+  }
+
+  const current = (await existing.json()) as GoogleApiEvent & {
+    attendees?: Array<{
+      email?: string;
+      displayName?: string;
+      responseStatus?: string;
+      optional?: boolean;
+      organizer?: boolean;
+      self?: boolean;
+      resource?: boolean;
+    }>;
+  };
+
+  const timeZone = input.timeZone.trim() || current.start?.timeZone || "UTC";
+  const start = input.allDay
+    ? { date: input.start.slice(0, 10) }
+    : { dateTime: input.start, timeZone };
+  const end = input.allDay
+    ? { date: input.end.slice(0, 10) }
+    : { dateTime: input.end, timeZone };
+
+  const previousByEmail = new Map(
+    (current.attendees ?? [])
+      .filter((person) => person.email)
+      .map((person) => [person.email!.trim().toLowerCase(), person]),
+  );
+  const attendees = emails.map((email) => {
+    const prior = previousByEmail.get(email);
+    if (prior) return { ...prior, email };
+    return { email };
+  });
+
+  const body: Record<string, unknown> = {
+    summary: title,
+    description: input.description?.trim() || null,
+    location: input.location?.trim() || null,
+    start,
+    end,
+    attendees,
+  };
+
+  const patched = await fetch(
+    `https://www.googleapis.com/calendar/v3/calendars/${calendarId}/events/${encodedEventId}?conferenceDataVersion=1&sendUpdates=all`,
+    {
+      method: "PATCH",
+      headers,
+      body: JSON.stringify(body),
+      cache: "no-store",
+    },
+  );
+
+  if (!patched.ok) {
+    const text = await patched.text();
+    console.error("[google-calendar] update event failed", patched.status, text);
+    if (patched.status === 403) {
+      return {
+        error:
+          "Google denied editing this event. You may not be the organizer, or Calendar needs a reconnect in Config.",
+      };
+    }
+    return { error: "Could not update the event on Google Calendar." };
+  }
+
+  const updated = (await patched.json()) as GoogleApiEvent;
+  return {
+    notice: "Event updated.",
+    event: mapGoogleEvent(updated),
+  };
+}
+
+export async function deleteGoogleCalendarEvent(
+  userId: string,
+  eventId: string,
+): Promise<{ notice: string } | { error: string }> {
+  if (!isGoogleCalendarConfigured()) {
+    return { error: "Google Calendar is not configured on the server." };
+  }
+  if (!eventId.trim()) return { error: "That event could not be found." };
+
+  const auth = await getAccessToken(userId);
+  if (!auth.ok) {
+    if (auth.reason === "not_connected") {
+      return { error: "Connect Google Calendar in Config first." };
+    }
+    return { error: auth.message ?? "Could not access Google Calendar." };
+  }
+
+  const calendarId = encodeURIComponent(auth.row.calendar_id || "primary");
+  const encodedEventId = encodeURIComponent(eventId);
+  const res = await fetch(
+    `https://www.googleapis.com/calendar/v3/calendars/${calendarId}/events/${encodedEventId}?sendUpdates=all`,
+    {
+      method: "DELETE",
+      headers: { Authorization: `Bearer ${auth.token}` },
+      cache: "no-store",
+    },
+  );
+
+  // 204 success; 410 already gone
+  if (!res.ok && res.status !== 410) {
+    const text = await res.text();
+    console.error("[google-calendar] delete event failed", res.status, text);
+    if (res.status === 403) {
+      return {
+        error:
+          "Google denied deleting this event. You may not be the organizer, or Calendar needs a reconnect in Config.",
+      };
+    }
+    return { error: "Could not delete the event on Google Calendar." };
+  }
+
+  return { notice: "Event deleted." };
+}
+
 export async function disconnectGoogleCalendar(userId: string) {
   if (!hasServiceRole()) return { error: "Service role is not configured." };
   const loaded = await loadConnection(userId);

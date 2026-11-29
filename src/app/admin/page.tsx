@@ -245,7 +245,7 @@ function Overview({
   calendarNotice = null,
   calendarMonthKey,
   calendarWeekKey,
-  calendarView = "month",
+  calendarView = "week",
 }: {
   stats: DirectoryStats;
   clients: ClientListItem[];

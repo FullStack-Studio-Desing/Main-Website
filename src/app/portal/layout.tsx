@@ -40,7 +40,7 @@ export default async function PortalLayout({
       nav={buildPortalNav(counts)}
     >
       {children}
-      <Toaster theme="light" position="top-right" />
+      <Toaster position="top-right" />
     </StudioShell>
   );
 }
