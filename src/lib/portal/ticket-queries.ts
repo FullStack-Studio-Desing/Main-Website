@@ -430,7 +430,7 @@ export async function ticketCounts(scope: {
     .select("id, status, client_id, last_message_at, client_last_read_at, studio_last_read_at, resolved_at");
   if (res.error) return failed(res.error);
 
-  const rows = res.data ?? [];
+  const allRows = res.data ?? [];
   const weekAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
 
   let adminInbox = 0;
@@ -442,8 +442,9 @@ export async function ticketCounts(scope: {
   let clientUnreadCount = 0;
 
   const clientRows = scope.clientId
-    ? rows.filter((row) => String(row.client_id) === scope.clientId)
+    ? allRows.filter((row) => String(row.client_id) === scope.clientId)
     : [];
+  const rows = scope.clientId ? clientRows : allRows;
 
   for (const row of rows) {
     const status = String(row.status);

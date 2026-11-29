@@ -39,9 +39,7 @@ import type {
   ProjectListItem,
   TicketListItem,
 } from "@/lib/portal/types";
-import {
-  ticketWaitingLabel,
-} from "@/components/studio/ticket/AdminTicketList";
+import { ticketWaitingLabel } from "@/components/studio/ticket/waiting-label";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
@@ -57,10 +55,13 @@ export default async function AdminOverviewPage() {
     if (session.kind === "unconfigured" && showPreview()) {
       const sample = sampleDirectory();
       const previewCounts = sampleTicketCounts();
-      const needsReply = sampleAdminTickets()
-        .filter((ticket: TicketListItem) => ticket.status === "awaiting_studio")
-        .sort((a: TicketListItem, b: TicketListItem) => a.last_message_at.localeCompare(b.last_message_at))
-        .slice(0, 5);
+      const openTickets = sampleAdminTickets()
+        .filter(
+          (ticket: TicketListItem) =>
+            ticket.status === "open" || ticket.status === "awaiting_studio",
+        )
+        .sort(sortOpenTickets)
+        .slice(0, 8);
       return (
         <>
           <Blocked session={session} />
@@ -74,7 +75,7 @@ export default async function AdminOverviewPage() {
               invoices={sampleInvoices()}
               ticketInbox={previewCounts.open + previewCounts.awaitingStudio}
               ticketAwaitingStudio={previewCounts.awaitingStudio}
-              needsReply={needsReply}
+              openTickets={openTickets}
             />
           </div>
         </>
@@ -83,29 +84,26 @@ export default async function AdminOverviewPage() {
     return <Blocked session={session} />;
   }
 
-  const [clientsResult, paymentsResult, projectsResult, invoicesResult, countsResult, queueResult] =
+  const [clientsResult, paymentsResult, projectsResult, invoicesResult, countsResult, ticketsResult] =
     await Promise.all([
       listClients(),
       listPayments(),
       listProjects(),
       listInvoices(),
       ticketCounts({}),
-      listAdminTickets({ status: "awaiting_studio", limit: 50 }),
+      listAdminTickets({ status: "open_inbox", limit: 50 }),
     ]);
   if (!clientsResult.ok) return <QueryError reason={clientsResult.reason} />;
   if (!paymentsResult.ok) return <QueryError reason={paymentsResult.reason} />;
 
-  const ticketsReady = countsResult.ok && queueResult.ok;
+  const ticketsReady = countsResult.ok && ticketsResult.ok;
   const ticketInbox = countsResult.ok
     ? countsResult.data.open + countsResult.data.awaitingStudio
     : 0;
   const ticketAwaitingStudio = countsResult.ok ? countsResult.data.awaitingStudio : 0;
-  const needsReply =
-    queueResult.ok
-      ? [...queueResult.data]
-          .sort((a, b) => a.last_message_at.localeCompare(b.last_message_at))
-          .slice(0, 5)
-      : [];
+  const openTickets = ticketsResult.ok
+    ? [...ticketsResult.data].sort(sortOpenTickets).slice(0, 8)
+    : [];
 
   return (
     <Overview
@@ -118,10 +116,18 @@ export default async function AdminOverviewPage() {
       invoicesPending={!invoicesResult.ok}
       ticketInbox={ticketInbox}
       ticketAwaitingStudio={ticketAwaitingStudio}
-      needsReply={needsReply}
+      openTickets={openTickets}
       ticketsPending={!ticketsReady}
     />
   );
+}
+
+/** Awaiting studio first, then oldest activity. */
+function sortOpenTickets(a: TicketListItem, b: TicketListItem) {
+  const aNeeds = a.status === "awaiting_studio" ? 0 : 1;
+  const bNeeds = b.status === "awaiting_studio" ? 0 : 1;
+  if (aNeeds !== bNeeds) return aNeeds - bNeeds;
+  return a.last_message_at.localeCompare(b.last_message_at);
 }
 
 /** Whole days from `from` to `to`, both YYYY-MM-DD. */
@@ -145,7 +151,7 @@ function Overview({
   invoicesPending = false,
   ticketInbox = 0,
   ticketAwaitingStudio = 0,
-  needsReply = [],
+  openTickets = [],
   ticketsPending = false,
 }: {
   stats: DirectoryStats;
@@ -157,7 +163,7 @@ function Overview({
   invoicesPending?: boolean;
   ticketInbox?: number;
   ticketAwaitingStudio?: number;
-  needsReply?: TicketListItem[];
+  openTickets?: TicketListItem[];
   ticketsPending?: boolean;
 }) {
   const today = todayISO();
@@ -280,6 +286,63 @@ function Overview({
         </SectionCard>
 
         <SectionCard
+          title="Open tickets"
+          description="Open inbox across every client. Waiting on studio first."
+          action={<ViewAll href="/admin/tickets" />}
+          contentClassName="px-0 pb-2"
+        >
+          {ticketsPending ? (
+            <p className="px-6 pb-4 text-sm text-muted-foreground">
+              Run the support tickets migration in Supabase to enable the inbox.
+            </p>
+          ) : openTickets.length === 0 ? (
+            <div className="px-6 pb-4">
+              <EmptyState icon={<LifeBuoy />} title="Inbox is clear" />
+            </div>
+          ) : (
+            <Table>
+              <TableBody>
+                {openTickets.slice(0, 6).map((ticket) => {
+                  const waiting = ticket.status === "awaiting_studio";
+                  const waitLabel = waiting
+                    ? ticketWaitingLabel(ticket.last_message_at)
+                    : formatDate(ticket.last_message_at.slice(0, 10));
+                  return (
+                    <TableRow key={ticket.id}>
+                      <TableCell className="pl-6">
+                        <Link
+                          href={`/admin/tickets/${ticket.number}`}
+                          className="font-medium hover:underline"
+                        >
+                          {ticket.title}
+                        </Link>
+                        <span className="mt-0.5 block font-mono text-xs text-muted-foreground">
+                          {ticket.number}
+                          {ticket.company_name ? ` · ${ticket.company_name}` : ""}
+                        </span>
+                      </TableCell>
+                      <TableCell
+                        className={cn(
+                          "whitespace-nowrap text-xs",
+                          waiting && waitLabel.includes("day")
+                            ? "font-medium text-destructive"
+                            : "text-muted-foreground",
+                        )}
+                      >
+                        {waitLabel}
+                      </TableCell>
+                      <TableCell className="pr-6 text-right">
+                        <StatusBadge status={ticket.status} />
+                      </TableCell>
+                    </TableRow>
+                  );
+                })}
+              </TableBody>
+            </Table>
+          )}
+        </SectionCard>
+
+        <SectionCard
           title="Unpaid invoices"
           description="Sent or failed, oldest due date first."
           action={<ViewAll href="/admin/invoices" />}
@@ -325,57 +388,6 @@ function Overview({
                     </TableRow>
                   );
                 })}
-              </TableBody>
-            </Table>
-          )}
-        </SectionCard>
-
-        <SectionCard
-          title="Needs a reply"
-          description="Oldest tickets waiting on the studio."
-          action={<ViewAll href="/admin/tickets" />}
-          contentClassName="px-0 pb-2"
-        >
-          {ticketsPending ? (
-            <p className="px-6 pb-4 text-sm text-muted-foreground">
-              Run the support tickets migration in Supabase to enable the inbox.
-            </p>
-          ) : needsReply.length === 0 ? (
-            <div className="px-6 pb-4">
-              <EmptyState icon={<LifeBuoy />} title="Inbox is clear" />
-            </div>
-          ) : (
-            <Table>
-              <TableBody>
-                {needsReply.map((ticket) => (
-                  <TableRow key={ticket.id}>
-                    <TableCell className="pl-6">
-                      <Link
-                        href={`/admin/tickets/${ticket.number}`}
-                        className="font-medium hover:underline"
-                      >
-                        {ticket.title}
-                      </Link>
-                      <span className="block font-mono text-xs text-muted-foreground">
-                        {ticket.number}
-                        {ticket.company_name ? ` · ${ticket.company_name}` : ""}
-                      </span>
-                    </TableCell>
-                    <TableCell
-                      className={cn(
-                        "whitespace-nowrap text-xs",
-                        ticketWaitingLabel(ticket.last_message_at).includes("day")
-                          ? "font-medium text-destructive"
-                          : "text-muted-foreground"
-                      )}
-                    >
-                      {ticketWaitingLabel(ticket.last_message_at)}
-                    </TableCell>
-                    <TableCell className="pr-6 text-right">
-                      <StatusBadge status={ticket.status} />
-                    </TableCell>
-                  </TableRow>
-                ))}
               </TableBody>
             </Table>
           )}

@@ -38,9 +38,9 @@ const badges: Record<string, { variant: BadgeVariant; label: string }> = {
   void: { variant: "outline", label: "Void" },
   overdue: { variant: "destructive", label: "Overdue" },
   // Support tickets
-  open: { variant: "default", label: "Open" },
+  open: { variant: "default", label: "Not started" },
   awaiting_studio: { variant: "secondary", label: "Waiting on studio" },
-  awaiting_client: { variant: "outline", label: "Waiting on you" },
+  awaiting_client: { variant: "outline", label: "Waiting on client" },
   resolved: { variant: "outline", label: "Resolved" },
   closed: { variant: "outline", label: "Closed" },
   bug: { variant: "destructive", label: "Bug" },
@@ -50,9 +50,9 @@ const badges: Record<string, { variant: BadgeVariant; label: string }> = {
   billing: { variant: "outline", label: "Billing" },
   account: { variant: "outline", label: "Account" },
   other: { variant: "outline", label: "Other" },
-  // Tasks
+  // Tasks (+ ticket "Working" uses in_progress)
   todo: { variant: "outline", label: "To do" },
-  in_progress: { variant: "secondary", label: "In progress" },
+  in_progress: { variant: "secondary", label: "Working" },
   blocked: { variant: "destructive", label: "Blocked" },
   done: { variant: "default", label: "Done" },
   // Task priority

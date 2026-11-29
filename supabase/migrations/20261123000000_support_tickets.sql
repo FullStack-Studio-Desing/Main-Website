@@ -14,7 +14,7 @@ create table if not exists public.tickets (
   description text not null check (char_length(btrim(description)) between 10 and 8000),
   priority text not null default 'normal' check (priority in ('low','normal','high','urgent')),
   status text not null default 'open'
-    check (status in ('open','awaiting_studio','awaiting_client','in_progress','resolved','closed')),
+    check (status in ('open','awaiting_studio','awaiting_client','in_progress','blocked','resolved','closed')),
   assigned_to uuid references public.profiles (id) on delete set null,
   task_id uuid references public.project_tasks (id) on delete set null,
   created_by uuid references public.profiles (id) on delete set null,

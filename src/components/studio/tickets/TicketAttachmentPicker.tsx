@@ -1,7 +1,13 @@
 "use client";
 
 import { FileText, ImageIcon, Paperclip, X } from "lucide-react";
-import { useCallback, useId, useState } from "react";
+import {
+  useCallback,
+  useId,
+  useState,
+  type DragEvent,
+  type ReactNode,
+} from "react";
 import { ACCEPT_ATTR, formatBytes, MAX_FILES, validateFile } from "@/lib/portal/ticket-limits";
 import { uploadTicketFiles, type UploadResult } from "@/lib/portal/ticket-upload-client";
 import { Progress } from "@/components/ui/progress";
@@ -9,7 +15,7 @@ import { cn } from "@/lib/utils";
 
 type PickedFile = { key: string; file: File; progress: number };
 
-/** File state for one message composer. Pass the result to <TicketAttachmentPicker>. */
+/** File state for one message composer. Pass the result to attachment UI helpers. */
 export function useTicketAttachments() {
   const [items, setItems] = useState<PickedFile[]>([]);
   const [error, setError] = useState<string | null>(null);
@@ -73,44 +79,86 @@ export function useTicketAttachments() {
 
 export type TicketAttachments = ReturnType<typeof useTicketAttachments>;
 
-export function TicketAttachmentPicker({
+/** Drop target for the chat panel — files land in the composer automatically. */
+export function TicketChatDropZone({
   attachments,
   disabled,
+  className,
+  children,
 }: {
   attachments: TicketAttachments;
   disabled?: boolean;
+  className?: string;
+  children: ReactNode;
 }) {
-  const inputId = useId();
   const [dragging, setDragging] = useState(false);
-  const { items, error, uploading, add, remove } = attachments;
-  const locked = disabled || uploading;
+  const locked = disabled || attachments.uploading;
+
+  function onDragOver(event: DragEvent<HTMLDivElement>) {
+    event.preventDefault();
+    if (!locked) setDragging(true);
+  }
+
+  function onDragLeave(event: DragEvent<HTMLDivElement>) {
+    if (event.currentTarget.contains(event.relatedTarget as Node | null)) return;
+    setDragging(false);
+  }
+
+  function onDrop(event: DragEvent<HTMLDivElement>) {
+    event.preventDefault();
+    setDragging(false);
+    if (!locked && event.dataTransfer.files.length) attachments.add(event.dataTransfer.files);
+  }
 
   return (
-    <div className="space-y-2">
+    <div
+      className={cn(
+        "relative",
+        className,
+        dragging && "ring-2 ring-inset ring-foreground/30",
+      )}
+      onDragOver={onDragOver}
+      onDragLeave={onDragLeave}
+      onDrop={onDrop}
+    >
+      {children}
+      {dragging ? (
+        <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center rounded-[inherit] bg-background/80 text-sm font-medium">
+          Drop to attach
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+/** Paperclip control for the text input corner. */
+export function TicketAttachButton({
+  attachments,
+  disabled,
+  className,
+}: {
+  attachments: TicketAttachments;
+  disabled?: boolean;
+  className?: string;
+}) {
+  const inputId = useId();
+  const locked = disabled || attachments.uploading;
+
+  return (
+    <>
       {/* Tells the server action a body-less message is fine because files follow. */}
-      <input type="hidden" name="has_attachments" value={items.length ? "1" : "0"} />
+      <input type="hidden" name="has_attachments" value={attachments.count ? "1" : "0"} />
       <label
         htmlFor={inputId}
-        onDragOver={(event) => {
-          event.preventDefault();
-          if (!locked) setDragging(true);
-        }}
-        onDragLeave={() => setDragging(false)}
-        onDrop={(event) => {
-          event.preventDefault();
-          setDragging(false);
-          if (!locked && event.dataTransfer.files.length) add(event.dataTransfer.files);
-        }}
         className={cn(
-          "flex cursor-pointer items-center justify-center gap-2 rounded-md border border-dashed px-4 py-4 text-sm text-muted-foreground transition-colors",
-          "focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2 hover:bg-muted/40",
-          dragging && "border-primary bg-muted/40",
-          locked && "pointer-events-none opacity-60",
+          "inline-flex size-8 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground",
+          locked && "pointer-events-none opacity-50",
+          className,
         )}
+        title="Attach files"
       >
-        <Paperclip className="size-4 shrink-0" aria-hidden />
-        <span className="hidden sm:inline">Drop files or browse · up to {MAX_FILES} files, 25 MB each</span>
-        <span className="sm:hidden">Add files</span>
+        <Paperclip className="size-4" aria-hidden />
+        <span className="sr-only">Attach files</span>
         <input
           id={inputId}
           type="file"
@@ -119,11 +167,28 @@ export function TicketAttachmentPicker({
           className="sr-only"
           disabled={locked}
           onChange={(event) => {
-            if (event.target.files?.length) add(event.target.files);
+            if (event.target.files?.length) attachments.add(event.target.files);
             event.target.value = "";
           }}
         />
       </label>
+    </>
+  );
+}
+
+/** Selected file chips under the composer. */
+export function TicketAttachmentList({
+  attachments,
+  disabled,
+}: {
+  attachments: TicketAttachments;
+  disabled?: boolean;
+}) {
+  const { items, error, uploading, remove } = attachments;
+  if (!items.length && !error) return null;
+
+  return (
+    <div className="space-y-2">
       {error ? (
         <p className="text-sm text-destructive" role="alert">
           {error}
@@ -139,7 +204,7 @@ export function TicketAttachmentPicker({
                   <Icon className="size-4 shrink-0 text-muted-foreground" aria-hidden />
                   <span className="min-w-0 flex-1 truncate">{item.file.name}</span>
                   <span className="shrink-0 text-xs text-muted-foreground">{formatBytes(item.file.size)}</span>
-                  {!uploading ? (
+                  {!uploading && !disabled ? (
                     <button
                       type="button"
                       onClick={() => remove(item.key)}
@@ -163,6 +228,22 @@ export function TicketAttachmentPicker({
           })}
         </ul>
       ) : null}
+    </div>
+  );
+}
+
+/** Form helpers: paperclip + chips (no dashed drop zone). */
+export function TicketAttachmentPicker({
+  attachments,
+  disabled,
+}: {
+  attachments: TicketAttachments;
+  disabled?: boolean;
+}) {
+  return (
+    <div className="space-y-2">
+      <TicketAttachButton attachments={attachments} disabled={disabled} />
+      <TicketAttachmentList attachments={attachments} disabled={disabled} />
     </div>
   );
 }
