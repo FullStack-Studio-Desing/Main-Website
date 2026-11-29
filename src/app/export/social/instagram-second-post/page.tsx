@@ -78,15 +78,16 @@ export default function InstagramSecondPostExportPage() {
           </text>
         </svg>
 
-        <motionSafeRotationLadder />
+        <MotionSafeRotationLadder />
 
         <div className="relative z-10 flex h-full flex-col px-16 pb-20 pt-20">
-          <motionSafeTopRow />
+          <MotionSafeTopRow />
 
-          <div className="mt-auto max-w-[640px] pb-6">
+          <div className="mt-auto max-w-[720px] pb-4">
             <h1
               data-font-role="display"
-              className="font-display text-[120px] uppercase leading-[0.84] tracking-[-0.02em] text-white"
+              data-headline-export="main"
+              className="font-display text-[152px] uppercase leading-[0.84] tracking-[-0.02em] text-white"
             >
               Built
               <br />
@@ -97,7 +98,7 @@ export default function InstagramSecondPostExportPage() {
 
             <p
               data-font-role="sans"
-              className="mt-8 max-w-[560px] text-[28px] font-medium leading-snug tracking-[-0.01em] text-white/70"
+              className="mt-10 max-w-[640px] text-[34px] font-medium leading-snug tracking-[-0.01em] text-white/70"
             >
               Websites, ads, and automations — one crew, shipped every month.{" "}
               <span className="text-white">{hero.subheadlineEmphasis}</span>
@@ -119,12 +120,15 @@ export default function InstagramSecondPostExportPage() {
 }
 
 /** Static fragments kept in small components for readable JSX (no client JS). */
-function motionSafeTopRow() {
+function MotionSafeTopRow() {
   return (
     <div className="flex items-start justify-between gap-6">
-      <div className="flex items-center gap-3">
-        <LogoMark className="h-11 w-11" tone="neon" />
-        <span className="text-[20px] font-semibold tracking-[-0.02em]">
+      <div
+        data-export-logo="brand-lockup"
+        className="flex items-center gap-4 rounded-2xl border border-white/10 bg-white/[0.04] px-5 py-4 pr-6 backdrop-blur-sm"
+      >
+        <LogoMark className="h-[56px] w-[56px] shrink-0" tone="neon" />
+        <span className="text-[30px] font-semibold tracking-[-0.02em] text-white">
           {brand.shortName}
         </span>
       </div>
@@ -153,7 +157,7 @@ function motionSafeTopRow() {
   );
 }
 
-function motionSafeRotationLadder() {
+function MotionSafeRotationLadder() {
   return (
     <div
           aria-hidden

@@ -20,9 +20,12 @@ Post 1 is a straight launch card (logo + `BUILT` / `TO SELL.` + subhead). **Post
 | Subhead / UI | `--font-sans` | **Geist** | Sentence case, `font-weight: 500`, `text-white/70`. |
 | Micro | `--font-sans` | Geist | Uppercase, `tracking ~0.14em`, sage. |
 
+**Brand lockup (required on canvas):** Neon `LogoMark` + **FullStack Studio** in a subtle frosted pill (`data-export-logo="brand-lockup"`) — mark ~56px, wordmark ~30px semibold.
+
 **Hero copy (post 2):**
 
-- Headline (3 lines): `BUILT` / `TO` / `WIN.` (line 3 neon `#68ef3f`)
+- Headline (3 lines): `BUILT` / `TO` / `WIN.` — **~152px** Lilita, `leading 0.84` (clearly larger than post 1’s ~132px card)
+- Line 3 neon `#68ef3f`
 - Ladder (decorative, right): `sell.` `win.` `lead.` `last.` — only `win.` full neon; others ~22% white
 - Subhead: `Websites, ads, and automations — one crew, shipped every month.` + emphasis `One team, one monthly plan.`
 - Footer URL: `fullstackstudiodesign.com`
@@ -41,13 +44,14 @@ Post 1 is a straight launch card (logo + `BUILT` / `TO SELL.` + subhead). **Post
 ## Image-model prompt (fallback only)
 
 ```
-1080x1350 Instagram portrait, dark forest green #122314, editorial poster not a plain text card. Right side large concentric sage-green rings (thin strokes, color-mix muted sage on dark), small neon and mint dots on ring path. Left and center-bottom huge headline in three lines: BUILT white, TO white, WIN. electric neon #68ef3f — MUST be Lilita One display uppercase tight tracking. Faint giant 24/7 watermark behind headline in translucent neon. Upper right vertical list sell. win. lead. last. in Lilita — win. bright neon others faint gray-green. Upper left neon diamond stack logo and FullStack Studio wordmark in Geist-like sans. Subhead in Geist medium white/70% about websites ads automations one crew monthly plan, last phrase One team one monthly plan in solid white. Bottom sage micro labels Post 02 Growth stack and fullstackstudiodesign.com. No stock photos, no phones, no gradients on headline text.
+1080x1350 Instagram portrait, dark forest green #122314, editorial poster not a plain text card. Right side large concentric sage-green rings (thin strokes, color-mix muted sage on dark), small neon and mint dots on ring path. Left and center-bottom huge headline in three lines: BUILT white, TO white, WIN. electric neon #68ef3f — MUST be Lilita One display uppercase tight tracking. Faint giant 24/7 watermark behind headline in translucent neon. Upper right vertical list sell. win. lead. last. in Lilita — win. bright neon others faint gray-green. Upper left prominent brand pill: large neon diamond stack logo ~56px plus FullStack Studio wordmark ~30px semibold in Geist-like sans. Left and center-bottom extra-large headline in three lines: BUILT white, TO white, WIN. electric neon — Lilita One ~152px uppercase tight tracking (bigger than a standard launch card). Subhead in Geist medium ~34px white/70% about websites ads automations one crew monthly plan, last phrase One team one monthly plan in solid white. Bottom sage micro labels Post 02 Growth stack and fullstackstudiodesign.com. No stock photos, no phones, no gradients on headline text.
 ```
 
 ---
 
 ## Verification
 
-1. Headline `data-font-role="display"` font family includes **Lilita One** (matches home `h1`).
-2. PNG exactly **1080 × 1350**.
-3. Rings visible; post 2 visually distinct from post 1 asset.
+1. Headline `data-font-role="display"` font family includes **Lilita One** (matches home `h1`); computed size **≥ 140px**.
+2. `[data-export-logo="brand-lockup"]` visible (logo + wordmark).
+3. PNG exactly **1080 × 1350**.
+4. Rings visible; post 2 visually distinct from post 1 asset.

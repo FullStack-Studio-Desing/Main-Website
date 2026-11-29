@@ -82,6 +82,27 @@ async function main() {
   const exportRoot = page.locator("#instagram-export-root > div").first();
   await exportRoot.screenshot({ path: outFile, type: "png" });
 
+  const compositionChecks = await page.evaluate(() => {
+    const logo = document.querySelector('[data-export-logo="brand-lockup"]');
+    const logoRect = logo?.getBoundingClientRect();
+    const headline =
+      document.querySelector('[data-font-role="display"]') ??
+      document.querySelector("h1.font-display");
+    const headlinePx = headline
+      ? Number.parseFloat(getComputedStyle(headline).fontSize)
+      : 0;
+    return {
+      logoVisible: Boolean(
+        logoRect && logoRect.width >= 48 && logoRect.height >= 48,
+      ),
+      logoSize: logoRect
+        ? { width: Math.round(logoRect.width), height: Math.round(logoRect.height) }
+        : null,
+      headlineFontSizePx: Math.round(headlinePx),
+      biggerHeadline: headlinePx >= 140,
+    };
+  });
+
   const norm = (s) => s.toLowerCase().replace(/\s+/g, " ").trim();
   const homeNorm = homeFont ? norm(homeFont.fontFamily) : "";
   const exportNorm = norm(exportFont.fontFamily);
@@ -102,13 +123,17 @@ async function main() {
     homeHeroFont: homeFont,
     exportHeadlineFont: exportFont,
     fontsMatch: Boolean(match),
+    ...compositionChecks,
   };
 
   console.log(JSON.stringify(report, null, 2));
 
   await browser.close();
 
-  if (!match || !dimensionsOk) {
+  const compositionOk =
+    compositionChecks.logoVisible && compositionChecks.biggerHeadline;
+
+  if (!match || !dimensionsOk || !compositionOk) {
     console.error("Verification failed.");
     process.exit(1);
   }
