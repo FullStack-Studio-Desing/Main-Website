@@ -250,7 +250,7 @@ export function TicketPipeline({ tickets }: { tickets: TicketListItem[] }) {
                             }
                           }}
                           className={cn(
-                            "cursor-grab rounded-lg border bg-card p-3 text-left shadow-sm outline-none transition-colors hover:bg-muted/40 focus-visible:ring-2 focus-visible:ring-ring active:cursor-grabbing",
+                            "cursor-grab rounded-lg border border-border bg-card p-3 text-left text-card-foreground shadow-sm outline-none transition-colors hover:bg-muted/40 focus-visible:ring-2 focus-visible:ring-ring active:cursor-grabbing dark:shadow-none",
                             dragging && "opacity-40",
                           )}
                         >
