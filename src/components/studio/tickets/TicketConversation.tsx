@@ -170,12 +170,18 @@ function MessageLine({
     <div
       className={cn(
         "max-w-[92%] rounded-lg border px-4 py-3 text-sm",
-        internal && "border-amber-200/80 bg-amber-50/80",
-        !internal && mine && "ml-auto bg-muted/50",
-        !internal && !mine && "bg-background",
+        internal &&
+          "border-amber-200/80 bg-amber-50/80 text-amber-950 dark:border-amber-800 dark:bg-amber-950/45 dark:text-amber-50",
+        !internal && mine && "ml-auto bg-muted/50 text-foreground",
+        !internal && !mine && "bg-background text-foreground",
       )}
     >
-      <p className="text-xs text-muted-foreground">
+      <p
+        className={cn(
+          "text-xs text-muted-foreground",
+          internal && "text-amber-800/80 dark:text-amber-200/70",
+        )}
+      >
         {label} · {formatDate(message.created_at)}
       </p>
       {message.body ? <p className="mt-2 whitespace-pre-line break-words">{linkify(message.body)}</p> : null}
