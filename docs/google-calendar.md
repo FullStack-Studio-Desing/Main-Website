@@ -30,7 +30,11 @@ GOOGLE_CLIENT_SECRET=
 # GOOGLE_REDIRECT_URI=http://localhost:3000/api/google/calendar/callback
 ```
 
-`NEXT_PUBLIC_SITE_URL` must match the redirect origin (no trailing slash).  
+`NEXT_PUBLIC_SITE_URL` must match the redirect origin (no trailing slash):
+
+- Local: `http://localhost:3000`
+- Production (Vercel): `https://fullstackstudiodesign.com`
+
 `SUPABASE_SERVICE_ROLE_KEY` is required so tokens can be stored in `admin_google_calendar`.
 
 ## 3. Database

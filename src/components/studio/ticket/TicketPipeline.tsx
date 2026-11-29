@@ -133,11 +133,11 @@ export function TicketPipeline({ tickets }: { tickets: TicketListItem[] }) {
     startTransition(async () => {
       setOptimistic({ number: ticket.number, status: column.writeStatus });
       const result = await setTicketStatus(ticket.number, column.writeStatus);
-      if (result.error) {
+      if (result?.error) {
         toast.error(result.error);
         return;
       }
-      if (result.notice) toast.success(result.notice);
+      if (result?.notice) toast.success(result.notice);
     });
   }
 
