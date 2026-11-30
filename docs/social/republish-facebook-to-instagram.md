@@ -8,6 +8,31 @@ Mirrors the latest live photo post on the **fullstackstudiodesign** Facebook Pag
 - Facebook Page `861462933725518` (fullstackstudiodesign)
 - Instagram Business/Creator account assigned to the Meta app in Business Manager (not only a page-backed placeholder)
 
+## Authorize Instagram for the Agents Dashboard app
+
+If republish fails with **Graph `(#10) Application does not have permission for this action`** on `/{ig-user-id}/media`, the Page token already includes `instagram_content_publish`, but the **Instagram asset is not assigned to the app** (common when the Page only exposes a **page-backed** Instagram account).
+
+Pre-flight (from Main Website repo):
+
+```bash
+node .verify/probe-meta-instagram-auth.mjs
+```
+
+When blocked, expect `linkage: "page-backed"`, `metaAppId: 1447828844177022`, and `ready: false`.
+
+### Meta Business Manager
+
+1. Open [business.facebook.com](https://business.facebook.com) → **Settings** (gear) → **Accounts** → **Instagram accounts**.
+2. Select **@fullstackstudiodesign** (IG user id `17841479845155469` when page-backed).
+3. **Add assets** / **Assign partners** → **Apps** → choose **Agents Dashboard - Integration** (`1447828844177022`) and grant content publishing access for that Instagram account.
+4. Confirm the Facebook Page **fullstackstudiodesign** (`861462933725518`) remains linked to the same Instagram account.
+
+### Agent Dashboard
+
+1. **Settings** → **Meta account** → **Reconnect** (re-issue the Page token after the asset assignment).
+2. Re-run `node .verify/probe-meta-instagram-auth.mjs` until `ready: true` and a non-null `containerId`.
+3. Publish: `node scripts/republish-facebook-to-instagram.mjs --media-id 6`.
+
 ## Publish (Instagram only, same caption + art as today's FB post)
 
 ```bash
@@ -41,4 +66,10 @@ Expect `live: true` and a `permalink`.
 
 ## Troubleshooting
 
-Graph error `(#10) Application does not have permission for this action` on `/{ig-id}/media` usually means the app is not authorized for that Instagram asset (common with **page-backed** Instagram accounts). Fix in Meta Business Settings: assign the Instagram account to the app, or link a classic Instagram Business account to the Page, then **Reconnect Meta account** in Agent Dashboard Settings.
+| Symptom | Likely cause | Fix |
+|--------|----------------|-----|
+| `(#10)` on `/{ig-id}/media` | App not assigned to Instagram asset (often **page-backed** `connected_page_backed_instagram_account`) | [Authorize Instagram for the app](#authorize-instagram-for-the-agents-dashboard-app) |
+| Token lacks `instagram_content_publish` | OAuth scopes stale | Reconnect Meta in Agent Dashboard Settings |
+| Dry run OK, live publish fails | Same as #10 — dry run does not hit Graph `media` | Run `node .verify/probe-meta-instagram-auth.mjs` |
+
+Today's FB post (mirrors to IG) was verified on the Page feed; Instagram publish stays blocked until Business Manager assignment + reconnect.
