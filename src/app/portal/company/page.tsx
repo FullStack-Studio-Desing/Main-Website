@@ -85,35 +85,33 @@ function CompanyProfile({
     <div className="space-y-6">
       {saved ? <Alert tone="notice">Contacts saved. The studio sees the update right away.</Alert> : null}
 
-      <Card className="overflow-hidden">
-        <div className="h-20 bg-gradient-to-r from-emerald-500/25 via-sky-500/20 to-violet-500/25" />
-        <CardContent className="-mt-10 space-y-3 p-6 pt-0">
-          <div className="flex items-end justify-between gap-4">
-            <span className="flex size-20 shrink-0 items-center justify-center rounded-2xl border-4 border-background bg-gradient-to-br from-emerald-500 to-sky-600 text-2xl font-semibold text-white shadow-sm">
+      <Card>
+        <CardContent className="flex flex-col gap-4 p-6 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex min-w-0 items-center gap-4">
+            <span className="flex size-16 shrink-0 items-center justify-center rounded-2xl bg-primary text-xl font-semibold text-primary-foreground">
               {initials(client.company_name)}
             </span>
-            {editable ? (
-              <Button asChild>
-                <Link href="/portal/company/edit">
-                  <Pencil />
-                  <span className="hidden sm:inline">Edit people &amp; contacts</span>
-                  <span className="sm:hidden">Edit</span>
-                </Link>
-              </Button>
-            ) : null}
-          </div>
-          <div className="min-w-0">
-            <h1 className="truncate text-2xl font-semibold tracking-tight text-foreground">
-              {client.company_name}
-            </h1>
-            <div className="mt-1.5 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-              <StatusBadge status={client.status} />
-              <span className="rounded-full border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 text-xs font-medium text-amber-700 dark:text-amber-300">
-                {client.plan_name} plan
-              </span>
-              {client.started_on ? <span>Client since {formatDate(client.started_on)}</span> : null}
+            <div className="min-w-0">
+              <h1 className="truncate text-2xl font-semibold tracking-tight text-foreground">
+                {client.company_name}
+              </h1>
+              <div className="mt-1.5 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+                <StatusBadge status={client.status} />
+                <span className="rounded-full border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 text-xs font-medium text-amber-700 dark:text-amber-300">
+                  {client.plan_name} plan
+                </span>
+                {client.started_on ? <span>Client since {formatDate(client.started_on)}</span> : null}
+              </div>
             </div>
           </div>
+          {editable ? (
+            <Button asChild className="w-full sm:w-auto">
+              <Link href="/portal/company/edit">
+                <Pencil />
+                Edit people &amp; contacts
+              </Link>
+            </Button>
+          ) : null}
         </CardContent>
       </Card>
 
