@@ -66,7 +66,7 @@ export default async function PortalPage() {
       <PageIntro
         eyebrow="Welcome back"
         title="Not linked yet"
-        lede="Ask the studio to attach this login to your company. Then your plan, payments, and reports will show up here."
+        lede="Ask the studio to attach this login to your company. Then your plan, projects, and payments will show up here."
       />
     );
   }

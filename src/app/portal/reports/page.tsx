@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
+import { REPORTS_ENABLED } from "@/lib/portal/features";
 import Link from "next/link";
 import { FileBarChart } from "lucide-react";
 import { Blocked, PreviewNote, QueryError } from "@/components/studio/Blocked";
@@ -15,6 +17,7 @@ export const metadata: Metadata = {
 };
 
 export default async function PortalReportsPage() {
+  if (!REPORTS_ENABLED) redirect("/portal");
   const session = await requireClient();
 
   if (session.kind !== "ready") {

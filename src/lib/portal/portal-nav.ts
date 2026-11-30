@@ -4,6 +4,7 @@ import { isSchemaError } from "@/lib/portal/errors";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { ticketCounts } from "@/lib/portal/ticket-queries";
 import type { StudioNavItem } from "@/components/studio/shell";
+import { REPORTS_ENABLED } from "@/lib/portal/features";
 
 export type PortalNavCounts = {
   unpaidInvoices: number;
@@ -57,7 +58,7 @@ export function buildPortalNav(counts: PortalNavCounts): StudioNavItem[] {
       // Invoice detail pages and the old routes belong to this section.
       match: ["/portal/invoices", "/portal/payment-methods"],
     },
-    { href: "/portal/reports", label: "Reports", icon: "reports" },
+    ...(REPORTS_ENABLED ? [{ href: "/portal/reports", label: "Reports", icon: "reports" as const }] : []),
     { href: "/portal/company", label: "Company", icon: "company" },
   ];
 }
