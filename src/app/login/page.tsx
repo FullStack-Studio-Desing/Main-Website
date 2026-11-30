@@ -99,18 +99,19 @@ export default async function LoginPage() {
 
 function BrandPanel() {
   return (
-    <aside className="relative hidden flex-col items-center justify-between overflow-hidden bg-[var(--color-forest)] p-10 text-center text-[var(--color-paper)] lg:flex xl:p-14">
-      <Link href="/" className="flex items-center gap-2.5">
-        <LogoMark className="size-8" tone="neon" />
-        <span className="text-lg font-semibold tracking-tight">{brand.shortName}</span>
-      </Link>
-
+    <aside className="relative hidden flex-col items-center justify-center overflow-hidden bg-[var(--color-forest)] p-10 pb-20 text-center text-[var(--color-paper)] lg:flex xl:p-14 xl:pb-24">
       <div className="flex w-full max-w-xl flex-col items-center space-y-10">
-        <h2 className="font-display text-6xl uppercase leading-[0.9] tracking-[-0.01em] xl:text-7xl">
+        <div className="flex flex-col items-center gap-6">
+          <Link href="/" className="flex items-center gap-2.5">
+            <LogoMark className="size-9" tone="neon" />
+            <span className="text-xl font-semibold tracking-tight">{brand.shortName}</span>
+          </Link>
+          <h2 className="font-display text-6xl uppercase leading-[0.9] tracking-[-0.01em] xl:text-7xl">
           Your project,
           <br />
           <span className="text-[var(--color-neon)]">in one place.</span>
-        </h2>
+          </h2>
+        </div>
 
         <ul className="grid gap-5 text-left sm:grid-cols-2">
           {features.map(({ icon: Icon, title, body }) => (
@@ -144,7 +145,7 @@ function BrandPanel() {
         </div>
       </div>
 
-      <p className="text-sm text-[var(--color-sage)]">{brand.location}</p>
+      <p className="absolute inset-x-0 bottom-10 text-sm text-[var(--color-sage)]">{brand.location}</p>
     </aside>
   );
 }
