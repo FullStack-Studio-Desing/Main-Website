@@ -61,7 +61,7 @@ export default async function LoginPage() {
 
         <div className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center gap-8 py-12">
           {!isSupabaseConfigured() ? <Blocked session={{ kind: "unconfigured" }} /> : null}
-          <div className="space-y-2">
+          <div className="space-y-2 text-center">
             <h1 className="text-3xl font-semibold tracking-tight">Welcome back</h1>
             <p className="text-sm text-muted-foreground">
               Sign in to your client portal to see projects, tickets, payments, and meetings.
@@ -70,7 +70,7 @@ export default async function LoginPage() {
 
           <LoginForm />
 
-          <div className="space-y-3 border-t pt-6 text-sm text-muted-foreground">
+          <div className="space-y-3 border-t pt-6 text-center text-sm text-muted-foreground">
             <p>
               Trouble signing in?{" "}
               <a
@@ -89,7 +89,7 @@ export default async function LoginPage() {
           </div>
         </div>
 
-        <p className="text-center text-xs text-muted-foreground lg:text-left">
+        <p className="text-center text-xs text-muted-foreground">
           © {new Date().getFullYear()} {brand.name} · {brand.hours}
         </p>
       </section>
