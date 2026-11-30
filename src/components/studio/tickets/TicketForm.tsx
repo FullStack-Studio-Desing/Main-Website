@@ -9,14 +9,27 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent } from "@/components/ui/card";
-import type { ProjectRecord } from "@/lib/portal/types";
+import type { ProjectRecord, TicketCategory } from "@/lib/portal/types";
 import {
   TicketAttachButton,
   TicketAttachmentList,
   useTicketAttachments,
 } from "./TicketAttachmentPicker";
 
-export function TicketForm({ projects }: { projects: ProjectRecord[] }) {
+export type TicketFormDefaults = {
+  projectId?: string;
+  category?: TicketCategory;
+  title?: string;
+  description?: string;
+};
+
+export function TicketForm({
+  projects,
+  defaults = {},
+}: {
+  projects: ProjectRecord[];
+  defaults?: TicketFormDefaults;
+}) {
   const router = useRouter();
   const [state, action, pending] = useActionState(createTicket, null);
   const attachments = useTicketAttachments();
@@ -57,7 +70,7 @@ export function TicketForm({ projects }: { projects: ProjectRecord[] }) {
             <select
               name="project_id"
               className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
-              defaultValue=""
+              defaultValue={defaults.projectId ?? ""}
             >
               <option value="">General (not about a project)</option>
               {projects.map((project) => (
@@ -67,8 +80,17 @@ export function TicketForm({ projects }: { projects: ProjectRecord[] }) {
               ))}
             </select>
           </Field>
+          {defaults.category ? (
+            <input type="hidden" name="category" value={defaults.category} />
+          ) : null}
           <Field label="Title">
-            <Input name="title" required maxLength={140} placeholder="Short summary" />
+            <Input
+              name="title"
+              required
+              maxLength={140}
+              placeholder="Short summary"
+              defaultValue={defaults.title}
+            />
           </Field>
           <Field label="Description" hint="Drop files on this field or use the paperclip.">
             <div
@@ -84,6 +106,7 @@ export function TicketForm({ projects }: { projects: ProjectRecord[] }) {
               <Textarea
                 name="description"
                 required
+                defaultValue={defaults.description}
                 rows={6}
                 className="min-h-[8rem] pb-10 pl-10"
               />

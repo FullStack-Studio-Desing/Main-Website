@@ -443,6 +443,30 @@ export function TicketConversation({
                   }}
                 />
               ) : null}
+              {mode === "client" && ticket.project_id ? (
+                <div>
+                  <span className="text-muted-foreground">Project</span>
+                  <br />
+                  <Link
+                    href={`/portal/projects/${ticket.project_id}`}
+                    className="font-medium hover:underline"
+                  >
+                    {ticket.project_name ?? "View project"}
+                  </Link>
+                </div>
+              ) : null}
+              {mode === "client" && detail.linkedTask ? (
+                <div>
+                  <span className="text-muted-foreground">Tracked as task</span>
+                  <Link
+                    href={`/portal/projects/${detail.linkedTask.project_id}#tasks`}
+                    className="mt-1 block font-medium hover:underline"
+                  >
+                    {detail.linkedTask.title}
+                  </Link>
+                  <StatusBadge status={detail.linkedTask.status} className="mt-1" />
+                </div>
+              ) : null}
               {mode === "client" && ticket.status === "awaiting_client" ? (
                 <Button
                   type="button"

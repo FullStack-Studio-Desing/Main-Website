@@ -4,7 +4,9 @@ import { PortalOverviewDashboard } from "@/components/studio/portal/PortalOvervi
 import { PageIntro } from "@/components/studio/ui";
 import { getPortalOverview } from "@/lib/portal/portal-overview";
 import { sampleClientProjectActivity } from "@/lib/portal/project-sample";
-import { samplePortal, showPreview } from "@/lib/portal/sample";
+import { buildAttention, buildFeed } from "@/lib/portal/portal-activity";
+import { sampleClientTickets, samplePortal, showPreview } from "@/lib/portal/sample";
+import { todayISO } from "@/lib/portal/format";
 import { requireClient } from "@/lib/portal/session";
 
 export const metadata: Metadata = {
@@ -18,6 +20,16 @@ export default async function PortalPage() {
     if (session.kind === "unconfigured" && showPreview()) {
       const home = samplePortal();
       const activity = sampleClientProjectActivity();
+      const activityInputs = {
+        today: todayISO(),
+        invoices: home.invoices,
+        payments: home.payments,
+        reports: home.reports,
+        tickets: sampleClientTickets(),
+        updates: activity.updates,
+        contracts: [],
+        blockedTasks: [],
+      };
       const previewOverview = {
         client: home.client,
         amountDue: home.invoices
@@ -33,6 +45,8 @@ export default async function PortalPage() {
         refundedThisYear: 0,
         projectProgress: activity.projects.slice(0, 3),
         recentUpdates: activity.updates.slice(0, 5),
+        attention: buildAttention(activityInputs),
+        feed: buildFeed(activityInputs),
       };
       return (
         <>

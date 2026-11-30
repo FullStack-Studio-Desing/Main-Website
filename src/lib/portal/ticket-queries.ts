@@ -264,7 +264,7 @@ export async function getClientTicket(
   if (!ticketRes.data) return { ok: true, data: null };
 
   const ticket = mapTicket(ticketRes.data as TicketRow);
-  const [messagesRes, projectNames, authors] = await Promise.all([
+  const [messagesRes, projectNames, authors, taskRes] = await Promise.all([
     supabase
       .from("ticket_messages")
       .select(MESSAGE_COLUMNS)
@@ -274,6 +274,14 @@ export async function getClientTicket(
       .limit(50),
     ticket.project_id ? loadProjectNames([ticket.project_id]) : Promise.resolve(new Map()),
     lastMessageAuthors([ticket.id]),
+    ticket.task_id
+      ? supabase
+          .from("project_tasks")
+          .select("id, project_id, title, status")
+          .eq("id", ticket.task_id)
+          .eq("client_id", clientId)
+          .maybeSingle()
+      : Promise.resolve({ data: null }),
   ]);
   if (messagesRes.error) return failed(messagesRes.error);
 
@@ -312,6 +320,7 @@ export async function getClientTicket(
         clientUnread(ticket, authors.get(ticket.id) ?? null),
       ),
       messages,
+      linkedTask: (taskRes.data as TicketDetail["linkedTask"]) ?? null,
     },
   };
 }

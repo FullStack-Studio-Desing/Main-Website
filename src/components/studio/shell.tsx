@@ -6,11 +6,13 @@ import { useState, useTransition, type ReactNode } from "react";
 import {
   BarChart3,
   Building2,
+  CalendarDays,
   ChevronsUpDown,
   CreditCard,
   ExternalLink,
   FileText,
   FolderKanban,
+  FolderOpen,
   LayoutDashboard,
   LifeBuoy,
   LogOut,
@@ -58,6 +60,8 @@ const navIcons = {
   company: Building2,
   wallet: Wallet,
   config: Settings,
+  meetings: CalendarDays,
+  documents: FolderOpen,
 } satisfies Record<string, LucideIcon>;
 
 export type StudioNavIcon = keyof typeof navIcons;

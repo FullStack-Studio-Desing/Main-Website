@@ -42,6 +42,8 @@ export function buildPortalNav(counts: PortalNavCounts): StudioNavItem[] {
   return [
     { href: "/portal", label: "Overview", icon: "dashboard" },
     { href: "/portal/projects", label: "Projects", icon: "projects" },
+    { href: "/portal/meetings", label: "Meetings", icon: "meetings" },
+    { href: "/portal/documents", label: "Documents", icon: "documents" },
     {
       href: "/portal/tickets",
       label: "Support",

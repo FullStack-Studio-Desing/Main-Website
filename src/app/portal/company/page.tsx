@@ -1,22 +1,26 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Building2, Mail, Phone, UserRound } from "lucide-react";
+import { Building2, KeyRound, Mail, Pencil, Phone, UserRound } from "lucide-react";
 import { Blocked, PreviewNote, QueryError } from "@/components/studio/Blocked";
-import { EmptyState, PageIntro, SectionCard, StatusBadge } from "@/components/studio/ui";
+import { Alert, EmptyState, PageIntro, SectionCard, StatusBadge } from "@/components/studio/ui";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { formatDate, formatUsd } from "@/lib/portal/format";
+import { listCompanyLogins } from "@/lib/portal/company-queries";
 import { getClientBundle } from "@/lib/portal/queries";
 import { sampleBundle, showPreview } from "@/lib/portal/sample";
 import { requireClient } from "@/lib/portal/session";
-import type { ClientContact, ClientPerson, ClientRecord } from "@/lib/portal/types";
+import type { ClientContact, ClientPerson, ClientRecord, PortalLogin } from "@/lib/portal/types";
+
+type Props = { searchParams?: Promise<{ saved?: string }> };
 
 export const metadata: Metadata = {
   title: "Company · FullStack Studio",
 };
 
-export default async function PortalCompanyPage() {
+export default async function PortalCompanyPage({ searchParams }: Props) {
   const session = await requireClient();
+  const params = searchParams ? await searchParams : {};
 
   if (session.kind !== "ready") {
     if (session.kind === "unconfigured" && showPreview()) {
@@ -39,16 +43,39 @@ export default async function PortalCompanyPage() {
     return <PageIntro title="Company" lede="Your login is not linked to a company yet." />;
   }
 
-  const result = await getClientBundle(session.profile.client_id);
+  const [result, logins] = await Promise.all([
+    getClientBundle(session.profile.client_id),
+    listCompanyLogins(session.profile.client_id),
+  ]);
   if (!result.ok) return <QueryError reason={result.reason} />;
   if (!result.data) {
     return <PageIntro title="Company" lede="We could not find your company record." />;
   }
 
-  return <CompanyProfile client={result.data.client} />;
+  return (
+    <CompanyProfile
+      client={result.data.client}
+      logins={logins}
+      currentEmail={session.email}
+      saved={params.saved === "1"}
+      editable
+    />
+  );
 }
 
-function CompanyProfile({ client }: { client: ClientRecord }) {
+function CompanyProfile({
+  client,
+  logins = null,
+  currentEmail,
+  saved = false,
+  editable = false,
+}: {
+  client: ClientRecord;
+  logins?: PortalLogin[] | null;
+  currentEmail?: string;
+  saved?: boolean;
+  editable?: boolean;
+}) {
   const contacts = client.contacts ?? [];
   const people = client.people ?? [];
 
@@ -57,8 +84,22 @@ function CompanyProfile({ client }: { client: ClientRecord }) {
       <PageIntro
         title={client.company_name}
         lede="Your company profile and contacts on file with the studio."
-        action={<StatusBadge status={client.status} />}
+        action={
+          <>
+            <StatusBadge status={client.status} />
+            {editable ? (
+              <Button asChild variant="outline" size="sm">
+                <Link href="/portal/company/edit">
+                  <Pencil />
+                  Edit contacts
+                </Link>
+              </Button>
+            ) : null}
+          </>
+        }
       />
+
+      {saved ? <Alert tone="notice">Contacts saved. The studio sees the update right away.</Alert> : null}
 
       <Card>
         <CardContent className="grid gap-6 p-6 sm:grid-cols-2">
@@ -101,16 +142,46 @@ function CompanyProfile({ client }: { client: ClientRecord }) {
         )}
       </SectionCard>
 
+      {logins ? (
+        <SectionCard
+          title="Team"
+          description="Everyone with a login to this portal. Ask the studio to add or remove someone."
+        >
+          {logins.length === 0 ? (
+            <EmptyState icon={<KeyRound />} title="No logins yet" />
+          ) : (
+            <ul className="divide-y divide-border">
+              {logins.map((login) => (
+                <li key={login.id} className="flex items-center gap-3 py-3 first:pt-0 last:pb-0">
+                  <KeyRound className="size-4 shrink-0 text-muted-foreground" />
+                  <div className="min-w-0">
+                    <p className="text-sm font-medium text-foreground">
+                      {login.full_name || login.email}
+                      {login.email === currentEmail ? (
+                        <span className="ml-2 text-xs font-normal text-muted-foreground">You</span>
+                      ) : null}
+                    </p>
+                    {login.full_name ? (
+                      <p className="text-xs text-muted-foreground">{login.email}</p>
+                    ) : null}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+        </SectionCard>
+      ) : null}
+
       <Card>
         <CardContent className="flex flex-col gap-4 p-6 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <p className="text-sm font-medium text-foreground">Need to change something?</p>
+            <p className="text-sm font-medium text-foreground">Plan, billing email, or tax ID?</p>
             <p className="mt-1 text-sm text-muted-foreground">
-              Open a support ticket and we will update your profile.
+              These go through the studio. Send a request and we will update them for you.
             </p>
           </div>
           <Button asChild variant="outline">
-            <Link href="/portal/tickets">Contact support</Link>
+            <Link href="/portal/tickets/new?category=account">Request a change</Link>
           </Button>
         </CardContent>
       </Card>

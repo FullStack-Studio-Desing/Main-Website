@@ -337,3 +337,77 @@ export async function getClientProjectActivity(
 
   return { ok: true, data: { projects, updates } };
 }
+
+export type ClientContract = ProjectContractRecord & { project_name: string };
+
+/** Every contract the studio has shared with this client, newest first. */
+export async function listClientContracts(
+  clientId: string,
+): Promise<QueryResult<ClientContract[]>> {
+  const supabase = await createClient();
+  const [contractsRes, projectsRes] = await Promise.all([
+    supabase
+      .from("project_contracts")
+      .select(
+        "id, project_id, client_id, uploaded_by, file_name, content_type, size_bytes, label, visible_to_client, status, created_at",
+      )
+      .eq("client_id", clientId)
+      .eq("visible_to_client", true)
+      .eq("status", "ready")
+      .order("created_at", { ascending: false })
+      .limit(100),
+    supabase.from("projects").select("id, name").eq("client_id", clientId),
+  ]);
+  if (contractsRes.error) {
+    if (missing(contractsRes.error)) return { ok: true, data: [] };
+    return failed(contractsRes.error);
+  }
+  const names = new Map(
+    ((projectsRes.data ?? []) as { id: string; name: string }[]).map((row) => [row.id, row.name]),
+  );
+  return {
+    ok: true,
+    data: ((contractsRes.data ?? []) as ContractRow[]).map((row) => ({
+      ...mapContract(row),
+      project_name: names.get(row.project_id) ?? "Project",
+    })),
+  };
+}
+
+export type ClientBlockedTask = Pick<ProjectTaskRecord, "id" | "project_id" | "title" | "updated_at"> & {
+  project_name: string;
+};
+
+/** Blocked tasks on this client's open projects. */
+export async function listClientBlockedTasks(
+  clientId: string,
+): Promise<QueryResult<ClientBlockedTask[]>> {
+  const supabase = await createClient();
+  const [tasksRes, projectsRes] = await Promise.all([
+    supabase
+      .from("project_tasks")
+      .select("id, project_id, title, updated_at")
+      .eq("client_id", clientId)
+      .eq("status", "blocked")
+      .order("updated_at", { ascending: false })
+      .limit(10),
+    supabase
+      .from("projects")
+      .select("id, name")
+      .eq("client_id", clientId)
+      .in("status", ["planning", "active", "paused"]),
+  ]);
+  if (tasksRes.error) {
+    if (missing(tasksRes.error)) return { ok: true, data: [] };
+    return failed(tasksRes.error);
+  }
+  const names = new Map(
+    ((projectsRes.data ?? []) as { id: string; name: string }[]).map((row) => [row.id, row.name]),
+  );
+  return {
+    ok: true,
+    data: ((tasksRes.data ?? []) as { id: string; project_id: string; title: string; updated_at: string }[])
+      .filter((row) => names.has(row.project_id))
+      .map((row) => ({ ...row, project_name: names.get(row.project_id) ?? "" })),
+  };
+}

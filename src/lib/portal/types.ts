@@ -128,6 +128,8 @@ export type TicketDetail = {
   timeSessions?: TicketTimeSession[];
   /** Sum of session durations in seconds (running sessions counted through now). */
   timeTotalSeconds?: number;
+  /** Project task the studio created from this ticket, when there is one. */
+  linkedTask?: { id: string; project_id: string; title: string; status: TaskStatus } | null;
 };
 
 export type ActionState = {
