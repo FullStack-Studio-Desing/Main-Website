@@ -26,7 +26,7 @@ function contentDisposition(contentType: string): ContentDisposition {
 
 /** GET /api/projects/contracts/[id] — redirect to a short-lived presigned R2 URL. */
 export async function GET(
-  _request: NextRequest,
+  request: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) {
   const { id } = await params;
@@ -65,6 +65,8 @@ export async function GET(
       contentDisposition(row.content_type),
       row.content_type,
     );
+    // The native app asks for JSON so it can open the signed URL itself.
+    if (request.nextUrl.searchParams.get("json") === "1") return NextResponse.json({ url });
     return NextResponse.redirect(url, 302);
   } catch (err) {
     console.error("[projects/contracts] presign failed", err);
