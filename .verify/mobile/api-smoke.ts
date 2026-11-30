@@ -51,5 +51,38 @@ async function main() {
     show("reply", await call("POST", `tickets/${created.json.number}/reply`, { body: "Reply from the app API." }));
     show("read", await call("POST", `tickets/${created.json.number}/read`));
   }
+  if (process.argv.includes("--write2")) {
+    const project = (await call("GET", `projects/${pid}`)).json;
+    const update = project.updates[0];
+    show("feedback", await call("POST", `updates/${update.id}/feedback`, { kind: "comment", body: "Comment from the app API smoke test." }));
+    // Ticket attachment: sign, PUT a 1x1 PNG to R2, confirm.
+    const ticket = (await call("GET", "tickets")).json[0];
+    const reply = await call("POST", `tickets/${ticket.number}/reply`, { body: "Screenshot attached from the app.", hasAttachments: true });
+    const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==", "base64");
+    const signed = await call("POST", "tickets/uploads", { ticketId: reply.json.ticketId, files: [{ name: "app-test.png", type: "image/png", size: png.length }] });
+    show("sign upload", signed);
+    const put = await fetch(signed.json.uploads[0].uploadUrl, { method: "PUT", headers: { "Content-Type": "image/png" }, body: png });
+    console.log("r2 put", put.status);
+    show("confirm upload", await call("POST", "tickets/uploads/confirm", { ids: [signed.json.uploads[0].id], messageId: reply.json.messageId }));
+    const detail = (await call("GET", `tickets/${ticket.number}`)).json;
+    const file = detail.messages.flatMap((m: any) => m.attachments ?? []).find((f: any) => f.file_name === "app-test.png");
+    const fileUrl = await fetch(`${base}${file.download_url}?json=1`, { headers: { Authorization: `Bearer ${token}` } });
+    console.log("file url", fileUrl.status, ((await fileUrl.json()) as any).url?.slice(0, 40));
+    // Company contacts: save the same people back.
+    const company = (await call("GET", "company")).json;
+    show("contacts", await call("POST", "company/contacts", {
+      people: company.client.people.map((p: any) => ({ name: p.name, email: p.email ?? "", phone: p.phone ?? "", role: p.role })),
+      contacts: company.client.contacts.map((c: any) => ({ kind: c.kind, value: c.value, label: c.label ?? "" })),
+    }));
+    const meeting = await call("POST", "meetings/requests", {
+      title: "App smoke test meeting", description: "", durationMinutes: 30, timeZone: "America/Mexico_City",
+      slots: [new Date(Date.now() + 3 * 86400000).toISOString()],
+    });
+    show("meeting request", meeting);
+    const requests = (await call("GET", "meetings")).json.requests.requests;
+    const mine = requests.find((r: any) => r.title === "App smoke test meeting" && r.status === "pending");
+    show("meeting cancel", await call("POST", `meetings/requests/${mine.id}/cancel`));
+    show("remove bad card", await call("POST", "payment-methods/00000000-0000-0000-0000-000000000000/remove"));
+  }
 }
 main().catch((e) => { console.error(e); process.exit(1); });
