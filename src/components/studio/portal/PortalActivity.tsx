@@ -14,6 +14,7 @@ import { Button } from "@/components/ui/button";
 import { formatDate } from "@/lib/portal/format";
 import type { AttentionItem, FeedItem, FeedKind } from "@/lib/portal/portal-activity";
 import { cn } from "@/lib/utils";
+import { toneChip, type Tone } from "@/components/studio/portal/tones";
 
 const ATTENTION_LIMIT = 6;
 
@@ -75,6 +76,15 @@ const feedIcons: Record<FeedKind, LucideIcon> = {
   contract: FileSignature,
 };
 
+const feedTone: Record<FeedKind, Tone> = {
+  update: "sky",
+  invoice: "amber",
+  payment: "emerald",
+  ticket: "violet",
+  report: "sky",
+  contract: "rose",
+};
+
 export function ActivityFeed({ items }: { items: FeedItem[] }) {
   return (
     <SectionCard
@@ -97,7 +107,12 @@ export function ActivityFeed({ items }: { items: FeedItem[] }) {
                   href={item.href}
                   className="flex items-start gap-3 px-6 py-3 transition-colors hover:bg-muted/50"
                 >
-                  <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-md border bg-muted text-muted-foreground">
+                  <span
+                    className={cn(
+                      "mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg",
+                      toneChip[feedTone[item.kind]],
+                    )}
+                  >
                     <Icon className="size-4" />
                   </span>
                   <span className="min-w-0 flex-1">

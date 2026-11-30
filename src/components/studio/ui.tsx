@@ -14,6 +14,7 @@ import { Label } from "@/components/ui/label";
 import { todayISO } from "@/lib/portal/format";
 import type { ProjectRecord } from "@/lib/portal/types";
 import { cn } from "@/lib/utils";
+import { toneAccent, toneChip, type Tone } from "@/components/studio/portal/tones";
 
 type BadgeVariant = "default" | "secondary" | "destructive" | "outline";
 
@@ -178,18 +179,43 @@ export function StatCard({
   hint,
   icon,
   className,
+  tone,
 }: {
   label: string;
   value: ReactNode;
   hint?: ReactNode;
   icon?: ReactNode;
   className?: string;
+  /** Portal only: colored icon chip and top accent. */
+  tone?: Tone;
 }) {
   return (
-    <Card className={className}>
+    <Card
+      className={cn(
+        tone &&
+          cn(
+            "relative overflow-hidden before:absolute before:inset-x-0 before:top-0 before:h-1",
+            toneAccent[tone],
+          ),
+        className,
+      )}
+    >
       <CardHeader className="flex-row items-center justify-between space-y-0 pb-2">
         <CardTitle className="text-sm font-medium text-muted-foreground">{label}</CardTitle>
-        {icon ? <span className="text-muted-foreground [&>svg]:size-4">{icon}</span> : null}
+        {icon ? (
+          tone ? (
+            <span
+              className={cn(
+                "flex size-8 items-center justify-center rounded-lg [&>svg]:size-4",
+                toneChip[tone],
+              )}
+            >
+              {icon}
+            </span>
+          ) : (
+            <span className="text-muted-foreground [&>svg]:size-4">{icon}</span>
+          )
+        ) : null}
       </CardHeader>
       <CardContent>
         <div className="text-2xl font-semibold tracking-tight tabular-nums">{value}</div>

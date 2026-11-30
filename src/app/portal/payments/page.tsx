@@ -138,6 +138,7 @@ function Billing({ client, invoices, payments, methods, payPaths, projectNames }
       <div className="grid gap-4 sm:grid-cols-3">
         <StatCard
           label="Amount due"
+          tone={amountDue > 0 ? (pastDue ? "rose" : "amber") : "emerald"}
           value={formatUsd(amountDue)}
           hint={
             unpaid.length
@@ -148,12 +149,14 @@ function Billing({ client, invoices, payments, methods, payPaths, projectNames }
         />
         <StatCard
           label="Paid this year"
+          tone="emerald"
           value={formatUsd(paidThisYear)}
           hint={plural(paidRows.length, "payment")}
           icon={<CircleCheck />}
         />
         <StatCard
           label="Refunded"
+          tone="violet"
           value={formatUsd(refundedTotal)}
           hint={plural(refundedRows.length, "payment")}
           icon={<Undo2 />}

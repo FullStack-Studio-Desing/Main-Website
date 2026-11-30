@@ -9,6 +9,7 @@ import { HashTabs } from "@/components/studio/HashTabs";
 import { BillingPanel, billingTotals } from "@/components/studio/project/BillingPanel";
 import { ContractsPanel } from "@/components/studio/project/ContractsPanel";
 import { ClientUpdateFeedback } from "@/components/studio/project/UpdateFeedback";
+import { taskBadge } from "@/components/studio/portal/tones";
 import { ProjectProgress } from "@/components/studio/project/ProjectProgress";
 import {
   isOverdue as isTaskOverdue,
@@ -76,18 +77,21 @@ export function PortalProjectWorkspace({
         <div className="grid gap-4 sm:grid-cols-3">
           <StatCard
             label="Status"
+            tone="violet"
             icon={<Flag />}
             value={<StatusBadge status={project.status} className="text-sm" />}
             hint={project.started_on ? `Started ${formatDate(project.started_on)}` : "No start date"}
           />
           <StatCard
             label="Due"
+            tone={progress.overdue > 0 ? "rose" : "amber"}
             icon={<CalendarDays />}
             value={project.due_on ? formatDate(project.due_on) : "Not set"}
             hint={progress.overdue > 0 ? `${progress.overdue} overdue tasks` : "No overdue tasks"}
           />
           <StatCard
             label="Paid"
+            tone="emerald"
             icon={<CircleDollarSign />}
             value={formatUsd(totals.paid)}
             hint={
@@ -98,7 +102,7 @@ export function PortalProjectWorkspace({
           />
         </div>
 
-        {tasksReady ? <ProjectProgress tasks={tasks} /> : null}
+        {tasksReady ? <ProjectProgress tasks={tasks} colorful /> : null}
 
         {project.description ? (
           <SectionCard title="About this project" description="Scope and goals.">
@@ -259,7 +263,7 @@ function ReadOnlyTaskList({
             </div>
             <div className="flex flex-wrap items-center gap-2 sm:justify-end">
               <Badge variant={priorityVariant[task.priority]}>{priorityLabel[task.priority]}</Badge>
-              <Badge variant="outline">{taskStatusLabel[task.status]}</Badge>
+              <Badge variant="outline" className={taskBadge[task.status]}>{taskStatusLabel[task.status]}</Badge>
               {task.due_on ? (
                 <span
                   className={cn(

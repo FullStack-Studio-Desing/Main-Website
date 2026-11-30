@@ -120,7 +120,13 @@ export function ProjectWorkspace({
 
       <TabsContent value="tasks" className="mt-6">
         {tasksReady ? (
-          <TaskBoard projectId={project.id} tasks={tasks} />
+          <TaskBoard
+            projectId={project.id}
+            tasks={tasks}
+            ticketByTask={Object.fromEntries(
+              tickets.filter((ticket) => ticket.task_id).map((ticket) => [ticket.task_id!, ticket.number]),
+            )}
+          />
         ) : (
           <MigrationNotice />
         )}

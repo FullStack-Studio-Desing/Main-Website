@@ -2,7 +2,8 @@
 
 import { useActionState, useOptimistic, useState, useTransition } from "react";
 import { toast } from "sonner";
-import { CalendarDays, ListTodo, MoreHorizontal, Pencil, Trash2 } from "lucide-react";
+import Link from "next/link";
+import { CalendarDays, LifeBuoy, ListTodo, MoreHorizontal, Pencil, Trash2 } from "lucide-react";
 import { formatDate } from "@/lib/portal/format";
 import {
   createTask,
@@ -51,9 +52,12 @@ import { cn } from "@/lib/utils";
 export function TaskBoard({
   projectId,
   tasks,
+  ticketByTask = {},
 }: {
   projectId: string;
   tasks: ProjectTaskRecord[];
+  /** task id → ticket number, for tasks that came from a client ticket. */
+  ticketByTask?: Record<string, string>;
 }) {
   const open = tasks.filter((task) => task.status !== "done");
   const done = tasks.filter((task) => task.status === "done");
@@ -71,8 +75,8 @@ export function TaskBoard({
         />
       ) : (
         <>
-          <TaskGroup title="Open" tasks={open} empty="Everything is done." />
-          {done.length > 0 ? <TaskGroup title="Done" tasks={done} /> : null}
+          <TaskGroup title="Open" tasks={open} ticketByTask={ticketByTask} empty="Everything is done." />
+          {done.length > 0 ? <TaskGroup title="Done" tasks={done} ticketByTask={ticketByTask} /> : null}
         </>
       )}
     </div>
@@ -82,10 +86,12 @@ export function TaskBoard({
 function TaskGroup({
   title,
   tasks,
+  ticketByTask,
   empty,
 }: {
   title: string;
   tasks: ProjectTaskRecord[];
+  ticketByTask: Record<string, string>;
   empty?: string;
 }) {
   return (
@@ -99,7 +105,7 @@ function TaskGroup({
         <Card>
           <ul className="divide-y">
             {tasks.map((task) => (
-              <TaskRow key={task.id} task={task} />
+              <TaskRow key={task.id} task={task} ticketNumber={ticketByTask[task.id]} />
             ))}
           </ul>
         </Card>
@@ -155,7 +161,7 @@ function TaskQuickAdd({ projectId }: { projectId: string }) {
   );
 }
 
-function TaskRow({ task }: { task: ProjectTaskRecord }) {
+function TaskRow({ task, ticketNumber }: { task: ProjectTaskRecord; ticketNumber?: string }) {
   const [status, setOptimisticStatus] = useOptimistic(task.status);
   const [pending, startTransition] = useTransition();
   const [editing, setEditing] = useState(false);
@@ -199,6 +205,15 @@ function TaskRow({ task }: { task: ProjectTaskRecord }) {
           </p>
         ) : null}
         <div className="flex flex-wrap items-center gap-2">
+          {ticketNumber ? (
+            <Link
+              href={`/admin/tickets/${ticketNumber}`}
+              className="inline-flex items-center gap-1 rounded-md border border-sky-500/30 bg-sky-500/10 px-1.5 py-0.5 font-mono text-[11px] font-medium text-sky-700 hover:bg-sky-500/20 dark:text-sky-300"
+            >
+              <LifeBuoy className="size-3" aria-hidden />
+              Client ticket {ticketNumber}
+            </Link>
+          ) : null}
           {task.priority !== "normal" ? (
             <Badge variant={priorityVariant[task.priority]}>{priorityLabel[task.priority]}</Badge>
           ) : null}
