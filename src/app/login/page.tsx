@@ -99,20 +99,20 @@ export default async function LoginPage() {
 
 function BrandPanel() {
   return (
-    <aside className="relative hidden flex-col justify-between overflow-hidden bg-[var(--color-forest)] p-10 text-[var(--color-paper)] lg:flex xl:p-14">
+    <aside className="relative hidden flex-col items-center justify-between overflow-hidden bg-[var(--color-forest)] p-10 text-center text-[var(--color-paper)] lg:flex xl:p-14">
       <Link href="/" className="flex items-center gap-2.5">
         <LogoMark className="size-8" tone="neon" />
         <span className="text-lg font-semibold tracking-tight">{brand.shortName}</span>
       </Link>
 
-      <div className="max-w-lg space-y-10">
+      <div className="flex w-full max-w-xl flex-col items-center space-y-10">
         <h2 className="font-display text-6xl uppercase leading-[0.9] tracking-[-0.01em] xl:text-7xl">
           Your project,
           <br />
           <span className="text-[var(--color-neon)]">in one place.</span>
         </h2>
 
-        <ul className="grid gap-5 sm:grid-cols-2">
+        <ul className="grid gap-5 text-left sm:grid-cols-2">
           {features.map(({ icon: Icon, title, body }) => (
             <li key={title} className="flex gap-3">
               <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#68ef3f]/15 text-[var(--color-neon)]">
@@ -126,7 +126,7 @@ function BrandPanel() {
           ))}
         </ul>
 
-        <div className="max-w-sm rounded-2xl border border-white/10 bg-white/[0.04] p-5" aria-hidden>
+        <div className="w-full max-w-sm rounded-2xl border border-white/10 bg-white/[0.04] p-5 text-left" aria-hidden>
           <div className="flex items-baseline justify-between">
             <span className="text-sm font-medium">Website redesign</span>
             <span className="text-2xl font-semibold tabular-nums text-[var(--color-neon)]">72%</span>
