@@ -53,8 +53,8 @@ export function NewTicketDialog({
 /** Round icon button fixed bottom-right on every portal page. */
 export function NewTicketFab({ projects }: { projects: ProjectOption[] }) {
   const pathname = usePathname();
-  // The full-page form is already open there.
-  if (pathname === "/portal/tickets/new") return null;
+  // Hidden where the full-page ticket form is open, or where a sticky save bar sits bottom-right.
+  if (pathname === "/portal/tickets/new" || pathname === "/portal/company/edit") return null;
 
   return (
     <NewTicketDialog

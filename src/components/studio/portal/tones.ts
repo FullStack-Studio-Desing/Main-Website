@@ -80,3 +80,16 @@ export const taskBadge: Record<TaskStatus, string> = {
   blocked: "border-rose-500/30 bg-rose-500/10 text-rose-700 dark:text-rose-300",
   todo: "border-slate-400/30 bg-slate-500/10 text-slate-700 dark:text-slate-300",
 };
+
+const roleTone: Record<string, Tone> = {
+  Owner: "violet",
+  Billing: "amber",
+  Marketing: "rose",
+  Technical: "sky",
+  Operations: "emerald",
+};
+
+/** Avatar / chip colors for a person's role. */
+export function roleChip(role: string) {
+  return toneChip[roleTone[role] ?? "slate"];
+}

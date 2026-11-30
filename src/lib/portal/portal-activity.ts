@@ -1,4 +1,5 @@
 import { asNumber, formatDate, formatUsd } from "@/lib/portal/format";
+import { REPORTS_ENABLED } from "@/lib/portal/features";
 import type {
   InvoiceRecord,
   PaymentRecord,
@@ -142,7 +143,7 @@ export function buildAttention(input: ActivityInputs): AttentionItem[] {
     });
   }
 
-  for (const report of input.reports) {
+  for (const report of REPORTS_ENABLED ? input.reports : []) {
     const published = report.published_at?.slice(0, 10);
     if (!published || published < freshSince) continue;
     items.push({
@@ -224,7 +225,7 @@ export function buildFeed(input: ActivityInputs): FeedItem[] {
     }
   }
 
-  for (const report of input.reports) {
+  for (const report of REPORTS_ENABLED ? input.reports : []) {
     if (!report.published_at) continue;
     feed.push({
       id: `report-${report.id}`,

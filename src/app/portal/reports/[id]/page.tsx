@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
+import { REPORTS_ENABLED } from "@/lib/portal/features";
 import { notFound } from "next/navigation";
 import { Blocked, PreviewNote, QueryError } from "@/components/studio/Blocked";
 import { ReportView } from "@/components/studio/ReportView";
@@ -14,6 +16,7 @@ export const metadata: Metadata = {
 };
 
 export default async function PortalReportPage({ params }: Props) {
+  if (!REPORTS_ENABLED) redirect("/portal");
   const { id } = await params;
   const session = await requireClient();
 

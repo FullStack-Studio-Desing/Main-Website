@@ -54,6 +54,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { TabsContent } from "@/components/ui/tabs";
+import { REPORTS_ENABLED } from "@/lib/portal/features";
 import type { ReactNode } from "react";
 
 export function ClientDetail({
@@ -93,7 +94,7 @@ export function ClientDetail({
     { value: "invoices", label: "Invoices", count: invoices.length },
     { value: "payments", label: "Payments", count: payments.length },
     { value: "billing", label: "Cards", count: paymentMethods.length },
-    { value: "reports", label: "Reports", count: reports.length },
+    ...(REPORTS_ENABLED ? [{ value: "reports", label: "Reports", count: reports.length }] : []),
     { value: "support", label: "Support", count: ticketsPending ? undefined : tickets.length },
     { value: "access", label: "Portal access", count: logins.length },
   ];
@@ -288,6 +289,7 @@ export function ClientDetail({
           </TabSection>
         </TabsContent>
 
+        {REPORTS_ENABLED ? (
         <TabsContent value="reports" className="mt-4 space-y-4">
           <TabSection
             id="reports"
@@ -337,6 +339,7 @@ export function ClientDetail({
             <ReportForm action={createReport.bind(null, client.id)} submitLabel="File report" />
           </SectionCard>
         </TabsContent>
+        ) : null}
 
         <TabsContent value="support" className="mt-4">
           <TabSection
@@ -362,7 +365,7 @@ export function ClientDetail({
         <TabsContent value="access" className="mt-4 space-y-4">
           <SectionCard
             title="Portal logins"
-            description="Each person can sign in and see this company’s plan, payments, and published reports."
+            description="Each person can sign in and see this company’s plan, projects, and payments."
             contentClassName={logins.length > 0 ? "p-0" : undefined}
           >
             {logins.length === 0 ? (
