@@ -400,3 +400,26 @@ export type PaymentRefundRecord = {
   mp_refund_id: string | null;
   created_at: string;
 };
+
+export type MeetingRequestStatus = "pending" | "approved" | "declined" | "cancelled";
+
+export type MeetingRequestRecord = {
+  id: string;
+  client_id: string;
+  requested_by: string | null;
+  requester_name: string | null;
+  requester_email: string;
+  title: string;
+  description: string | null;
+  duration_minutes: number;
+  /** Proposed start times, ISO. */
+  slots: { start: string }[];
+  time_zone: string | null;
+  status: MeetingRequestStatus;
+  approved_start: string | null;
+  decided_at: string | null;
+  decline_reason: string | null;
+  meet_link: string | null;
+  created_at: string;
+  company_name?: string;
+};

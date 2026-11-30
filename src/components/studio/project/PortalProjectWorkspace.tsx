@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { CalendarDays, CircleDollarSign, Flag, LifeBuoy } from "lucide-react";
+import { CalendarDays, CircleDollarSign, Flag, LifeBuoy, MessageSquarePlus } from "lucide-react";
 import { formatDate, formatUsd } from "@/lib/portal/format";
 import type { ProjectWorkspace } from "@/lib/portal/project-queries";
 import type { ProjectTaskRecord, TicketListItem } from "@/lib/portal/types";
@@ -9,12 +9,11 @@ import { HashTabs } from "@/components/studio/HashTabs";
 import { BillingPanel, billingTotals } from "@/components/studio/project/BillingPanel";
 import { ContractsPanel } from "@/components/studio/project/ContractsPanel";
 import { ClientUpdateFeedback } from "@/components/studio/project/UpdateFeedback";
+import { NewTicketDialog } from "@/components/studio/portal/NewTicketFab";
 import { taskBadge } from "@/components/studio/portal/tones";
 import { ProjectProgress } from "@/components/studio/project/ProjectProgress";
 import {
   isOverdue as isTaskOverdue,
-  priorityLabel,
-  priorityVariant,
   taskProgress,
   taskStatusLabel,
 } from "@/components/studio/project/labels";
@@ -50,13 +49,25 @@ export function PortalProjectWorkspace({
   const totals = billingTotals(project, invoices, payments);
   const openTasks = tasks.filter((task) => task.status !== "done");
   const doneTasks = tasks.filter((task) => task.status === "done");
+  // Tickets on a project are tasks; map each task back to its ticket conversation.
   const ticketByTask = new Map(
-    tickets.filter((ticket) => ticket.task_id).map((ticket) => [ticket.task_id!, ticket.number]),
+    tickets.filter((ticket) => ticket.task_id).map((ticket) => [ticket.task_id!, ticket]),
   );
-  const openTickets = tickets.filter(
-    (ticket) => ticket.status !== "resolved" && ticket.status !== "closed",
+  const taskIds = new Set(tasks.map((task) => task.id));
+  const looseTickets = tickets.filter((ticket) => !ticket.task_id || !taskIds.has(ticket.task_id));
+  const unreadReplies = tickets.filter((ticket) => ticket.unread).length;
+  const newTicket = (
+    <NewTicketDialog
+      projects={[project]}
+      projectId={project.id}
+      trigger={
+        <Button size="sm">
+          <MessageSquarePlus />
+          New ticket
+        </Button>
+      }
+    />
   );
-  const newTicketHref = `/portal/tickets/new?project=${project.id}`;
 
   const tabs = [
     { value: "overview", label: "Overview" },
@@ -68,7 +79,6 @@ export function PortalProjectWorkspace({
       count: contractsReady ? clientContracts.length || undefined : undefined,
     },
     { value: "billing", label: "Billing" },
-    { value: "support", label: "Support", count: openTickets.length || undefined },
   ];
 
   return (
@@ -125,13 +135,39 @@ export function PortalProjectWorkspace({
       <TabsContent value="tasks" className="mt-6 space-y-6">
         {tasksReady ? (
           <>
-            <SectionCard title="Open" description="In progress, blocked, or not started.">
+            <ProjectProgress tasks={tasks} colorful />
+            <SectionCard
+              title="Open"
+              description={
+                unreadReplies
+                  ? `In progress, blocked, or not started. ${unreadReplies} ticket${unreadReplies === 1 ? " has" : "s have"} a new reply.`
+                  : "In progress, blocked, or not started. Your tickets show up here too."
+              }
+              action={newTicket}
+            >
               {openTasks.length === 0 ? (
-                <p className="text-sm text-muted-foreground">No open tasks.</p>
+                <p className="text-sm text-muted-foreground">
+                  No open tasks. Need something? Open a ticket and it lands here.
+                </p>
               ) : (
                 <ReadOnlyTaskList tasks={openTasks} ticketByTask={ticketByTask} />
               )}
             </SectionCard>
+            {looseTickets.length > 0 ? (
+              <SectionCard title="Other tickets" description="Tickets on this project that are not on the task list.">
+                <ul className="divide-y divide-border">
+                  {looseTickets.map((ticket) => (
+                    <li key={ticket.id} className="flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0">
+                      <Link href={`/portal/tickets/${ticket.number}`} className="min-w-0 text-sm font-medium hover:underline">
+                        {ticket.title}
+                        <span className="ml-2 font-mono text-xs text-muted-foreground">{ticket.number}</span>
+                      </Link>
+                      <StatusBadge status={ticket.status} />
+                    </li>
+                  ))}
+                </ul>
+              </SectionCard>
+            ) : null}
             <SectionCard title="Done" description="Completed work.">
               {doneTasks.length === 0 ? (
                 <p className="text-sm text-muted-foreground">Nothing marked done yet.</p>
@@ -184,51 +220,6 @@ export function PortalProjectWorkspace({
         <BillingPanel project={project} invoices={invoices} payments={payments} />
       </TabsContent>
 
-      <TabsContent value="support" className="mt-6">
-        <SectionCard
-          title="Project support"
-          description="Tickets you have opened about this project."
-          action={
-            <Button asChild size="sm">
-              <Link href={newTicketHref}>
-                <LifeBuoy />
-                Open ticket
-              </Link>
-            </Button>
-          }
-          contentClassName={tickets.length ? "px-0 pb-2" : undefined}
-        >
-          {tickets.length === 0 ? (
-            <EmptyState
-              icon={<LifeBuoy />}
-              title="No tickets for this project"
-              description="Spotted a bug or need a change? Open a ticket and it lands with the team working on this project."
-            />
-          ) : (
-            <ul className="divide-y divide-border">
-              {tickets.map((ticket) => (
-                <li key={ticket.id}>
-                  <Link
-                    href={`/portal/tickets/${ticket.number}`}
-                    className="flex items-center gap-3 px-6 py-3 transition-colors hover:bg-muted/50"
-                  >
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate text-sm font-medium text-foreground">
-                        {ticket.title}
-                      </span>
-                      <span className="block font-mono text-xs text-muted-foreground">
-                        {ticket.number} · {formatDate(ticket.last_message_at)}
-                      </span>
-                    </span>
-                    {ticket.unread ? <Badge>New reply</Badge> : null}
-                    <StatusBadge status={ticket.status} />
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          )}
-        </SectionCard>
-      </TabsContent>
     </HashTabs>
   );
 }
@@ -238,7 +229,7 @@ function ReadOnlyTaskList({
   ticketByTask,
 }: {
   tasks: ProjectTaskRecord[];
-  ticketByTask: Map<string, string>;
+  ticketByTask: Map<string, TicketListItem>;
 }) {
   const today = new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York" }).format(new Date());
   return (
@@ -254,15 +245,18 @@ function ReadOnlyTaskList({
               ) : null}
               {ticketByTask.has(task.id) ? (
                 <Link
-                  href={`/portal/tickets/${ticketByTask.get(task.id)}`}
-                  className="mt-1 inline-block font-mono text-xs text-primary hover:underline"
+                  href={`/portal/tickets/${ticketByTask.get(task.id)!.number}`}
+                  className="mt-1.5 inline-flex items-center gap-1.5 rounded-md border border-violet-500/30 bg-violet-500/10 px-1.5 py-0.5 text-xs font-medium text-violet-700 hover:bg-violet-500/20 dark:text-violet-300"
                 >
-                  From your ticket {ticketByTask.get(task.id)}
+                  <LifeBuoy className="size-3" aria-hidden />
+                  Your ticket {ticketByTask.get(task.id)!.number} · open conversation
                 </Link>
+              ) : null}
+              {ticketByTask.get(task.id)?.unread ? (
+                <Badge className="ml-2 mt-1.5 bg-rose-500 text-white hover:bg-rose-500">New reply</Badge>
               ) : null}
             </div>
             <div className="flex flex-wrap items-center gap-2 sm:justify-end">
-              <Badge variant={priorityVariant[task.priority]}>{priorityLabel[task.priority]}</Badge>
               <Badge variant="outline" className={taskBadge[task.status]}>{taskStatusLabel[task.status]}</Badge>
               {task.due_on ? (
                 <span

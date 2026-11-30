@@ -245,3 +245,71 @@ export async function notifyStudioProjectActivity(input: {
     text: `${company} ${input.summary} on ${project}\n${body}\n${url}`,
   });
 }
+
+function meetingTime(iso: string, timeZone?: string | null) {
+  return new Intl.DateTimeFormat("en-US", {
+    weekday: "short",
+    month: "short",
+    day: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+    timeZone: timeZone || "America/New_York",
+    timeZoneName: "short",
+  }).format(new Date(iso));
+}
+
+export async function notifyStudioMeetingRequest(input: {
+  companyName: string;
+  requester: string;
+  title: string;
+  description?: string | null;
+  durationMinutes: number;
+  slots: string[];
+  timeZone?: string | null;
+}) {
+  const url = `${siteOrigin()}/admin#meeting-requests`;
+  const slots = input.slots.map((slot) => meetingTime(slot, input.timeZone));
+  await sendMail({
+    to: supportInbox(),
+    cooldownKey: `studio:meeting:${input.companyName}:${input.title}`,
+    subject: `${input.companyName} requested a meeting: ${input.title}`,
+    html: `
+      <p><strong>${escapeHtml(input.requester)}</strong> at ${escapeHtml(input.companyName)} requested a ${input.durationMinutes}-minute meeting.</p>
+      <p>${escapeHtml(input.title)}</p>
+      ${input.description ? `<p style="white-space:pre-line">${escapeHtml(excerpt(input.description))}</p>` : ""}
+      <p>Times that work for them:</p>
+      <ul>${slots.map((slot) => `<li>${escapeHtml(slot)}</li>`).join("")}</ul>
+      <p><a href="${escapeHtml(url)}">Approve or decline in the CRM</a></p>`,
+    text: `${input.companyName} requested a meeting: ${input.title}\n${slots.join("\n")}\n${url}`,
+  });
+}
+
+export async function notifyClientMeetingDecision(input: {
+  to: string[];
+  title: string;
+  approved: boolean;
+  start?: string | null;
+  timeZone?: string | null;
+  meetLink?: string | null;
+  reason?: string | null;
+}) {
+  const url = `${siteOrigin()}/portal/meetings`;
+  const when = input.start ? meetingTime(input.start, input.timeZone) : "";
+  const subject = input.approved
+    ? `Meeting confirmed: ${input.title} · ${when}`
+    : `Meeting request update: ${input.title}`;
+  const body = input.approved
+    ? `<p>Your meeting <strong>${escapeHtml(input.title)}</strong> is confirmed for ${escapeHtml(when)}.</p>
+       ${input.meetLink ? `<p><a href="${escapeHtml(input.meetLink)}">Join with Google Meet</a></p>` : ""}
+       <p>A calendar invite is on its way.</p>`
+    : `<p>We couldn't make <strong>${escapeHtml(input.title)}</strong> work at the times you suggested.</p>
+       ${input.reason ? `<p style="white-space:pre-line">${escapeHtml(excerpt(input.reason))}</p>` : ""}
+       <p>You can send a new request with other times from your portal.</p>`;
+  await sendMail({
+    to: input.to,
+    cooldownKey: `client:meeting:${input.title}:${input.approved}:${input.start ?? ""}`,
+    subject,
+    html: `${body}<p><a href="${escapeHtml(url)}">Open your meetings</a></p>`,
+    text: `${subject}\n${input.meetLink ?? ""}\n${input.reason ?? ""}\n${url}`,
+  });
+}

@@ -4,6 +4,7 @@ import { StudioShell, type StudioNavItem } from "@/components/studio/shell";
 import { Toaster } from "@/components/ui/sonner";
 import { ticketCounts } from "@/lib/portal/ticket-queries";
 import { requireAdmin } from "@/lib/portal/session";
+import { countPendingMeetingRequests } from "@/lib/portal/meeting-queries";
 
 export const metadata: Metadata = {
   title: "CRM · FullStack Studio",
@@ -36,16 +37,19 @@ export default async function AdminLayout({
   const pathname = (await headers()).get("x-pathname") ?? "";
 
   let supportBadge: number | undefined;
+  let meetingBadge = 0;
   if (session.kind === "ready") {
-    const counts = await ticketCounts({});
+    const [counts, meetings] = await Promise.all([ticketCounts({}), countPendingMeetingRequests()]);
     if (counts.ok) supportBadge = counts.data.adminInbox;
+    meetingBadge = meetings;
   }
 
-  const navItems = nav.map((item) =>
-    item.href === "/admin/tickets" && supportBadge && supportBadge > 0
-      ? { ...item, badge: supportBadge }
-      : item,
-  );
+  const navItems = nav.map((item) => {
+    if (item.href === "/admin/tickets" && supportBadge && supportBadge > 0) return { ...item, badge: supportBadge };
+    // Pending meeting requests wait on the dashboard.
+    if (item.href === "/admin" && meetingBadge > 0) return { ...item, badge: meetingBadge };
+    return item;
+  });
 
   return (
     <StudioShell

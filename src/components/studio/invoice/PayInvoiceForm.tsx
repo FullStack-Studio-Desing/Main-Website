@@ -11,6 +11,7 @@ import { cn } from "@/lib/utils";
 import { formatUsd } from "@/lib/portal/format";
 import { CardPreview, type CardBrand, type CardField } from "@/components/studio/invoice/CardPreview";
 import { StatementPreview, type StatementLine } from "@/components/studio/invoice/StatementPreview";
+import { TOKEN_PLACEHOLDER_ID } from "@/lib/portal/mp-token-id";
 
 type MpInstance = {
   createCardToken: (fields: Record<string, string>) => Promise<{ id: string }>;
@@ -22,14 +23,6 @@ function mpConstructor() {
   return (window as unknown as { MercadoPago?: MpConstructor }).MercadoPago;
 }
 
-/**
- * MP.js (MX account) still wants an ID to mint a card token.
- * Never shown to the payer — US clients are charged with email only.
- */
-const TOKEN_PLACEHOLDER_ID = {
-  identificationType: "RFC",
-  identificationNumber: "XAXX010101000",
-};
 
 function loadMpSdk() {
   return new Promise<void>((resolve, reject) => {

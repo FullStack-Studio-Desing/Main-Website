@@ -10,6 +10,8 @@ import { getClientBundle } from "@/lib/portal/queries";
 import { showPreview } from "@/lib/portal/sample";
 import { requireClient } from "@/lib/portal/session";
 import { GOOGLE_SCHEDULE_URL } from "@/lib/scheduling";
+import { MeetingRequestList, RequestMeetingDialog } from "@/components/studio/portal/MeetingRequests";
+import { listClientMeetingRequests, type MeetingRequestsResult } from "@/lib/portal/meeting-queries";
 import {
   listClientMeetings,
   type ClientMeeting,
@@ -30,7 +32,7 @@ export default async function PortalMeetingsPage() {
           <Blocked session={session} />
           <PreviewNote />
           <div className="mt-12">
-            <Meetings result={sampleMeetings()} />
+            <Meetings result={sampleMeetings()} requests={{ ready: true, requests: [] }} />
           </div>
         </>
       );
@@ -53,32 +55,54 @@ export default async function PortalMeetingsPage() {
     ...logins,
     { id: session.userId, email: session.email, full_name: null },
   ]);
-  const result = await listClientMeetings(emails);
+  const [result, requests] = await Promise.all([
+    listClientMeetings(emails),
+    listClientMeetingRequests(session.profile.client_id),
+  ]);
 
-  return <Meetings result={result} />;
+  return <Meetings result={result} requests={requests} />;
 }
 
-function Meetings({ result }: { result: ClientMeetingsResult }) {
+function Meetings({
+  result,
+  requests,
+}: {
+  result: ClientMeetingsResult;
+  requests: MeetingRequestsResult;
+}) {
   return (
     <div className="space-y-6">
       <PageIntro
         title="Meetings"
-        lede="Calls scheduled with the studio. Join links show up here as soon as we send the invite."
+        lede="Request a meeting with times that work for you, or grab an open slot. Join links show up here once it's confirmed."
         action={
-          <Button asChild>
-            <a href={GOOGLE_SCHEDULE_URL} target="_blank" rel="noopener noreferrer">
-              <CalendarPlus />
-              Book a call
-            </a>
-          </Button>
+          <>
+            <Button asChild variant="outline">
+              <a href={GOOGLE_SCHEDULE_URL} target="_blank" rel="noopener noreferrer">
+                <CalendarPlus />
+                Book an open slot
+              </a>
+            </Button>
+            {requests.ready ? <RequestMeetingDialog /> : null}
+          </>
         }
       />
+
+      {requests.ready && requests.requests.length ? (
+        <SectionCard
+          title="Your requests"
+          description="Meetings you asked for. Confirmed ones also land in your calendar."
+          contentClassName="px-0 pb-2"
+        >
+          <MeetingRequestList requests={requests.requests} />
+        </SectionCard>
+      ) : null}
 
       {result.status === "unavailable" ? (
         <EmptyState
           icon={<CalendarDays />}
           title="Meetings are not synced yet"
-          description="Use Book a call to grab a time. Your invite will still arrive by email."
+          description="Request a meeting or book an open slot. Your invite will still arrive by email."
         />
       ) : (
         <>
@@ -91,7 +115,7 @@ function Meetings({ result }: { result: ClientMeetingsResult }) {
               <EmptyState
                 icon={<CalendarDays />}
                 title="Nothing scheduled"
-                description="Book a call when you want to talk through a project, a report, or your plan."
+                description="Request a meeting when you want to talk through a project, a report, or your plan."
               />
             ) : (
               <MeetingList meetings={result.upcoming} upcoming />

@@ -33,6 +33,8 @@ import {
   showPreview,
 } from "@/lib/portal/sample";
 import { listAdminTickets, ticketCounts } from "@/lib/portal/ticket-queries";
+import { listAdminMeetingRequests } from "@/lib/portal/meeting-queries";
+import { MeetingRequestsCard } from "@/components/studio/MeetingRequestsCard";
 import { sampleAdminTickets, sampleTicketCounts } from "@/lib/portal/ticket-sample";
 import { requireAdmin } from "@/lib/portal/session";
 import type {
@@ -41,6 +43,7 @@ import type {
   InvoiceListItem,
   PaymentListItem,
   ProjectListItem,
+  MeetingRequestRecord,
   TicketListItem,
 } from "@/lib/portal/types";
 import { ticketWaitingLabel } from "@/components/studio/ticket/waiting-label";
@@ -135,6 +138,7 @@ export default async function AdminOverviewPage({ searchParams }: PageProps) {
     countsResult,
     ticketsResult,
     calendarResult,
+    meetingRequests,
   ] = await Promise.all([
     listClients(),
     listPayments(),
@@ -143,6 +147,7 @@ export default async function AdminOverviewPage({ searchParams }: PageProps) {
     ticketCounts({}),
     listAdminTickets({ status: "open_inbox", limit: 50 }),
     loadCalendarState(session.userId, calendarView, month.year, month.month, weekKey),
+    listAdminMeetingRequests(),
   ]);
   if (!clientsResult.ok) return <QueryError reason={clientsResult.reason} />;
   if (!paymentsResult.ok) return <QueryError reason={paymentsResult.reason} />;
@@ -170,6 +175,7 @@ export default async function AdminOverviewPage({ searchParams }: PageProps) {
       openTickets={openTickets}
       ticketsPending={!ticketsReady}
       calendar={calendarResult}
+      meetingRequests={meetingRequests.requests}
       calendarNotice={calendarNotice}
       calendarMonthKey={monthKey}
       calendarWeekKey={weekKey}
@@ -242,6 +248,7 @@ function Overview({
   openTickets = [],
   ticketsPending = false,
   calendar,
+  meetingRequests = [],
   calendarNotice = null,
   calendarMonthKey,
   calendarWeekKey,
@@ -259,6 +266,7 @@ function Overview({
   openTickets?: TicketListItem[];
   ticketsPending?: boolean;
   calendar: CalendarCardState;
+  meetingRequests?: MeetingRequestRecord[];
   calendarNotice?: string | null;
   calendarMonthKey: string;
   calendarWeekKey: string;
@@ -341,6 +349,8 @@ function Overview({
           icon={<LifeBuoy />}
         />
       </div>
+
+      <MeetingRequestsCard requests={meetingRequests} />
 
       <GoogleCalendarCard
         state={calendar}
