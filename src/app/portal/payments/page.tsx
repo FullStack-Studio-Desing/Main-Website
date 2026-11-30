@@ -1,14 +1,37 @@
 import type { Metadata } from "next";
-import { CircleCheck, Clock, Undo2 } from "lucide-react";
+import { CircleCheck, FileText, Undo2 } from "lucide-react";
 import { Blocked, PreviewNote, QueryError } from "@/components/studio/Blocked";
+import { FormDialog } from "@/components/studio/FormDialog";
+import { HashTabs } from "@/components/studio/HashTabs";
+import { PaymentMethodForm } from "@/components/studio/PaymentMethodForm";
+import { PaymentMethodList } from "@/components/studio/PaymentMethodList";
+import { PortalInvoiceTable } from "@/components/studio/portal/PortalInvoiceTable";
 import { PortalPaymentList } from "@/components/studio/portal/PortalPaymentList";
-import { PageIntro, StatCard } from "@/components/studio/ui";
-import { formatUsd } from "@/lib/portal/format";
+import { PageIntro, SectionCard, StatCard } from "@/components/studio/ui";
+import { TabsContent } from "@/components/ui/tabs";
+import { formatUsd, todayISO } from "@/lib/portal/format";
+import { loadInvoiceTokens } from "@/lib/portal/invoice-queries";
 import { getPortalHome } from "@/lib/portal/queries";
 import { samplePortal, showPreview } from "@/lib/portal/sample";
 import { requireClient } from "@/lib/portal/session";
+import type {
+  ClientRecord,
+  InvoiceRecord,
+  PaymentMethodRecord,
+  PaymentRecord,
+} from "@/lib/portal/types";
+
 export const metadata: Metadata = {
   title: "Payments · FullStack Studio",
+};
+
+type BillingData = {
+  client: ClientRecord;
+  invoices: InvoiceRecord[];
+  payments: PaymentRecord[];
+  methods: PaymentMethodRecord[];
+  payPaths: Record<string, string | null>;
+  projectNames?: Record<string, string>;
 };
 
 export default async function PortalPaymentsPage() {
@@ -22,9 +45,12 @@ export default async function PortalPaymentsPage() {
           <Blocked session={session} />
           <PreviewNote />
           <div className="mt-12">
-            <PaymentsView
+            <Billing
+              client={data.client}
+              invoices={data.invoices}
               payments={data.payments}
-              invoiceNumbers={Object.fromEntries(data.invoices.map((i) => [i.id, i.number]))}
+              methods={data.paymentMethods}
+              payPaths={await buildPayPaths(data.invoices.map((invoice) => invoice.id))}
             />
           </div>
         </>
@@ -43,76 +69,128 @@ export default async function PortalPaymentsPage() {
     return <PageIntro title="Payments" lede="We could not find your company record." />;
   }
 
+  const { client, invoices, payments, paymentMethods, projects } = result.data;
   return (
-    <PaymentsView
-      payments={result.data.payments}
-      invoiceNumbers={Object.fromEntries(result.data.invoices.map((i) => [i.id, i.number]))}
+    <Billing
+      client={client}
+      invoices={invoices}
+      payments={payments}
+      methods={paymentMethods}
+      payPaths={await buildPayPaths(invoices.map((invoice) => invoice.id))}
+      projectNames={Object.fromEntries(projects.map((project) => [project.id, project.name]))}
     />
   );
 }
 
-function PaymentsView({
-  payments,
-  invoiceNumbers,
-}: {
-  payments: Parameters<typeof PortalPaymentList>[0]["payments"];
-  invoiceNumbers: Record<string, string>;
-}) {
-  const year = new Date().getFullYear();
-  const inYear = (value: string | null | undefined) =>
-    Boolean(value && new Date(value).getFullYear() === year);
+async function buildPayPaths(ids: string[]) {
+  const tokens = await loadInvoiceTokens(ids);
+  const payPaths: Record<string, string | null> = {};
+  for (const id of ids) {
+    payPaths[id] = tokens[id] ? `/pay/${tokens[id]}` : null;
+  }
+  return payPaths;
+}
 
-  const paidThisYear = payments
-    .filter(
-      (payment) =>
-        (payment.status === "paid" || payment.status === "partially_refunded") &&
-        inYear(payment.paid_on ?? payment.created_at)
-    )
-    .reduce((sum, payment) => sum + payment.amount - (payment.refunded_amount ?? 0), 0);
+function Billing({ client, invoices, payments, methods, payPaths, projectNames }: BillingData) {
+  const today = todayISO();
+  const year = today.slice(0, 4);
+  const inYear = (value: string | null | undefined) => Boolean(value && value.slice(0, 4) === year);
 
-  const pending = payments.filter((payment) => payment.status === "pending");
-  const pendingTotal = pending.reduce((sum, payment) => sum + payment.amount, 0);
+  const unpaid = invoices.filter((invoice) => invoice.status === "sent" || invoice.status === "failed");
+  const amountDue = unpaid.reduce((sum, invoice) => sum + invoice.amount, 0);
+  const pastDue = unpaid.filter((invoice) => invoice.due_on && invoice.due_on < today).length;
+
+  const paidRows = payments.filter(
+    (payment) =>
+      (payment.status === "paid" || payment.status === "partially_refunded") &&
+      inYear(payment.paid_on ?? payment.created_at),
+  );
+  const paidThisYear = paidRows.reduce(
+    (sum, payment) => sum + payment.amount - (payment.refunded_amount ?? 0),
+    0,
+  );
 
   const refundedRows = payments.filter(
-    (payment) => (payment.refunded_amount ?? 0) > 0 || payment.status === "refunded"
+    (payment) => (payment.refunded_amount ?? 0) > 0 || payment.status === "refunded",
   );
   const refundedTotal = refundedRows.reduce(
-    (sum, payment) => sum + (payment.refunded_amount || (payment.status === "refunded" ? payment.amount : 0)),
-    0
+    (sum, payment) =>
+      sum + (payment.refunded_amount || (payment.status === "refunded" ? payment.amount : 0)),
+    0,
   );
 
-  const plural = (count: number) => `${count} payment${count === 1 ? "" : "s"}`;
+  const plural = (count: number, noun: string) => `${count} ${noun}${count === 1 ? "" : "s"}`;
+  const invoiceNumbers = Object.fromEntries(invoices.map((invoice) => [invoice.id, invoice.number]));
+
+  const tabs = [
+    { value: "invoices", label: "Invoices", count: unpaid.length || undefined },
+    { value: "history", label: "History", count: payments.length || undefined },
+    { value: "cards", label: "Cards", count: methods.length || undefined },
+  ];
 
   return (
     <div className="space-y-6">
-      <PageIntro title="Payments" lede="Receipts, refunds, and charge history in USD." />
+      <PageIntro
+        title="Payments"
+        lede="Invoices, payment history, and saved cards in one place. Amounts in USD."
+      />
+
       <div className="grid gap-4 sm:grid-cols-3">
+        <StatCard
+          label="Amount due"
+          value={formatUsd(amountDue)}
+          hint={
+            unpaid.length
+              ? `${plural(unpaid.length, "unpaid invoice")}${pastDue ? ` · ${pastDue} past due` : ""}`
+              : "All caught up"
+          }
+          icon={<FileText />}
+        />
         <StatCard
           label="Paid this year"
           value={formatUsd(paidThisYear)}
-          hint={plural(
-            payments.filter(
-              (p) =>
-                (p.status === "paid" || p.status === "partially_refunded") &&
-                inYear(p.paid_on ?? p.created_at)
-            ).length
-          )}
+          hint={plural(paidRows.length, "payment")}
           icon={<CircleCheck />}
-        />
-        <StatCard
-          label="Pending"
-          value={formatUsd(pendingTotal)}
-          hint={plural(pending.length)}
-          icon={<Clock />}
         />
         <StatCard
           label="Refunded"
           value={formatUsd(refundedTotal)}
-          hint={plural(refundedRows.length)}
+          hint={plural(refundedRows.length, "payment")}
           icon={<Undo2 />}
         />
       </div>
-      <PortalPaymentList payments={payments} invoiceNumbers={invoiceNumbers} />
+
+      <HashTabs tabs={tabs} defaultValue="invoices">
+        <TabsContent value="invoices" className="mt-6">
+          <PortalInvoiceTable invoices={invoices} payPaths={payPaths} projectNames={projectNames} />
+        </TabsContent>
+
+        <TabsContent value="history" className="mt-6">
+          <PortalPaymentList payments={payments} invoiceNumbers={invoiceNumbers} />
+        </TabsContent>
+
+        <TabsContent value="cards" className="mt-6">
+          <SectionCard
+            title="Saved cards"
+            description="Stored by Mercado Pago. The default card is charged when you approve a charge, and you still enter the security code when paying."
+            action={
+              <FormDialog
+                hash="add-card"
+                trigger="Add a card"
+                title="Add a card"
+                description="Tokenize a card with Mercado Pago. It will be available for future charges."
+              >
+                <PaymentMethodForm
+                  defaultTaxIdType={client.tax_id_type}
+                  defaultTaxIdNumber={client.tax_id_number}
+                />
+              </FormDialog>
+            }
+          >
+            <PaymentMethodList clientId={client.id} methods={methods} />
+          </SectionCard>
+        </TabsContent>
+      </HashTabs>
     </div>
   );
 }

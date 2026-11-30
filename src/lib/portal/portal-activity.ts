@@ -197,7 +197,7 @@ export function buildFeed(input: ActivityInputs): FeedItem[] {
             ? "Payment refunded"
             : "Payment received",
       detail: `${formatUsd(asNumber(payment.amount))}${payment.period_label ? ` · ${payment.period_label}` : ""}`,
-      href: "/portal/payments",
+      href: "/portal/payments#history",
       at: payment.paid_on ? `${payment.paid_on}T12:00:00Z` : payment.created_at,
     });
   }

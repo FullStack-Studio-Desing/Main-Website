@@ -51,13 +51,13 @@ export function buildPortalNav(counts: PortalNavCounts): StudioNavItem[] {
       badge: badge(counts.unreadTickets),
     },
     {
-      href: "/portal/invoices",
-      label: "Invoices",
-      icon: "invoices",
+      href: "/portal/payments",
+      label: "Payments",
+      icon: "payments",
       badge: badge(counts.unpaidInvoices),
+      // Invoice detail pages and the old routes belong to this section.
+      match: ["/portal/invoices", "/portal/payment-methods"],
     },
-    { href: "/portal/payments", label: "Payments", icon: "payments" },
-    { href: "/portal/payment-methods", label: "Payment methods", icon: "wallet" },
     { href: "/portal/reports", label: "Reports", icon: "reports" },
     { href: "/portal/company", label: "Company", icon: "company" },
   ];

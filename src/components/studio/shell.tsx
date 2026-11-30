@@ -65,7 +65,14 @@ const navIcons = {
 } satisfies Record<string, LucideIcon>;
 
 export type StudioNavIcon = keyof typeof navIcons;
-export type StudioNavItem = { href: string; label: string; icon?: StudioNavIcon; badge?: number };
+export type StudioNavItem = {
+  href: string;
+  label: string;
+  icon?: StudioNavIcon;
+  badge?: number;
+  /** Extra path prefixes that also mark this item active. */
+  match?: string[];
+};
 
 export function StudioShell({
   homeHref,
@@ -141,7 +148,7 @@ function NavLinks({
   return (
     <nav className="flex flex-col gap-1">
       {nav.map((item) => {
-        const active = isActive(item.href, pathname);
+        const active = [item.href, ...(item.match ?? [])].some((href) => isActive(href, pathname));
         const Icon = navIcons[item.icon ?? "dashboard"];
         return (
           <Link

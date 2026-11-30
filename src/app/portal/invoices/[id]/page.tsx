@@ -105,7 +105,7 @@ function PortalInvoiceView({
 
   return (
     <>
-      <BackLink href="/portal/invoices">← Invoices</BackLink>
+      <BackLink href="/portal/payments#invoices">← Payments</BackLink>
       <div className="mt-4">
         <PageIntro
           eyebrow={invoice.number}
