@@ -206,3 +206,42 @@ export async function notifyStudioClientReopened(input: {
     text: `${input.companyName} reopened ${input.number}\n${url}`,
   });
 }
+
+/**
+ * Client did something on a project (uploaded files, accepted a contract,
+ * gave feedback on an update). Looks up names with the service role.
+ */
+export async function notifyStudioProjectActivity(input: {
+  clientId: string;
+  projectId: string;
+  /** e.g. "accepted Site SOW" — follows the company name in the subject. */
+  summary: string;
+  body?: string | null;
+  tab: "contracts" | "updates";
+  cooldownKey: string;
+}) {
+  const { createAdminClient, hasServiceRole } = await import("@/lib/supabase/admin");
+  let company = "A client";
+  let project = "a project";
+  if (hasServiceRole()) {
+    const db = createAdminClient();
+    const [clientRes, projectRes] = await Promise.all([
+      db.from("clients").select("company_name").eq("id", input.clientId).maybeSingle(),
+      db.from("projects").select("name").eq("id", input.projectId).maybeSingle(),
+    ]);
+    company = (clientRes.data?.company_name as string | undefined) ?? company;
+    project = (projectRes.data?.name as string | undefined) ?? project;
+  }
+  const url = `${siteOrigin()}/admin/projects/${input.projectId}#${input.tab}`;
+  const body = input.body ? excerpt(input.body) : "";
+  await sendMail({
+    to: supportInbox(),
+    cooldownKey: `studio:project:${input.cooldownKey}`,
+    subject: `${company} ${input.summary} on ${project}`,
+    html: `
+      <p><strong>${escapeHtml(company)}</strong> ${escapeHtml(input.summary)} on ${escapeHtml(project)}.</p>
+      ${body ? `<p style="white-space:pre-line">${escapeHtml(body)}</p>` : ""}
+      <p><a href="${escapeHtml(url)}">Open in CRM</a></p>`,
+    text: `${company} ${input.summary} on ${project}\n${body}\n${url}`,
+  });
+}

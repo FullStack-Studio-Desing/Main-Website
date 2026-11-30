@@ -129,6 +129,9 @@ const contracts: ProjectContractRecord[] = [
     status: "ready",
     created_at: "2026-09-15T14:00:00.000Z",
     download_url: "/api/projects/contracts/sample-contract-1",
+    uploaded_by_role: "admin",
+    requires_acceptance: false,
+    acceptances: [],
   },
   {
     id: "sample-contract-2",
@@ -143,6 +146,9 @@ const contracts: ProjectContractRecord[] = [
     status: "ready",
     created_at: "2026-10-02T18:00:00.000Z",
     download_url: "/api/projects/contracts/sample-contract-2",
+    uploaded_by_role: "admin",
+    requires_acceptance: true,
+    acceptances: [],
   },
 ];
 
@@ -163,6 +169,8 @@ export function sampleProjectWorkspace(id: string): ProjectWorkspace | null {
       ? (bundle?.payments ?? []).map((payment) => ({ ...payment, project_id: id }))
       : [],
     contracts: contracts.filter((item) => item.project_id === id),
+    feedback: [],
+    phase2Ready: true,
     tasksReady: true,
     contractsReady: true,
   };

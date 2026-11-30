@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { LifeBuoy } from "lucide-react";
 import { Blocked, QueryError } from "@/components/studio/Blocked";
 import { InvoicePreview } from "@/components/studio/invoice/InvoicePreview";
 import { InvoiceShareActions } from "@/components/studio/invoice/InvoiceShareActions";
@@ -122,11 +123,17 @@ function PortalInvoiceView({
         />
       </div>
 
-      {payPath ? (
-        <div className="mt-4 flex flex-wrap items-center gap-3">
+      <div className="mt-4 flex flex-wrap items-center gap-3">
+        {payPath ? (
           <InvoiceShareActions pdfPath={`/api/pay/${payPath.replace("/pay/", "")}/pdf`} number={invoice.number} />
-        </div>
-      ) : null}
+        ) : null}
+        <Button asChild variant="outline" size="sm">
+          <Link href={`/portal/tickets/new?invoice=${invoice.id}`}>
+            <LifeBuoy />
+            Ask about this invoice
+          </Link>
+        </Button>
+      </div>
 
       <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,20rem)]">
         <InvoicePreview

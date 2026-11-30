@@ -4,10 +4,11 @@ import { useActionState, useState } from "react";
 import { toast } from "sonner";
 import { MoreHorizontal, Newspaper, Pencil, Trash2 } from "lucide-react";
 import { createUpdate, deleteUpdate, updateUpdate } from "@/lib/portal/project-actions";
-import type { ActionState, ProjectUpdateRecord } from "@/lib/portal/types";
+import type { ActionState, ProjectUpdateRecord, UpdateFeedbackRecord } from "@/lib/portal/types";
 import { SubmitButton } from "@/components/studio/SubmitButton";
 import { Alert, EmptyState } from "@/components/studio/ui";
 import { ConfirmDelete } from "@/components/studio/project/ConfirmDelete";
+import { UpdateFeedbackList } from "@/components/studio/project/UpdateFeedback";
 import { UpdateTimeline, UpdateTimelineItem } from "@/components/studio/project/UpdateTimeline";
 import { updateKindOptions } from "@/components/studio/project/labels";
 import { Button } from "@/components/ui/button";
@@ -35,9 +36,11 @@ import { Textarea } from "@/components/ui/textarea";
 export function UpdatesFeed({
   projectId,
   updates,
+  feedback = [],
 }: {
   projectId: string;
   updates: ProjectUpdateRecord[];
+  feedback?: UpdateFeedbackRecord[];
 }) {
   return (
     <div className="space-y-8">
@@ -51,7 +54,11 @@ export function UpdatesFeed({
       ) : (
         <UpdateTimeline>
           {updates.map((update) => (
-            <UpdateEntry key={update.id} update={update} />
+            <UpdateEntry
+              key={update.id}
+              update={update}
+              feedback={feedback.filter((item) => item.update_id === update.id)}
+            />
           ))}
         </UpdateTimeline>
       )}
@@ -136,7 +143,13 @@ function UpdateComposer({ projectId }: { projectId: string }) {
   );
 }
 
-function UpdateEntry({ update }: { update: ProjectUpdateRecord }) {
+function UpdateEntry({
+  update,
+  feedback,
+}: {
+  update: ProjectUpdateRecord;
+  feedback: UpdateFeedbackRecord[];
+}) {
   const [editing, setEditing] = useState(false);
   const [deleting, setDeleting] = useState(false);
 
@@ -145,6 +158,7 @@ function UpdateEntry({ update }: { update: ProjectUpdateRecord }) {
       <UpdateTimelineItem
         update={update}
         showVisibility
+        footer={<UpdateFeedbackList feedback={feedback} perspective="admin" />}
         actions={
           <DropdownMenu>
             <DropdownMenuTrigger asChild>

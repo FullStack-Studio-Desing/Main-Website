@@ -2,12 +2,11 @@ import Link from "next/link";
 import { FileText, FolderKanban, LifeBuoy, Wallet } from "lucide-react";
 import { formatDate, formatUsd } from "@/lib/portal/format";
 import type { PortalOverview } from "@/lib/portal/portal-overview";
-import { UpdateTimeline, UpdateTimelineItem } from "@/components/studio/project/UpdateTimeline";
+import { ActionCenter, ActivityFeed } from "@/components/studio/portal/PortalActivity";
 import { Progress } from "@/components/ui/progress";
 import { EmptyState, PageIntro, Section, StatCard, StatusBadge } from "@/components/studio/ui";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { cn } from "@/lib/utils";
 
 export function PortalOverviewDashboard({ overview }: { overview: PortalOverview }) {
   const { client } = overview;
@@ -27,7 +26,11 @@ export function PortalOverviewDashboard({ overview }: { overview: PortalOverview
         <StatCard
           label="Amount due"
           value={formatUsd(overview.amountDue)}
-          hint={overview.unpaidCount ? `${overview.unpaidCount} unpaid` : "All caught up"}
+          hint={
+            overview.unpaidCount
+              ? `${overview.unpaidCount} unpaid${overdue ? " · past due" : ""}`
+              : "All caught up"
+          }
           icon={<FileText />}
         />
         <StatCard
@@ -50,27 +53,13 @@ export function PortalOverviewDashboard({ overview }: { overview: PortalOverview
         />
       </div>
 
-      {overview.oldestUnpaid ? (
-        <Card className={cn("mt-8", overdue && "border-destructive/40")}>
-          <CardContent className="flex flex-col gap-4 p-6 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-              <p className="font-mono text-[13px] text-muted-foreground">{overview.oldestUnpaid.number}</p>
-              <p className="text-lg font-semibold">{formatUsd(overview.oldestUnpaid.amount)} USD</p>
-              <p className={cn("text-sm", overdue ? "text-destructive" : "text-muted-foreground")}>
-                Due {formatDate(overview.oldestUnpaid.due_on)}
-              </p>
-            </div>
-            <Button asChild>
-              <Link href={`/portal/invoices/${overview.oldestUnpaid.id}`}>View invoice</Link>
-            </Button>
-          </CardContent>
-        </Card>
-      ) : null}
+      <ActionCenter items={overview.attention} />
 
       {overview.projectProgress.length === 0 &&
       overview.recentUpdates.length === 0 &&
       overview.unpaidCount === 0 &&
-      overview.openTickets === 0 ? (
+      overview.openTickets === 0 &&
+      overview.feed.length === 0 ? (
         <div className="mt-10">
           <EmptyState
             title="Your workspace is ready"
@@ -84,6 +73,7 @@ export function PortalOverviewDashboard({ overview }: { overview: PortalOverview
         </div>
       ) : (
         <>
+          {overview.projectProgress.length ? (
           <Section title="Projects" lede="Latest progress on active work.">
             <div className="grid gap-4 md:grid-cols-3">
               {overview.projectProgress.map((project) => (
@@ -116,20 +106,11 @@ export function PortalOverviewDashboard({ overview }: { overview: PortalOverview
               <Link href="/portal/projects">View all projects</Link>
             </Button>
           </Section>
-
-          {overview.recentUpdates.length ? (
-            <Section title="Latest updates" lede="What the studio has shared with you.">
-              <UpdateTimeline>
-                {overview.recentUpdates.map((update) => (
-                  <UpdateTimelineItem
-                    key={update.id}
-                    update={update}
-                    eyebrow={"project_name" in update ? String(update.project_name) : undefined}
-                  />
-                ))}
-              </UpdateTimeline>
-            </Section>
           ) : null}
+
+          <div className="mt-10">
+            <ActivityFeed items={overview.feed} />
+          </div>
         </>
       )}
     </>

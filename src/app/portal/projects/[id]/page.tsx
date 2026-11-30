@@ -8,6 +8,8 @@ import { getProjectWorkspace, type ProjectWorkspace } from "@/lib/portal/project
 import { sampleProjectWorkspace } from "@/lib/portal/project-sample";
 import { showPreview } from "@/lib/portal/sample";
 import { requireClient } from "@/lib/portal/session";
+import { listClientTickets } from "@/lib/portal/ticket-queries";
+import { sampleClientTickets } from "@/lib/portal/sample";
 import { isUuid } from "@/lib/portal/validators";
 
 type Props = { params: Promise<{ id: string }> };
@@ -30,7 +32,10 @@ export default async function PortalProjectPage({ params }: Props) {
           <PreviewNote />
           <div className="mt-12">
             <ProjectHeader workspace={sample} backHref="/portal/projects" />
-            <PortalProjectWorkspace workspace={sample} />
+            <PortalProjectWorkspace
+              workspace={sample}
+              tickets={sampleClientTickets().filter((ticket) => ticket.project_id === id)}
+            />
           </div>
         </>
       );
@@ -41,14 +46,18 @@ export default async function PortalProjectPage({ params }: Props) {
   if (!session.profile.client_id) notFound();
   if (!isUuid(id)) notFound();
 
-  const result = await getProjectWorkspace(id);
+  const [result, ticketsRes] = await Promise.all([
+    getProjectWorkspace(id),
+    listClientTickets(session.profile.client_id),
+  ]);
   if (!result.ok) return <QueryError reason={result.reason} />;
   if (!result.data || result.data.client.id !== session.profile.client_id) notFound();
+  const tickets = ticketsRes.ok ? ticketsRes.data.filter((ticket) => ticket.project_id === id) : [];
 
   return (
     <>
       <ProjectHeader workspace={result.data} backHref="/portal/projects" />
-      <PortalProjectWorkspace workspace={result.data} />
+      <PortalProjectWorkspace workspace={result.data} tickets={tickets} />
     </>
   );
 }

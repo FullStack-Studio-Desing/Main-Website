@@ -4,10 +4,11 @@ import Link from "next/link";
 import { CalendarDays, CircleDollarSign, Flag, LifeBuoy } from "lucide-react";
 import { formatDate, formatUsd } from "@/lib/portal/format";
 import type { ProjectWorkspace } from "@/lib/portal/project-queries";
-import type { ProjectTaskRecord } from "@/lib/portal/types";
+import type { ProjectTaskRecord, TicketListItem } from "@/lib/portal/types";
 import { HashTabs } from "@/components/studio/HashTabs";
 import { BillingPanel, billingTotals } from "@/components/studio/project/BillingPanel";
 import { ContractsPanel } from "@/components/studio/project/ContractsPanel";
+import { ClientUpdateFeedback } from "@/components/studio/project/UpdateFeedback";
 import { ProjectProgress } from "@/components/studio/project/ProjectProgress";
 import {
   isOverdue as isTaskOverdue,
@@ -20,19 +21,41 @@ import { UpdateTimeline, UpdateTimelineItem } from "@/components/studio/project/
 import { EmptyState, SectionCard, StatCard, StatusBadge } from "@/components/studio/ui";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
 import { TabsContent } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
 
-export function PortalProjectWorkspace({ workspace }: { workspace: ProjectWorkspace }) {
-  const { project, tasks, updates, invoices, payments, contracts, tasksReady, contractsReady } =
-    workspace;
+export function PortalProjectWorkspace({
+  workspace,
+  tickets = [],
+}: {
+  workspace: ProjectWorkspace;
+  tickets?: TicketListItem[];
+}) {
+  const {
+    project,
+    tasks,
+    updates,
+    invoices,
+    payments,
+    contracts,
+    feedback,
+    phase2Ready,
+    tasksReady,
+    contractsReady,
+  } = workspace;
   const clientUpdates = updates.filter((update) => update.visible_to_client);
   const clientContracts = contracts.filter((contract) => contract.visible_to_client);
   const progress = taskProgress(tasks);
   const totals = billingTotals(project, invoices, payments);
   const openTasks = tasks.filter((task) => task.status !== "done");
   const doneTasks = tasks.filter((task) => task.status === "done");
+  const ticketByTask = new Map(
+    tickets.filter((ticket) => ticket.task_id).map((ticket) => [ticket.task_id!, ticket.number]),
+  );
+  const openTickets = tickets.filter(
+    (ticket) => ticket.status !== "resolved" && ticket.status !== "closed",
+  );
+  const newTicketHref = `/portal/tickets/new?project=${project.id}`;
 
   const tabs = [
     { value: "overview", label: "Overview" },
@@ -44,7 +67,7 @@ export function PortalProjectWorkspace({ workspace }: { workspace: ProjectWorksp
       count: contractsReady ? clientContracts.length || undefined : undefined,
     },
     { value: "billing", label: "Billing" },
-    { value: "support", label: "Support" },
+    { value: "support", label: "Support", count: openTickets.length || undefined },
   ];
 
   return (
@@ -85,7 +108,7 @@ export function PortalProjectWorkspace({ workspace }: { workspace: ProjectWorksp
 
         {openTasks.length > 0 ? (
           <SectionCard title="Open tasks" description="What the studio is working on next.">
-            <ReadOnlyTaskList tasks={openTasks.slice(0, 5)} />
+            <ReadOnlyTaskList tasks={openTasks.slice(0, 5)} ticketByTask={ticketByTask} />
             {openTasks.length > 5 ? (
               <p className="mt-3 text-sm text-muted-foreground">
                 {openTasks.length - 5} more on the Tasks tab.
@@ -102,14 +125,14 @@ export function PortalProjectWorkspace({ workspace }: { workspace: ProjectWorksp
               {openTasks.length === 0 ? (
                 <p className="text-sm text-muted-foreground">No open tasks.</p>
               ) : (
-                <ReadOnlyTaskList tasks={openTasks} />
+                <ReadOnlyTaskList tasks={openTasks} ticketByTask={ticketByTask} />
               )}
             </SectionCard>
             <SectionCard title="Done" description="Completed work.">
               {doneTasks.length === 0 ? (
                 <p className="text-sm text-muted-foreground">Nothing marked done yet.</p>
               ) : (
-                <ReadOnlyTaskList tasks={doneTasks} />
+                <ReadOnlyTaskList tasks={doneTasks} ticketByTask={ticketByTask} />
               )}
             </SectionCard>
           </>
@@ -124,7 +147,17 @@ export function PortalProjectWorkspace({ workspace }: { workspace: ProjectWorksp
         ) : (
           <UpdateTimeline>
             {clientUpdates.map((update) => (
-              <UpdateTimelineItem key={update.id} update={update} />
+              <UpdateTimelineItem
+                key={update.id}
+                update={update}
+                footer={
+                  <ClientUpdateFeedback
+                    update={update}
+                    feedback={feedback.filter((item) => item.update_id === update.id)}
+                    enabled={phase2Ready}
+                  />
+                }
+              />
             ))}
           </UpdateTimeline>
         )}
@@ -132,7 +165,12 @@ export function PortalProjectWorkspace({ workspace }: { workspace: ProjectWorksp
 
       <TabsContent value="contracts" className="mt-6">
         {contractsReady ? (
-          <ContractsPanel projectId={project.id} contracts={clientContracts} editable={false} />
+          <ContractsPanel
+            projectId={project.id}
+            contracts={clientContracts}
+            editable={false}
+            clientUploads={phase2Ready}
+          />
         ) : (
           <p className="text-sm text-muted-foreground">Contracts are not available yet.</p>
         )}
@@ -143,31 +181,61 @@ export function PortalProjectWorkspace({ workspace }: { workspace: ProjectWorksp
       </TabsContent>
 
       <TabsContent value="support" className="mt-6">
-        <Card>
-          <CardContent className="space-y-4 p-6">
-            <div className="flex items-start gap-3">
-              <div className="flex size-10 shrink-0 items-center justify-center rounded-md border bg-muted text-muted-foreground">
-                <LifeBuoy className="size-5" />
-              </div>
-              <div className="space-y-2">
-                <h3 className="text-base font-semibold text-foreground">Project support</h3>
-                <p className="text-sm text-muted-foreground">
-                  Open a ticket when you need help with this project. Support tickets are coming soon
-                  in the portal.
-                </p>
-                <Button asChild variant="outline" size="sm">
-                  <Link href="/portal/tickets">Open ticket</Link>
-                </Button>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
+        <SectionCard
+          title="Project support"
+          description="Tickets you have opened about this project."
+          action={
+            <Button asChild size="sm">
+              <Link href={newTicketHref}>
+                <LifeBuoy />
+                Open ticket
+              </Link>
+            </Button>
+          }
+          contentClassName={tickets.length ? "px-0 pb-2" : undefined}
+        >
+          {tickets.length === 0 ? (
+            <EmptyState
+              icon={<LifeBuoy />}
+              title="No tickets for this project"
+              description="Spotted a bug or need a change? Open a ticket and it lands with the team working on this project."
+            />
+          ) : (
+            <ul className="divide-y divide-border">
+              {tickets.map((ticket) => (
+                <li key={ticket.id}>
+                  <Link
+                    href={`/portal/tickets/${ticket.number}`}
+                    className="flex items-center gap-3 px-6 py-3 transition-colors hover:bg-muted/50"
+                  >
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-sm font-medium text-foreground">
+                        {ticket.title}
+                      </span>
+                      <span className="block font-mono text-xs text-muted-foreground">
+                        {ticket.number} · {formatDate(ticket.last_message_at)}
+                      </span>
+                    </span>
+                    {ticket.unread ? <Badge>New reply</Badge> : null}
+                    <StatusBadge status={ticket.status} />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </SectionCard>
       </TabsContent>
     </HashTabs>
   );
 }
 
-function ReadOnlyTaskList({ tasks }: { tasks: ProjectTaskRecord[] }) {
+function ReadOnlyTaskList({
+  tasks,
+  ticketByTask,
+}: {
+  tasks: ProjectTaskRecord[];
+  ticketByTask: Map<string, string>;
+}) {
   const today = new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York" }).format(new Date());
   return (
     <ul className="divide-y divide-border">
@@ -179,6 +247,14 @@ function ReadOnlyTaskList({ tasks }: { tasks: ProjectTaskRecord[] }) {
               <p className="text-sm font-medium text-foreground">{task.title}</p>
               {task.details ? (
                 <p className="mt-1 text-sm text-muted-foreground line-clamp-2">{task.details}</p>
+              ) : null}
+              {ticketByTask.has(task.id) ? (
+                <Link
+                  href={`/portal/tickets/${ticketByTask.get(task.id)}`}
+                  className="mt-1 inline-block font-mono text-xs text-primary hover:underline"
+                >
+                  From your ticket {ticketByTask.get(task.id)}
+                </Link>
               ) : null}
             </div>
             <div className="flex flex-wrap items-center gap-2 sm:justify-end">

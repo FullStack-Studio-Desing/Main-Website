@@ -3,11 +3,9 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { btnInverse } from "@/components/buttons";
 
-export const GOOGLE_SCHEDULE_URL =
-  "https://calendar.google.com/calendar/appointments/schedules/AcZssZ3OJ3AcMuPqTQNJf1KBT-Rdswt-YDTILRStjizfO25Rqk7IJphMT_bPVD6hINldtYkC8XEeSzHp?gv=true";
+import { GOOGLE_SCHEDULE_COLOR, GOOGLE_SCHEDULE_URL } from "@/lib/scheduling";
 
-/** Brand ink — used for the default booking CTA. */
-export const GOOGLE_SCHEDULE_COLOR = "#273f2b";
+export { GOOGLE_SCHEDULE_COLOR, GOOGLE_SCHEDULE_URL };
 
 type Props = {
   className?: string;

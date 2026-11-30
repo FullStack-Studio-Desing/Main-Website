@@ -128,7 +128,7 @@ export function ProjectWorkspace({
 
       <TabsContent value="updates" className="mt-6">
         {tasksReady ? (
-          <UpdatesFeed projectId={project.id} updates={updates} />
+          <UpdatesFeed projectId={project.id} updates={updates} feedback={workspace.feedback} />
         ) : (
           <MigrationNotice />
         )}

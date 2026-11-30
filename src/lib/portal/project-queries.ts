@@ -19,6 +19,9 @@ import type {
   ProjectUpdateRecord,
   TaskPriority,
   TaskStatus,
+  UpdateFeedbackKind,
+  UpdateFeedbackRecord,
+  ContractAcceptance,
 } from "@/lib/portal/types";
 
 export type ProjectWorkspace = {
@@ -29,6 +32,10 @@ export type ProjectWorkspace = {
   invoices: InvoiceRecord[];
   payments: PaymentRecord[];
   contracts: ProjectContractRecord[];
+  /** Client feedback on updates. Empty until the phase 2 migration runs. */
+  feedback: UpdateFeedbackRecord[];
+  /** False until the phase 2 migration (uploads, acceptance, feedback) is applied. */
+  phase2Ready: boolean;
   // False until the project tasks migration has been applied.
   tasksReady: boolean;
   // False until the project contracts migration has been applied.
@@ -100,6 +107,8 @@ type ContractRow = {
   visible_to_client: boolean;
   status: string;
   created_at: string;
+  uploaded_by_role?: string | null;
+  requires_acceptance?: boolean | null;
 };
 
 function contractUrl(id: string) {
@@ -177,7 +186,10 @@ function mapProject(row: ProjectRow): ProjectRecord {
   };
 }
 
-function mapContract(row: ContractRow): ProjectContractRecord {
+function mapContract(
+  row: ContractRow,
+  acceptances: ContractAcceptance[] = [],
+): ProjectContractRecord {
   return {
     id: row.id,
     project_id: row.project_id,
@@ -191,6 +203,9 @@ function mapContract(row: ContractRow): ProjectContractRecord {
     status: row.status as ProjectContractStatus,
     created_at: row.created_at,
     download_url: contractUrl(row.id),
+    uploaded_by_role: row.uploaded_by_role === "client" ? "client" : "admin",
+    requires_acceptance: Boolean(row.requires_acceptance),
+    acceptances: acceptances.filter((item) => item.contract_id === row.id),
   };
 }
 
@@ -244,11 +259,10 @@ export async function getProjectWorkspace(
       .select("*")
       .eq("project_id", projectId)
       .order("created_at", { ascending: false }),
+    // "*" picks up phase 2 columns when present; mapContract never exposes r2_key.
     supabase
       .from("project_contracts")
-      .select(
-        "id, project_id, client_id, uploaded_by, file_name, content_type, size_bytes, label, visible_to_client, status, created_at",
-      )
+      .select("*")
       .eq("project_id", projectId)
       .eq("status", "ready")
       .order("created_at", { ascending: false }),
@@ -260,6 +274,18 @@ export async function getProjectWorkspace(
   if (paymentsRes.error && !missing(paymentsRes.error)) return failed(paymentsRes.error);
   if (contractsRes.error && !missing(contractsRes.error)) return failed(contractsRes.error);
 
+  const contractRows = contractsRes.error ? [] : ((contractsRes.data ?? []) as ContractRow[]);
+  const [acceptances, feedbackRes] = await Promise.all([
+    loadAcceptances(contractRows.map((row) => row.id)),
+    supabase
+      .from("project_update_feedback")
+      .select("*")
+      .eq("project_id", projectId)
+      .order("created_at", { ascending: true }),
+  ]);
+  const phase2Ready =
+    acceptances.ready && !feedbackRes.error && contractRows.every((row) => "uploaded_by_role" in row);
+
   return {
     ok: true,
     data: {
@@ -268,9 +294,9 @@ export async function getProjectWorkspace(
       updates: updatesRes.error ? [] : ((updatesRes.data ?? []) as UpdateRow[]).map(mapUpdate),
       invoices: invoicesRes.error ? [] : ((invoicesRes.data ?? []) as InvoiceRow[]).map(mapInvoice),
       payments: paymentsRes.error ? [] : ((paymentsRes.data ?? []) as PaymentRow[]).map(mapPayment),
-      contracts: contractsRes.error
-        ? []
-        : ((contractsRes.data ?? []) as ContractRow[]).map(mapContract),
+      contracts: contractRows.map((row) => mapContract(row, acceptances.items)),
+      feedback: feedbackRes.error ? [] : ((feedbackRes.data ?? []) as FeedbackRow[]).map(mapFeedback),
+      phase2Ready: contractRows.length ? phase2Ready : acceptances.ready && !feedbackRes.error,
       tasksReady: !tasksRes.error && !updatesRes.error,
       contractsReady: !contractsRes.error,
     },
@@ -336,4 +362,121 @@ export async function getClientProjectActivity(
         .map((update) => ({ ...update, project_name: names.get(update.project_id) ?? "" }));
 
   return { ok: true, data: { projects, updates } };
+}
+
+export type ClientContract = ProjectContractRecord & { project_name: string };
+
+/** Every contract the studio has shared with this client, newest first. */
+export async function listClientContracts(
+  clientId: string,
+): Promise<QueryResult<ClientContract[]>> {
+  const supabase = await createClient();
+  const [contractsRes, projectsRes] = await Promise.all([
+    supabase
+      .from("project_contracts")
+      .select("*")
+      .eq("client_id", clientId)
+      .eq("visible_to_client", true)
+      .eq("status", "ready")
+      .order("created_at", { ascending: false })
+      .limit(100),
+    supabase.from("projects").select("id, name").eq("client_id", clientId),
+  ]);
+  if (contractsRes.error) {
+    if (missing(contractsRes.error)) return { ok: true, data: [] };
+    return failed(contractsRes.error);
+  }
+  const names = new Map(
+    ((projectsRes.data ?? []) as { id: string; name: string }[]).map((row) => [row.id, row.name]),
+  );
+  const rows = (contractsRes.data ?? []) as ContractRow[];
+  const acceptances = await loadAcceptances(rows.map((row) => row.id));
+  return {
+    ok: true,
+    data: rows.map((row) => ({
+      ...mapContract(row, acceptances.items),
+      project_name: names.get(row.project_id) ?? "Project",
+    })),
+  };
+}
+
+export type ClientBlockedTask = Pick<ProjectTaskRecord, "id" | "project_id" | "title" | "updated_at"> & {
+  project_name: string;
+};
+
+/** Blocked tasks on this client's open projects. */
+export async function listClientBlockedTasks(
+  clientId: string,
+): Promise<QueryResult<ClientBlockedTask[]>> {
+  const supabase = await createClient();
+  const [tasksRes, projectsRes] = await Promise.all([
+    supabase
+      .from("project_tasks")
+      .select("id, project_id, title, updated_at")
+      .eq("client_id", clientId)
+      .eq("status", "blocked")
+      .order("updated_at", { ascending: false })
+      .limit(10),
+    supabase
+      .from("projects")
+      .select("id, name")
+      .eq("client_id", clientId)
+      .in("status", ["planning", "active", "paused"]),
+  ]);
+  if (tasksRes.error) {
+    if (missing(tasksRes.error)) return { ok: true, data: [] };
+    return failed(tasksRes.error);
+  }
+  const names = new Map(
+    ((projectsRes.data ?? []) as { id: string; name: string }[]).map((row) => [row.id, row.name]),
+  );
+  return {
+    ok: true,
+    data: ((tasksRes.data ?? []) as { id: string; project_id: string; title: string; updated_at: string }[])
+      .filter((row) => names.has(row.project_id))
+      .map((row) => ({ ...row, project_name: names.get(row.project_id) ?? "" })),
+  };
+}
+
+type FeedbackRow = {
+  id: string;
+  update_id: string;
+  project_id: string;
+  client_id: string;
+  author_id: string | null;
+  author_name: string | null;
+  kind: string;
+  body: string | null;
+  created_at: string;
+};
+
+function mapFeedback(row: FeedbackRow): UpdateFeedbackRecord {
+  return {
+    id: row.id,
+    update_id: row.update_id,
+    project_id: row.project_id,
+    client_id: row.client_id,
+    author_id: row.author_id,
+    author_name: row.author_name,
+    kind: row.kind as UpdateFeedbackKind,
+    body: row.body,
+    created_at: row.created_at,
+  };
+}
+
+/** Acceptances for these contracts. `ready` is false until the phase 2 migration runs. */
+async function loadAcceptances(
+  contractIds: string[],
+): Promise<{ ready: boolean; items: ContractAcceptance[] }> {
+  const supabase = await createClient();
+  const res = await supabase
+    .from("contract_acceptances")
+    .select("id, contract_id, full_name, accepted_by, accepted_at")
+    .in("contract_id", contractIds.length ? contractIds : ["00000000-0000-0000-0000-000000000000"])
+    .order("accepted_at", { ascending: true });
+  if (res.error) {
+    if (!missing(res.error)) console.error("[portal] contract acceptances", res.error.message);
+    return { ready: false, items: [] };
+  }
+  return { ready: true, items: (res.data ?? []) as ContractAcceptance[] };
 }
