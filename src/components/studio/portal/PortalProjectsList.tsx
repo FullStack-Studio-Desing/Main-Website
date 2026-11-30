@@ -13,9 +13,9 @@ import { progressClasses } from "@/components/studio/portal/tones";
 import { cn } from "@/lib/utils";
 
 const filters = [
+  { value: "all", label: "All" },
   { value: "active", label: "Active" },
   { value: "completed", label: "Completed" },
-  { value: "all", label: "All" },
 ] as const;
 
 type Filter = (typeof filters)[number]["value"];
@@ -29,7 +29,7 @@ function matchesFilter(project: ProjectActivityItem, filter: Filter) {
 }
 
 export function PortalProjectsList({ activity }: { activity: ClientProjectActivity }) {
-  const [filter, setFilter] = useState<Filter>("active");
+  const [filter, setFilter] = useState<Filter>("all");
   const today = new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York" }).format(new Date());
   const projects = useMemo(
     () => activity.projects.filter((project) => matchesFilter(project, filter)),

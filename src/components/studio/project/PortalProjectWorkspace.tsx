@@ -13,7 +13,6 @@ import { NewTicketDialog } from "@/components/studio/portal/NewTicketFab";
 import { taskBadge } from "@/components/studio/portal/tones";
 import { ProjectProgress } from "@/components/studio/project/ProjectProgress";
 import {
-  isOverdue as isTaskOverdue,
   taskProgress,
   taskStatusLabel,
 } from "@/components/studio/project/labels";
@@ -231,11 +230,9 @@ function ReadOnlyTaskList({
   tasks: ProjectTaskRecord[];
   ticketByTask: Map<string, TicketListItem>;
 }) {
-  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York" }).format(new Date());
   return (
     <ul className="divide-y divide-border">
       {tasks.map((task) => {
-        const overdue = isTaskOverdue(task, today);
         return (
           <li key={task.id} className="flex flex-col gap-1 py-3 first:pt-0 last:pb-0 sm:flex-row sm:items-start sm:justify-between">
             <div className="min-w-0">
@@ -258,16 +255,7 @@ function ReadOnlyTaskList({
             </div>
             <div className="flex flex-wrap items-center gap-2 sm:justify-end">
               <Badge variant="outline" className={taskBadge[task.status]}>{taskStatusLabel[task.status]}</Badge>
-              {task.due_on ? (
-                <span
-                  className={cn(
-                    "text-xs tabular-nums",
-                    overdue ? "font-medium text-destructive" : "text-muted-foreground"
-                  )}
-                >
-                  Due {formatDate(task.due_on)}
-                </span>
-              ) : null}
+
             </div>
           </li>
         );
