@@ -26,11 +26,14 @@ export function UpdateTimelineItem({
   eyebrow,
   showVisibility = false,
   actions,
+  footer,
 }: {
   update: ProjectUpdateRecord;
   eyebrow?: string;
   showVisibility?: boolean;
   actions?: ReactNode;
+  /** Below the body, e.g. client feedback on this update. */
+  footer?: ReactNode;
 }) {
   const Icon = kindIcon[update.kind];
   const edited = update.updated_at !== update.created_at;
@@ -68,6 +71,7 @@ export function UpdateTimelineItem({
           <p className="whitespace-pre-line break-words text-sm leading-relaxed text-foreground">
             {update.body}
           </p>
+          {footer}
         </div>
         {actions}
       </div>

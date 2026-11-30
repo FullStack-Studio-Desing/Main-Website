@@ -1,7 +1,9 @@
 "use client";
 
 import {
+  confirmClientProjectUploads,
   confirmProjectContractUploads,
+  requestClientProjectUploads,
   requestProjectContractUploads,
 } from "@/lib/portal/contract-actions";
 import { contractContentType } from "@/lib/portal/contract-limits";
@@ -33,10 +35,14 @@ export async function uploadProjectContracts(
   files: File[],
   onProgress: ContractUploadProgress,
   label?: string | null,
+  /** "client" uploads from the portal; scoped to the signed-in client's project. */
+  mode: "admin" | "client" = "admin",
 ): Promise<ContractUploadResult> {
   if (!files.length) return { failed: 0 };
+  const request = mode === "client" ? requestClientProjectUploads : requestProjectContractUploads;
+  const confirm = mode === "client" ? confirmClientProjectUploads : confirmProjectContractUploads;
 
-  const signed = await requestProjectContractUploads(
+  const signed = await request(
     projectId,
     files.map((file) => ({ name: file.name, type: file.type, size: file.size })),
     label,
@@ -61,7 +67,7 @@ export async function uploadProjectContracts(
   await Promise.all(Array.from({ length: Math.min(PARALLEL, uploads.length) }, worker));
 
   if (!done.length) return { failed: files.length };
-  const confirmed = await confirmProjectContractUploads(done);
+  const confirmed = await confirm(done);
   if (confirmed?.error) return { failed: files.length, error: confirmed.error };
   return { failed: files.length - (confirmed?.confirmed ?? 0) };
 }

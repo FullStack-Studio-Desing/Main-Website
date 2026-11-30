@@ -362,6 +362,32 @@ export type ProjectContractRecord = {
   created_at: string;
   /** Never expose R2 keys to the browser — use download_url instead. */
   download_url?: string;
+  /** Phase 2 columns. Default to studio upload / no acceptance before the migration. */
+  uploaded_by_role: "admin" | "client";
+  requires_acceptance: boolean;
+  acceptances: ContractAcceptance[];
+};
+
+export type ContractAcceptance = {
+  id: string;
+  contract_id: string;
+  full_name: string;
+  accepted_by: string | null;
+  accepted_at: string;
+};
+
+export type UpdateFeedbackKind = "approved" | "changes_requested" | "comment";
+
+export type UpdateFeedbackRecord = {
+  id: string;
+  update_id: string;
+  project_id: string;
+  client_id: string;
+  author_id: string | null;
+  author_name: string | null;
+  kind: UpdateFeedbackKind;
+  body: string | null;
+  created_at: string;
 };
 
 export type PaymentRefundRecord = {

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { BarChart3, FileSignature, FileText } from "lucide-react";
 import { Blocked, PreviewNote, QueryError } from "@/components/studio/Blocked";
 import { EmptyState, PageIntro, SectionCard, StatusBadge } from "@/components/studio/ui";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { formatDate, formatUsd } from "@/lib/portal/format";
 import { listClientContracts, type ClientContract } from "@/lib/portal/project-queries";
@@ -83,7 +84,8 @@ function Documents({
               <DocumentRow
                 key={contract.id}
                 title={contract.label || contract.file_name}
-                meta={`${contract.project_name} · ${formatDate(contract.created_at)} · ${formatSize(contract.size_bytes)}`}
+                meta={`${contract.uploaded_by_role === "client" ? "From you · " : ""}${contract.project_name} · ${formatDate(contract.created_at)} · ${formatSize(contract.size_bytes)}`}
+                badge={<AcceptanceBadge contract={contract} />}
                 action={
                   <Button asChild variant="outline" size="sm">
                     <a href={contract.download_url} target="_blank" rel="noopener noreferrer">
@@ -178,4 +180,14 @@ function formatSize(bytes: number) {
   if (bytes < 1024) return `${bytes} B`;
   if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
+
+function AcceptanceBadge({ contract }: { contract: ClientContract }) {
+  if (!contract.requires_acceptance || contract.uploaded_by_role === "client") return null;
+  if (contract.acceptances.length) return <Badge variant="secondary">Accepted</Badge>;
+  return (
+    <Button asChild size="sm">
+      <Link href={`/portal/projects/${contract.project_id}#contracts`}>Review &amp; accept</Link>
+    </Button>
+  );
 }

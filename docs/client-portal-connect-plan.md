@@ -57,7 +57,15 @@ Overview (stats, oldest unpaid invoice, project progress, latest updates), Proje
 - Contacts and people writes use the service-role client, filtered by the session's `client_id`. RLS for clients stays read-only.
 - The meeting filter is strict: an event shows only if a known client email is on the invite.
 
-## 5. Phase 2–3 migrations (planned, not built)
+## 5. Phase 2 (built 2026-11-30)
+
+Migration: `supabase/migrations/20261130120000_client_portal_phase2.sql`. Run it once in the Supabase SQL editor. Until then the portal hides these features and everything else keeps working.
+
+- **Client file sharing**: the project Documents tab takes uploads (R2, same pipeline as contracts, `uploaded_by_role = 'client'`). The studio gets an email; admin sees a "From client" badge.
+- **Contract acceptance**: admin marks a file "Ask client to accept". The client types a full name and confirms; name, time, IP, and browser are stored in `contract_acceptances`. Shows in the action center, on the Documents hub, and as "Accepted by …" in admin.
+- **Update feedback**: on delivery and milestone updates the client can Approve or Request changes, and comment on any update. Stored in `project_update_feedback`, shown under each update in the admin feed, emailed to the studio.
+
+## 6. Phase 3 (planned, not built)
 
 ```sql
 -- Phase 2

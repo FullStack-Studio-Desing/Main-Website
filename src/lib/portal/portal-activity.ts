@@ -119,6 +119,18 @@ export function buildAttention(input: ActivityInputs): AttentionItem[] {
   }
 
   for (const contract of input.contracts) {
+    if (contract.uploaded_by_role === "client") continue;
+    if (contract.requires_acceptance && contract.acceptances.length === 0) {
+      items.push({
+        id: `accept-${contract.id}`,
+        tone: "action",
+        title: `Please review and accept: ${contract.label || contract.file_name}`,
+        detail: contract.project_name,
+        href: `/portal/projects/${contract.project_id}#contracts`,
+        cta: "Review",
+      });
+      continue;
+    }
     if (contract.created_at.slice(0, 10) < freshSince) continue;
     items.push({
       id: `contract-${contract.id}`,
@@ -228,7 +240,7 @@ export function buildFeed(input: ActivityInputs): FeedItem[] {
     feed.push({
       id: `contract-${contract.id}`,
       kind: "contract",
-      title: "Document shared",
+      title: contract.uploaded_by_role === "client" ? "You shared a file" : "Document shared",
       detail: `${contract.label || contract.file_name} · ${contract.project_name}`,
       href: "/portal/documents",
       at: contract.created_at,

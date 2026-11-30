@@ -8,6 +8,7 @@ import type { ProjectTaskRecord, TicketListItem } from "@/lib/portal/types";
 import { HashTabs } from "@/components/studio/HashTabs";
 import { BillingPanel, billingTotals } from "@/components/studio/project/BillingPanel";
 import { ContractsPanel } from "@/components/studio/project/ContractsPanel";
+import { ClientUpdateFeedback } from "@/components/studio/project/UpdateFeedback";
 import { ProjectProgress } from "@/components/studio/project/ProjectProgress";
 import {
   isOverdue as isTaskOverdue,
@@ -30,8 +31,18 @@ export function PortalProjectWorkspace({
   workspace: ProjectWorkspace;
   tickets?: TicketListItem[];
 }) {
-  const { project, tasks, updates, invoices, payments, contracts, tasksReady, contractsReady } =
-    workspace;
+  const {
+    project,
+    tasks,
+    updates,
+    invoices,
+    payments,
+    contracts,
+    feedback,
+    phase2Ready,
+    tasksReady,
+    contractsReady,
+  } = workspace;
   const clientUpdates = updates.filter((update) => update.visible_to_client);
   const clientContracts = contracts.filter((contract) => contract.visible_to_client);
   const progress = taskProgress(tasks);
@@ -136,7 +147,17 @@ export function PortalProjectWorkspace({
         ) : (
           <UpdateTimeline>
             {clientUpdates.map((update) => (
-              <UpdateTimelineItem key={update.id} update={update} />
+              <UpdateTimelineItem
+                key={update.id}
+                update={update}
+                footer={
+                  <ClientUpdateFeedback
+                    update={update}
+                    feedback={feedback.filter((item) => item.update_id === update.id)}
+                    enabled={phase2Ready}
+                  />
+                }
+              />
             ))}
           </UpdateTimeline>
         )}
@@ -144,7 +165,12 @@ export function PortalProjectWorkspace({
 
       <TabsContent value="contracts" className="mt-6">
         {contractsReady ? (
-          <ContractsPanel projectId={project.id} contracts={clientContracts} editable={false} />
+          <ContractsPanel
+            projectId={project.id}
+            contracts={clientContracts}
+            editable={false}
+            clientUploads={phase2Ready}
+          />
         ) : (
           <p className="text-sm text-muted-foreground">Contracts are not available yet.</p>
         )}
