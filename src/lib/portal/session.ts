@@ -2,7 +2,7 @@ import "server-only";
 import { redirect } from "next/navigation";
 import { createAdminClient, hasServiceRole } from "@/lib/supabase/admin";
 import { adminEmails, isSupabaseConfigured } from "@/lib/supabase/env";
-import { createClient } from "@/lib/supabase/server";
+import { bearerToken, createClient } from "@/lib/supabase/server";
 import { isSchemaError } from "@/lib/portal/errors";
 import type { Profile, Role } from "@/lib/portal/types";
 
@@ -39,7 +39,9 @@ export async function getSession(): Promise<Session> {
   if (!isSupabaseConfigured()) return { kind: "unconfigured" };
 
   const supabase = await createClient();
-  const { data, error } = await supabase.auth.getUser();
+  // The native app has no cookie session, so its bearer token is verified directly.
+  const token = await bearerToken();
+  const { data, error } = token ? await supabase.auth.getUser(token) : await supabase.auth.getUser();
   if (error || !data.user) return { kind: "anonymous" };
 
   const user = data.user;

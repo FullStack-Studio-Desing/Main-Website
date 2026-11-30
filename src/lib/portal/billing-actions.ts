@@ -7,7 +7,7 @@ import { hasServiceRole } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { isSchemaError } from "@/lib/portal/errors";
 import { todayISO } from "@/lib/portal/format";
-import { requireAdmin, requireClient } from "@/lib/portal/session";
+import { getSession, requireAdmin, requireClient } from "@/lib/portal/session";
 import type { ActionState } from "@/lib/portal/types";
 import { isUuid, parseInvoice } from "@/lib/portal/validators";
 import {
@@ -627,11 +627,11 @@ export async function removePaymentMethod(
   methodId: string,
   _formData?: FormData,
 ): Promise<ActionState> {
-  const admin = await requireAdmin();
-  const clientSession = await requireClient();
-  const isAdmin = admin.kind === "ready";
+  // One session read: requireAdmin() would redirect a signed-in client away before the owner check.
+  const session = await getSession();
+  const isAdmin = session.kind === "ready" && session.profile.role === "admin";
   const isOwner =
-    clientSession.kind === "ready" && clientSession.profile.client_id === clientId;
+    session.kind === "ready" && session.profile.role === "client" && session.profile.client_id === clientId;
   if (!isAdmin && !isOwner) return { error: "You cannot change this payment method." };
   if (!isUuid(clientId) || !isUuid(methodId)) return { error: "That card could not be found." };
 
