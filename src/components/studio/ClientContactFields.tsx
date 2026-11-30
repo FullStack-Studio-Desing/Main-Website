@@ -39,6 +39,8 @@ type PersonDraft = {
   role: string;
 };
 
+// Seeded rows use stable keys so server and client markup match; newKey()
+// only runs in click handlers for rows added in the browser.
 function newKey() {
   return `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 }
@@ -65,13 +67,13 @@ function seedContacts(client?: ClientRecord): ContactDraft[] {
 
   if (source.length === 0) {
     return [
-      { key: newKey(), kind: "email", value: "", label: "" },
-      { key: newKey(), kind: "phone", value: "", label: "" },
+      { key: "seed-contact-0", kind: "email", value: "", label: "" },
+      { key: "seed-contact-1", kind: "phone", value: "", label: "" },
     ];
   }
 
-  return source.map((contact) => ({
-    key: newKey(),
+  return source.map((contact, index) => ({
+    key: `seed-contact-${index}`,
     kind: contact.kind,
     value: contact.value,
     label: contact.label ?? "",
@@ -93,11 +95,11 @@ function seedPeople(client?: ClientRecord): PersonDraft[] {
       : [];
 
   if (source.length === 0) {
-    return [{ key: newKey(), name: "", email: "", phone: "", role: "Owner" }];
+    return [{ key: "seed-person-0", name: "", email: "", phone: "", role: "Owner" }];
   }
 
-  return source.map((person) => ({
-    key: newKey(),
+  return source.map((person, index) => ({
+    key: `seed-person-${index}`,
     name: person.name,
     email: person.email ?? "",
     phone: person.phone ?? "",
