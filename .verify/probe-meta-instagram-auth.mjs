@@ -52,6 +52,7 @@ const blocked =
   (typeof containerErr?.message === "string" &&
     containerErr.message.includes("#10"));
 
+const igAccountsEdge = data.igAccountsEdge?.data ?? [];
 console.log("[probe-meta-instagram-auth]", {
   pageId: data.pageId,
   igUserId: igId,
@@ -60,12 +61,28 @@ console.log("[probe-meta-instagram-auth]", {
     : igBusiness
       ? "instagram_business_account"
       : "unknown",
+  igAccountsEdgeCount: igAccountsEdge.length,
+  igAccountsEdge,
   metaAppId: appId,
   metaAppName: data.debugToken?.data?.application ?? null,
   instagram_content_publish: igPublish,
   containerId: data.containerId ?? null,
-  ready: Boolean(data.containerId) && !blocked,
+  ready:
+    Boolean(data.containerId) &&
+    !blocked &&
+    igAccountsEdge.length > 0 &&
+    Boolean(igBusiness),
 });
+
+if (igAccountsEdge.length === 0 || !igBusiness) {
+  console.error(
+    "\nInstagram asset linkage incomplete: page-backed only and/or igAccountsEdge [].\n" +
+      "Meta Business → Instagram @fullstackstudiodesign → Assign partners →\n" +
+      "  Agents Dashboard - Integration" +
+      (appId ? ` (${appId})` : "") +
+      " with publish access; reconnect Meta in Agent Dashboard Settings.",
+  );
+}
 
 if (blocked) {
   console.error(
