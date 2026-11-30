@@ -18,9 +18,6 @@ import { ConfirmDelete } from "@/components/studio/project/ConfirmDelete";
 import { ProjectProgress } from "@/components/studio/project/ProjectProgress";
 import {
   isOverdue,
-  priorityLabel,
-  priorityVariant,
-  taskPriorityOptions,
   taskStatusLabel,
   taskStatusOptions,
 } from "@/components/studio/project/labels";
@@ -56,8 +53,8 @@ export function TaskBoard({
 }: {
   projectId: string;
   tasks: ProjectTaskRecord[];
-  /** task id → ticket number, for tasks that came from a client ticket. */
-  ticketByTask?: Record<string, string>;
+  /** Tasks that came from a client ticket: the ticket number and whether the client is waiting. */
+  ticketByTask?: Record<string, TaskTicket>;
 }) {
   const open = tasks.filter((task) => task.status !== "done");
   const done = tasks.filter((task) => task.status === "done");
@@ -91,7 +88,7 @@ function TaskGroup({
 }: {
   title: string;
   tasks: ProjectTaskRecord[];
-  ticketByTask: Record<string, string>;
+  ticketByTask: Record<string, TaskTicket>;
   empty?: string;
 }) {
   return (
@@ -105,7 +102,7 @@ function TaskGroup({
         <Card>
           <ul className="divide-y">
             {tasks.map((task) => (
-              <TaskRow key={task.id} task={task} ticketNumber={ticketByTask[task.id]} />
+              <TaskRow key={task.id} task={task} ticket={ticketByTask[task.id]} />
             ))}
           </ul>
         </Card>
@@ -133,21 +130,6 @@ function TaskQuickAdd({ projectId }: { projectId: string }) {
           className="sm:flex-1"
         />
         <div className="flex gap-2">
-          <Label htmlFor="task-quick-priority" className="sr-only">
-            Priority
-          </Label>
-          <NativeSelect
-            id="task-quick-priority"
-            name="priority"
-            defaultValue="normal"
-            className="w-full sm:w-[112px]"
-          >
-            {taskPriorityOptions.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))}
-          </NativeSelect>
           <Label htmlFor="task-quick-due" className="sr-only">
             Due date
           </Label>
@@ -161,7 +143,9 @@ function TaskQuickAdd({ projectId }: { projectId: string }) {
   );
 }
 
-function TaskRow({ task, ticketNumber }: { task: ProjectTaskRecord; ticketNumber?: string }) {
+export type TaskTicket = { number: string; waiting: boolean };
+
+function TaskRow({ task, ticket }: { task: ProjectTaskRecord; ticket?: TaskTicket }) {
   const [status, setOptimisticStatus] = useOptimistic(task.status);
   const [pending, startTransition] = useTransition();
   const [editing, setEditing] = useState(false);
@@ -205,17 +189,19 @@ function TaskRow({ task, ticketNumber }: { task: ProjectTaskRecord; ticketNumber
           </p>
         ) : null}
         <div className="flex flex-wrap items-center gap-2">
-          {ticketNumber ? (
+          {ticket ? (
             <Link
-              href={`/admin/tickets/${ticketNumber}`}
+              href={`/admin/tickets/${ticket.number}`}
               className="inline-flex items-center gap-1 rounded-md border border-sky-500/30 bg-sky-500/10 px-1.5 py-0.5 font-mono text-[11px] font-medium text-sky-700 hover:bg-sky-500/20 dark:text-sky-300"
             >
               <LifeBuoy className="size-3" aria-hidden />
-              Client ticket {ticketNumber}
+              Client ticket {ticket.number}
             </Link>
           ) : null}
-          {task.priority !== "normal" ? (
-            <Badge variant={priorityVariant[task.priority]}>{priorityLabel[task.priority]}</Badge>
+          {ticket?.waiting && status !== "done" ? (
+            <span className="rounded-md border border-amber-500/30 bg-amber-500/10 px-1.5 py-0.5 text-[11px] font-medium text-amber-700 dark:text-amber-300">
+              Client waiting on a reply
+            </span>
           ) : null}
           {status === "blocked" ? <Badge variant="destructive">Blocked</Badge> : null}
           {task.due_on ? (
@@ -350,16 +336,7 @@ function TaskDialog({
               ))}
             </NativeSelect>
           </Field>
-          <Field label="Priority">
-            <NativeSelect name="priority" defaultValue={task.priority}>
-              {taskPriorityOptions.map((option) => (
-                <option key={option.value} value={option.value}>
-                  {option.label}
-                </option>
-              ))}
-            </NativeSelect>
-          </Field>
-          <Field label="Due date" className="sm:col-span-2">
+          <Field label="Due date">
             <Input name="due_on" type="date" defaultValue={task.due_on ?? ""} />
           </Field>
           <Field label="Details" className="sm:col-span-2">

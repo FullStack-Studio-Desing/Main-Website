@@ -30,11 +30,13 @@ export function ProjectWorkspace({
   const { project, tasks, updates, invoices, payments, contracts, tasksReady, contractsReady } =
     workspace;
   const progress = taskProgress(tasks);
+  const taskIds = new Set(tasks.map((task) => task.id));
+  const orphanTickets = tickets.filter((ticket) => !ticket.task_id || !taskIds.has(ticket.task_id));
   const totals = billingTotals(project, invoices, payments);
 
   return (
     <Tabs defaultValue="overview" className="mt-8">
-      <TabsList className="grid h-auto w-full grid-cols-3 gap-1 sm:grid-cols-6 sm:inline-flex sm:w-auto sm:gap-0">
+      <TabsList className="grid h-auto w-full grid-cols-3 gap-1 sm:grid-cols-5 sm:inline-flex sm:w-auto sm:gap-0">
         <TabsTrigger value="overview" className="px-2 sm:px-3">Overview</TabsTrigger>
         <TabsTrigger value="tasks" className="px-2 sm:px-3">
           Tasks
@@ -61,14 +63,6 @@ export function ProjectWorkspace({
           ) : null}
         </TabsTrigger>
         <TabsTrigger value="billing" className="px-2 sm:px-3">Billing</TabsTrigger>
-        <TabsTrigger value="support" className="px-2 sm:px-3">
-          Support
-          {!ticketsPending && tickets.length > 0 ? (
-            <span className="ml-1.5 hidden tabular-nums text-muted-foreground sm:inline">
-              {tickets.length}
-            </span>
-          ) : null}
-        </TabsTrigger>
       </TabsList>
 
       <TabsContent value="overview" className="mt-6 space-y-6">
@@ -118,18 +112,34 @@ export function ProjectWorkspace({
         </SectionCard>
       </TabsContent>
 
-      <TabsContent value="tasks" className="mt-6">
+      <TabsContent value="tasks" className="mt-6 space-y-8">
         {tasksReady ? (
           <TaskBoard
             projectId={project.id}
             tasks={tasks}
             ticketByTask={Object.fromEntries(
-              tickets.filter((ticket) => ticket.task_id).map((ticket) => [ticket.task_id!, ticket.number]),
+              tickets
+                .filter((ticket) => ticket.task_id)
+                .map((ticket) => [
+                  ticket.task_id!,
+                  {
+                    number: ticket.number,
+                    waiting: ticket.status === "awaiting_studio" || ticket.status === "open",
+                  },
+                ]),
             )}
           />
         ) : (
           <MigrationNotice />
         )}
+        {!ticketsPending && orphanTickets.length > 0 ? (
+          <SectionCard
+            title="Client tickets without a task"
+            description="Usually a task that was deleted. They still need an answer."
+          >
+            <AdminTicketList tickets={orphanTickets} showClient={false} showProject={false} />
+          </SectionCard>
+        ) : null}
       </TabsContent>
 
       <TabsContent value="updates" className="mt-6">
@@ -155,19 +165,6 @@ export function ProjectWorkspace({
         <BillingPanel project={project} invoices={invoices} payments={payments} />
       </TabsContent>
 
-      <TabsContent value="support" className="mt-6">
-        {ticketsPending ? (
-          <MigrationNotice subject="Support tickets are not installed yet" migration="20261123000000_support_tickets.sql" />
-        ) : tickets.length === 0 ? (
-          <EmptyState
-            icon={<LifeBuoy />}
-            title="No tickets for this project"
-            description="Client support threads linked to this project will appear here."
-          />
-        ) : (
-          <AdminTicketList tickets={tickets} showClient={false} showProject={false} />
-        )}
-      </TabsContent>
     </Tabs>
   );
 }

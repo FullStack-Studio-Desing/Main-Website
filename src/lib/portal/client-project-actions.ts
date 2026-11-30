@@ -39,7 +39,6 @@ function dbError(error: { code?: string; message?: string }, fallback: string): 
 
 function revalidateProject(projectId: string, clientId: string) {
   revalidatePath(`/portal/projects/${projectId}`);
-  revalidatePath("/portal/documents");
   revalidatePath("/portal");
   revalidatePath(`/admin/projects/${projectId}`);
   revalidatePath(`/admin/clients/${clientId}`);

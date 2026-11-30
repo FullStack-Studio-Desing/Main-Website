@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Alert, Field } from "@/components/studio/ui";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { NativeSelect } from "@/components/ui/native-select";
+import { tokenIdentification } from "@/lib/portal/mp-token-id";
 
 type MpInstance = {
   createCardToken: (fields: Record<string, string>) => Promise<{ id: string }>;
@@ -92,12 +92,11 @@ export function PaymentMethodForm({
     const expMonth = String(form.get("expMonth") ?? "").trim();
     const expYear = String(form.get("expYear") ?? "").trim();
     const securityCode = String(form.get("securityCode") ?? "").trim();
-    const identificationType = String(form.get("identificationType") ?? "").trim() as
-      | "RFC"
-      | "CURP";
-    const identificationNumber = String(form.get("identificationNumber") ?? "")
-      .trim()
-      .toUpperCase();
+    // No RFC/CURP prompt: use the one on file, or MP's generic placeholder (same as invoice pay).
+    const { identificationType, identificationNumber } = tokenIdentification(
+      defaultTaxIdType,
+      defaultTaxIdNumber,
+    );
 
     if (!cardNumber || !holderName || !expMonth || !expYear || !securityCode) {
       setError("Fill every card field.");
@@ -128,13 +127,8 @@ export function PaymentMethodForm({
       const response = await fetch("/api/portal/payment-methods", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          token: token.id,
-          paymentMethodId,
-          holderName,
-          identificationType,
-          identificationNumber,
-        }),
+        // The server falls back to the tax ID on file; the placeholder is never stored.
+        body: JSON.stringify({ token: token.id, paymentMethodId, holderName }),
       });
       const payload = await response.json().catch(() => null);
       if (!response.ok) {
@@ -179,20 +173,6 @@ export function PaymentMethodForm({
       </Field>
       <Field label="CVV">
         <Input name="securityCode" required autoComplete="cc-csc" maxLength={4} />
-      </Field>
-      <Field label="ID type">
-        <NativeSelect name="identificationType" defaultValue={defaultTaxIdType ?? "RFC"}>
-          <option value="RFC">RFC</option>
-          <option value="CURP">CURP</option>
-        </NativeSelect>
-      </Field>
-      <Field label="RFC / CURP" className="sm:col-span-2">
-        <Input
-          name="identificationNumber"
-          required
-          defaultValue={defaultTaxIdNumber ?? ""}
-          autoComplete="off"
-        />
       </Field>
       <div className="sm:col-span-2">
         <Button type="submit" disabled={busy || !ready}>

@@ -137,7 +137,7 @@ export function buildAttention(input: ActivityInputs): AttentionItem[] {
       tone: "info",
       title: `New document: ${contract.label || contract.file_name}`,
       detail: `Shared on ${contract.project_name} · ${formatDate(contract.created_at.slice(0, 10))}`,
-      href: `/portal/documents`,
+      href: `/portal/projects/${contract.project_id}#contracts`,
       cta: "Review",
     });
   }
@@ -242,7 +242,7 @@ export function buildFeed(input: ActivityInputs): FeedItem[] {
       kind: "contract",
       title: contract.uploaded_by_role === "client" ? "You shared a file" : "Document shared",
       detail: `${contract.label || contract.file_name} · ${contract.project_name}`,
-      href: "/portal/documents",
+      href: `/portal/projects/${contract.project_id}#contracts`,
       at: contract.created_at,
     });
   }
