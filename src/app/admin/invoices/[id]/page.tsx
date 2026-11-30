@@ -53,7 +53,7 @@ export default async function InvoiceDetailPage({
 
   return (
     <>
-      <BackLink href="/admin/invoices">← All invoices</BackLink>
+      <BackLink href="/admin/payments#invoices">← Payments</BackLink>
       <div className="mt-4">
         <PageIntro
           eyebrow={invoice.number}

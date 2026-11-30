@@ -17,8 +17,13 @@ const nav: StudioNavItem[] = [
   { href: "/admin/clients", label: "Clients", icon: "clients" },
   { href: "/admin/projects", label: "Projects", icon: "projects" },
   { href: "/admin/tickets", label: "Support", icon: "support" },
-  { href: "/admin/invoices", label: "Invoices", icon: "invoices" },
-  { href: "/admin/payments", label: "Payments", icon: "payments" },
+  {
+    href: "/admin/payments",
+    label: "Payments",
+    icon: "payments",
+    // Invoice detail pages and the old invoices route belong to this section.
+    match: ["/admin/invoices"],
+  },
   { href: "/admin/config", label: "Config", icon: "config" },
 ];
 

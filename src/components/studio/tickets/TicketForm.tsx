@@ -26,9 +26,15 @@ export type TicketFormDefaults = {
 export function TicketForm({
   projects,
   defaults = {},
+  bare = false,
+  onCreated,
 }: {
-  projects: ProjectRecord[];
+  projects: Pick<ProjectRecord, "id" | "name" | "status">[];
   defaults?: TicketFormDefaults;
+  /** Drop the card chrome, e.g. inside a dialog. */
+  bare?: boolean;
+  /** Called once the ticket exists, before navigating to it. */
+  onCreated?: () => void;
 }) {
   const router = useRouter();
   const [state, action, pending] = useActionState(createTicket, null);
@@ -39,7 +45,10 @@ export function TicketForm({
     if (!state?.number || handled.current === state) return;
     handled.current = state;
     const { number, ticketId, messageId } = state;
-    const go = () => router.push(`/portal/tickets/${number}`);
+    const go = () => {
+      onCreated?.();
+      router.push(`/portal/tickets/${number}`);
+    };
 
     if (!attachments.count || !ticketId || !messageId) {
       toast.success(state.notice);
@@ -56,7 +65,7 @@ export function TicketForm({
       }
       go();
     });
-  }, [state, router, attachments]);
+  }, [state, router, attachments, onCreated]);
 
   const busy = pending || attachments.uploading;
 
@@ -64,20 +73,22 @@ export function TicketForm({
     <form action={action} className="space-y-6">
       {state?.error ? <Alert tone="error">{state.error}</Alert> : null}
       {state?.notice ? <Alert tone="notice">{state.notice}</Alert> : null}
-      <Card>
-        <CardContent className="space-y-4 p-6 pt-6">
-          <Field label="Project" hint="General is fine when the ticket is not about one project.">
+      <Shell bare={bare}>
+          <Field
+            label="Project"
+            hint="Tickets on a project go straight onto its task list, so you can follow the progress there."
+          >
             <select
               name="project_id"
               className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
-              defaultValue={defaults.projectId ?? ""}
+              defaultValue={defaults.projectId ?? defaultProject(projects)}
             >
-              <option value="">General (not about a project)</option>
               {projects.map((project) => (
                 <option key={project.id} value={project.id}>
                   {project.name}
                 </option>
               ))}
+              <option value="">General (not about a project)</option>
             </select>
           </Field>
           {defaults.category ? (
@@ -121,8 +132,21 @@ export function TicketForm({
           <Button type="submit" disabled={busy}>
             {attachments.uploading ? "Uploading files…" : pending ? "Opening…" : "Open ticket"}
           </Button>
-        </CardContent>
-      </Card>
+      </Shell>
     </form>
   );
+}
+function Shell({ bare, children }: { bare: boolean; children: React.ReactNode }) {
+  if (bare) return <div className="space-y-4">{children}</div>;
+  return (
+    <Card>
+      <CardContent className="space-y-4 p-6 pt-6">{children}</CardContent>
+    </Card>
+  );
+}
+
+/** Pre-select the first project that is still in flight, else the first one. */
+function defaultProject(projects: Pick<ProjectRecord, "id" | "status">[]) {
+  const open = projects.find((project) => ["active", "planning", "paused"].includes(project.status));
+  return (open ?? projects[0])?.id ?? "";
 }

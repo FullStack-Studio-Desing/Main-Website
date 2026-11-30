@@ -81,7 +81,7 @@ export function BillingPanel({
         description="Invoices linked to this project."
         action={
           <Button asChild variant="outline" size="sm">
-            <Link href="/admin/invoices">All invoices</Link>
+            <Link href="/admin/payments#invoices">All invoices</Link>
           </Button>
         }
       >
@@ -136,7 +136,7 @@ export function BillingPanel({
         description="Payments recorded against this project."
         action={
           <Button asChild variant="outline" size="sm">
-            <Link href="/admin/payments">All payments</Link>
+            <Link href="/admin/payments#history">All payments</Link>
           </Button>
         }
       >

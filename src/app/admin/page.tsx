@@ -354,7 +354,7 @@ function Overview({
         <SectionCard
           title="Recent payments"
           description="Latest money in across every client."
-          action={<ViewAll href="/admin/payments" />}
+          action={<ViewAll href="/admin/payments#history" />}
           contentClassName="px-0 pb-2"
         >
           {recentPayments.length === 0 ? (
@@ -451,7 +451,7 @@ function Overview({
         <SectionCard
           title="Unpaid invoices"
           description="Sent or failed, oldest due date first."
-          action={<ViewAll href="/admin/invoices" />}
+          action={<ViewAll href="/admin/payments#invoices" />}
           contentClassName="px-0 pb-2"
         >
           {invoicesPending ? (

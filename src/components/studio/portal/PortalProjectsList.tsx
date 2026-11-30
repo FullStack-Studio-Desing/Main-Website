@@ -9,6 +9,7 @@ import { EmptyState, StatusBadge, isOverdue } from "@/components/studio/ui";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
+import { progressClasses } from "@/components/studio/portal/tones";
 import { cn } from "@/lib/utils";
 
 const filters = [
@@ -86,7 +87,22 @@ export function PortalProjectsList({ activity }: { activity: ClientProjectActivi
                       </div>
                       <StatusBadge status={project.status} />
                     </div>
-                    <Progress value={percent} aria-label={`${project.name} progress`} />
+                    <div className="flex items-center gap-3">
+                      <Progress
+                        value={percent}
+                        aria-label={`${project.name} progress`}
+                        className={cn("h-2.5", progressClasses(percent).track)}
+                        indicatorClassName={progressClasses(percent).bar}
+                      />
+                      <span
+                        className={cn(
+                          "w-10 shrink-0 text-right text-sm font-semibold tabular-nums",
+                          progressClasses(percent).text,
+                        )}
+                      >
+                        {percent}%
+                      </span>
+                    </div>
                     <div className="flex flex-wrap justify-between gap-2 text-sm text-muted-foreground">
                       <span className="tabular-nums">
                         {project.tasks_total === 0

@@ -184,6 +184,7 @@ type LoadedTicket = {
   client_id: string;
   status: string;
   project_id: string | null;
+  task_id: string | null;
 };
 
 type LoadTicketResult = { ticket: LoadedTicket } | { error: string };
@@ -192,7 +193,7 @@ async function loadTicketByNumber(number: string): Promise<LoadTicketResult> {
   const supabase = await createClient();
   const res = await supabase
     .from("tickets")
-    .select("id, number, client_id, status, project_id")
+    .select("id, number, client_id, status, project_id, task_id")
     .eq("number", number.trim())
     .maybeSingle();
   if (res.error) {
@@ -979,6 +980,9 @@ export async function createTaskFromTicket(ticketNumber: string): Promise<Action
   if ("error" in loaded) return { error: loaded.error };
   if (!loaded.ticket.project_id) {
     return { error: "Link this ticket to a project before creating a task." };
+  }
+  if (loaded.ticket.task_id) {
+    return { error: "This ticket is already tracked as a task on the project." };
   }
 
   const supabase = await createClient();

@@ -4,6 +4,8 @@ import { formatDate, formatUsd } from "@/lib/portal/format";
 import type { PortalOverview } from "@/lib/portal/portal-overview";
 import { ActionCenter, ActivityFeed } from "@/components/studio/portal/PortalActivity";
 import { Progress } from "@/components/ui/progress";
+import { progressClasses } from "@/components/studio/portal/tones";
+import { cn } from "@/lib/utils";
 import { EmptyState, PageIntro, Section, StatCard, StatusBadge } from "@/components/studio/ui";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -25,6 +27,7 @@ export function PortalOverviewDashboard({ overview }: { overview: PortalOverview
       <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard
           label="Amount due"
+          tone={overview.amountDue > 0 ? (overdue ? "rose" : "amber") : "emerald"}
           value={formatUsd(overview.amountDue)}
           hint={
             overview.unpaidCount
@@ -35,18 +38,21 @@ export function PortalOverviewDashboard({ overview }: { overview: PortalOverview
         />
         <StatCard
           label="Active projects"
+          tone="sky"
           value={String(overview.activeProjects)}
           hint={overview.openTasks ? `${overview.openTasks} tasks open` : "No open tasks"}
           icon={<FolderKanban />}
         />
         <StatCard
           label="Open tickets"
+          tone={overview.awaitingYou ? "amber" : "violet"}
           value={String(overview.openTickets)}
           hint={overview.awaitingYou ? `${overview.awaitingYou} awaiting your reply` : "No action needed"}
           icon={<LifeBuoy />}
         />
         <StatCard
           label="Paid this year"
+          tone="emerald"
           value={formatUsd(overview.paidThisYear)}
           hint={overview.refundedThisYear ? `${formatUsd(overview.refundedThisYear)} refunded` : undefined}
           icon={<Wallet />}
@@ -85,8 +91,8 @@ export function PortalOverviewDashboard({ overview }: { overview: PortalOverview
                       </Link>
                       <StatusBadge status={project.status} />
                     </div>
-                    <Progress
-                      value={
+                    <ProjectBar
+                      percent={
                         project.tasks_total === 0
                           ? project.status === "completed"
                             ? 100
@@ -114,5 +120,21 @@ export function PortalOverviewDashboard({ overview }: { overview: PortalOverview
         </>
       )}
     </>
+  );
+}
+function ProjectBar({ percent }: { percent: number }) {
+  const tone = progressClasses(percent);
+  return (
+    <div className="flex items-center gap-3">
+      <Progress
+        value={percent}
+        className={cn("h-2.5", tone.track)}
+        indicatorClassName={tone.bar}
+        aria-label={`${percent}% done`}
+      />
+      <span className={cn("w-10 shrink-0 text-right text-sm font-semibold tabular-nums", tone.text)}>
+        {percent}%
+      </span>
+    </div>
   );
 }
