@@ -138,6 +138,9 @@ export type ActionState = {
   password?: string;
 } | null;
 
+/** Dashboard quick-add task result; `projectId` is where the task landed. */
+export type ClientTaskState = { error?: string; notice?: string; projectId?: string } | null;
+
 /** Ticket actions also return ids so the browser can attach uploads to the new message. */
 export type TicketActionState = {
   error?: string;
