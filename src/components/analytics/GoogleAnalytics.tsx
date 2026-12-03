@@ -17,7 +17,8 @@ export function GoogleAnalytics() {
     <>
       <Script src={`https://www.googletagmanager.com/gtag/js?id=${GA4_ID}`} strategy="afterInteractive" />
       <Script id="ga4" strategy="afterInteractive">
-        {`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${GA4_ID}');`}
+        {/* page_location drops the #fragment and auth params, so email-link tokens never reach GA. */}
+        {`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());var u=new URL(location.href);['code','error','error_code','error_description','token_hash','type'].forEach(function(k){u.searchParams.delete(k)});gtag('config','${GA4_ID}',{page_location:u.origin+u.pathname+u.search});`}
       </Script>
     </>
   );
