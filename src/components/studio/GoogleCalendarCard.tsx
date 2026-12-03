@@ -35,12 +35,12 @@ import {
   calendarMonthLabel,
   calendarWeekLabel,
   calendarWeekdayLabels,
+  CALENDAR_TIME_ZONE,
   eventDayKey,
   eventRangeLabel,
   eventTimeLabel,
   formatCalendarDateTime,
   formatCalendarMonthKey,
-  formatDayHeadingPublic,
   formatDayNumber,
   formatWeekdayHeading,
   parseCalendarMonth,
@@ -50,6 +50,7 @@ import {
   shiftCalendarWeek,
   simplifyRecurrence,
   sortUpcomingEvents,
+  todayInCalendarTz,
   type CalendarDayCell,
   type CalendarView,
 } from "@/lib/portal/calendar-grid";
@@ -65,7 +66,8 @@ import type {
 } from "@/lib/portal/google-calendar-types";
 import { CreateMeetingForm } from "@/components/studio/CreateMeetingForm";
 import { FormDialog } from "@/components/studio/FormDialog";
-import { EmptyState, Field, SectionCard } from "@/components/studio/ui";
+import { EmptyState, Field, GroupHeader, ToneBadge, ToneIcon } from "@/components/studio/ui";
+import { toneSolid, toneTextClass, type Tone } from "@/components/studio/portal/tones";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -109,6 +111,7 @@ export function GoogleCalendarCard({
   view?: CalendarView;
 }) {
   const router = useRouter();
+  const now = useNow();
   const [meetingKey, setMeetingKey] = useState(0);
   const [selected, setSelected] = useState<GoogleCalendarEvent | null>(null);
   const [dayEvents, setDayEvents] = useState<{
@@ -150,70 +153,33 @@ export function GoogleCalendarCard({
 
   if (state.status === "not_configured" || state.status === "schema") {
     return (
-      <SectionCard
-        title="Calendar"
-        description="Connect Google Calendar in Config to see events and create Meet calls."
-        action={
-          <Button asChild size="sm" variant="outline">
-            <Link href="/admin/config">
-              <Settings className="size-3.5" />
-              Open Config
-            </Link>
-          </Button>
-        }
-      >
-        <p className="text-sm text-muted-foreground">
-          {state.status === "schema"
+      <CalendarSetupCard
+        detail={
+          state.status === "schema"
             ? "Run the Google Calendar SQL migration, then connect in Config."
-            : "Add Google OAuth env vars on the server, then connect in Config."}
-        </p>
-      </SectionCard>
+            : "Add Google OAuth env vars on the server, then connect in Config."
+        }
+        cta="Open Config"
+      />
     );
   }
 
   if (state.status === "error") {
     return (
-      <SectionCard
-        title="Calendar"
-        description="Could not load events."
-        action={
-          <Button asChild size="sm">
-            <Link href="/admin/config">Open Config</Link>
-          </Button>
-        }
-      >
-        <p className="text-sm text-muted-foreground">
-          {state.message ?? "Something went wrong talking to Google. Reconnect in Config."}
-        </p>
-      </SectionCard>
+      <CalendarSetupCard
+        tone="rose"
+        detail={state.message ?? "Something went wrong talking to Google. Reconnect in Config."}
+        cta="Reconnect in Config"
+      />
     );
   }
 
   if (state.status === "not_connected") {
     return (
-      <SectionCard
-        title="Calendar"
-        description="See your agenda and create Google Meet meetings from here."
-        action={
-          <Button asChild size="sm">
-            <Link href="/admin/config">
-              <Settings className="size-3.5" />
-              Connect in Config
-            </Link>
-          </Button>
-        }
-      >
-        <EmptyState
-          icon={<CalendarDays />}
-          title="Not connected"
-          description="Connect Google Calendar once in Config, then schedule Meet calls and invite guests from this dashboard."
-          action={
-            <Button asChild>
-              <Link href="/admin/config">Open Config</Link>
-            </Button>
-          }
-        />
-      </SectionCard>
+      <CalendarSetupCard
+        detail="Connect Google Calendar once in Config, then schedule Meet calls and invite guests from this dashboard."
+        cta="Connect in Config"
+      />
     );
   }
 
@@ -223,83 +189,95 @@ export function GoogleCalendarCard({
   const nextMonthKey = formatCalendarMonthKey(nextMonth.year, nextMonth.month);
   const prevWeekKey = shiftCalendarWeek(resolvedWeekKey, -1);
   const nextWeekKey = shiftCalendarWeek(resolvedWeekKey, 1);
+  const today = todayInCalendarTz();
+  const showingToday =
+    view === "week"
+      ? resolvedWeekKey === parseCalendarWeekStart(today)
+      : view === "month"
+        ? resolvedMonthKey === today.slice(0, 7)
+        : true;
 
   const navLabel =
     view === "week"
       ? calendarWeekLabel(resolvedWeekKey)
       : view === "list"
-        ? "Upcoming"
+        ? "Next 45 days"
         : calendarMonthLabel(year, month);
 
+  const nextUp = now ? nextUpcoming(state.events, now) : null;
+
   return (
-    <SectionCard
-      title="Calendar"
-      description={state.googleEmail}
-      action={
-        <div className="flex flex-wrap items-center gap-1">
+    <section
+      id="calendar"
+      className="scroll-mt-8 overflow-hidden rounded-[20px] border bg-card text-card-foreground shadow-sm dark:shadow-none"
+    >
+      <div className="space-y-4 px-5 pt-5">
+        <div className="flex items-center gap-3">
+          <ToneIcon icon={<CalendarDays />} tone="sky" />
+          <div className="min-w-0 flex-1">
+            <h2 className="text-[17px] font-semibold tracking-tight">Calendar</h2>
+            <p className="truncate text-xs text-muted-foreground">{state.googleEmail}</p>
+          </div>
           <FormDialog
             key={meetingKey}
             trigger="New meeting"
             title="New meeting"
             description="Creates a Google Calendar event with an optional Meet link and guest invites."
             size="sm"
+            triggerClassName="h-9 rounded-full px-4"
           >
             <CreateMeetingForm onSuccess={() => setMeetingKey((key) => key + 1)} />
           </FormDialog>
-          <ViewSwitcher
-            view={view}
-            monthKey={resolvedMonthKey}
-            weekKey={resolvedWeekKey}
-          />
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <ViewSwitcher view={view} monthKey={resolvedMonthKey} weekKey={resolvedWeekKey} />
           {view !== "list" ? (
-            <div className="mr-1 flex items-center gap-1">
-              <Button asChild variant="outline" size="icon" className="size-8">
+            <div className="flex items-center gap-1.5">
+              {showingToday ? null : (
                 <Link
-                  href={calendarHref({
-                    view,
-                    monthKey: view === "month" ? prevMonthKey : resolvedMonthKey,
-                    weekKey: view === "week" ? prevWeekKey : resolvedWeekKey,
-                  })}
-                  aria-label={view === "week" ? "Previous week" : "Previous month"}
+                  scroll={false}
+                  href={calendarHref({ view })}
+                  className="mr-1 flex h-8 items-center rounded-full border px-3 text-xs font-semibold transition-colors hover:bg-muted"
                 >
-                  <ChevronLeft className="size-4" />
+                  Today
                 </Link>
-              </Button>
-              <p className="min-w-[9.5rem] text-center text-sm font-medium tabular-nums text-foreground">
-                {navLabel}
-              </p>
-              <Button asChild variant="outline" size="icon" className="size-8">
-                <Link
-                  href={calendarHref({
-                    view,
-                    monthKey: view === "month" ? nextMonthKey : resolvedMonthKey,
-                    weekKey: view === "week" ? nextWeekKey : resolvedWeekKey,
-                  })}
-                  aria-label={view === "week" ? "Next week" : "Next month"}
-                >
-                  <ChevronRight className="size-4" />
-                </Link>
-              </Button>
+              )}
+              <NavArrow
+                href={calendarHref({
+                  view,
+                  monthKey: view === "month" ? prevMonthKey : resolvedMonthKey,
+                  weekKey: view === "week" ? prevWeekKey : resolvedWeekKey,
+                })}
+                label={view === "week" ? "Previous week" : "Previous month"}
+                icon={<ChevronLeft />}
+              />
+              <p className="min-w-[8.5rem] text-center text-sm font-semibold tabular-nums">{navLabel}</p>
+              <NavArrow
+                href={calendarHref({
+                  view,
+                  monthKey: view === "month" ? nextMonthKey : resolvedMonthKey,
+                  weekKey: view === "week" ? nextWeekKey : resolvedWeekKey,
+                })}
+                label={view === "week" ? "Next week" : "Next month"}
+                icon={<ChevronRight />}
+              />
             </div>
           ) : (
-            <p className="mr-2 text-sm font-medium text-foreground">{navLabel}</p>
+            <p className="text-sm font-semibold text-muted-foreground">{navLabel}</p>
           )}
         </div>
-      }
-    >
-      {view === "month" ? (
-        <MonthGridView
-          cells={monthCells}
-          onSelect={setSelected}
-          onShowDay={setDayEvents}
-        />
-      ) : null}
-      {view === "week" ? (
-        <WeekColumnsView cells={weekCells} onSelect={setSelected} />
-      ) : null}
-      {view === "list" ? (
-        <UpcomingListView events={listEvents} onSelect={setSelected} />
-      ) : null}
+
+        {nextUp && now ? <NextUpStrip event={nextUp} now={now} onOpen={() => setSelected(nextUp)} /> : null}
+      </div>
+
+      <div className="p-5">
+        {view === "month" ? (
+          <MonthView cells={monthCells} now={now} onSelect={setSelected} onShowDay={setDayEvents} />
+        ) : null}
+        {view === "week" ? <WeekView cells={weekCells} now={now} onSelect={setSelected} /> : null}
+        {view === "list" ? <UpcomingListView events={listEvents} now={now} onSelect={setSelected} /> : null}
+      </div>
 
       <EventDetailsDialog
         event={selected}
@@ -318,198 +296,179 @@ export function GoogleCalendarCard({
       >
         <DialogContent className="studio-app sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>
-              {dayEvents ? formatDayTitle(dayEvents.date) : "Events"}
-            </DialogTitle>
+            <DialogTitle>{dayEvents ? formatDayTitle(dayEvents.date) : "Events"}</DialogTitle>
             <DialogDescription>
-              {dayEvents
-                ? `${dayEvents.events.length} event${dayEvents.events.length === 1 ? "" : "s"}`
-                : ""}
+              {dayEvents ? `${dayEvents.events.length} event${dayEvents.events.length === 1 ? "" : "s"}` : ""}
             </DialogDescription>
           </DialogHeader>
-          <ul className="space-y-2">
-            {dayEvents?.events.map((event) => (
-              <li key={event.id}>
-                <button
-                  type="button"
-                  className="flex w-full items-start justify-between gap-3 rounded-md border px-3 py-2 text-left hover:bg-muted/50"
-                  onClick={() => {
-                    setDayEvents(null);
-                    setSelected(event);
-                  }}
-                >
-                  <span className="min-w-0 truncate text-sm font-medium text-foreground">
-                    {event.title}
-                  </span>
-                  <span className="shrink-0 text-xs tabular-nums text-muted-foreground">
-                    {eventTimeLabel(event)}
-                  </span>
-                </button>
-              </li>
-            ))}
-          </ul>
+          <Agenda
+            events={dayEvents?.events ?? []}
+            now={now}
+            onSelect={(event) => {
+              setDayEvents(null);
+              setSelected(event);
+            }}
+          />
         </DialogContent>
       </Dialog>
-    </SectionCard>
+    </section>
   );
 }
 
-function ViewSwitcher({
-  view,
-  monthKey,
-  weekKey,
-}: {
-  view: CalendarView;
-  monthKey: string;
-  weekKey: string;
-}) {
+// ---------------------------------------------------------------- Pieces
+
+/** Setup / error states: one quiet card pointing at Config. */
+function CalendarSetupCard({ detail, cta, tone = "sky" }: { detail: string; cta: string; tone?: Tone }) {
+  return (
+    <section className="flex flex-wrap items-center gap-4 rounded-[20px] border bg-card p-5 text-card-foreground shadow-sm dark:shadow-none">
+      <ToneIcon icon={<CalendarDays />} tone={tone} size="lg" />
+      <div className="min-w-0 flex-1 basis-56">
+        <h2 className="text-[17px] font-semibold tracking-tight">Calendar</h2>
+        <p className="text-sm text-muted-foreground">{detail}</p>
+      </div>
+      <Button asChild size="sm" variant="outline" className="h-9 rounded-full px-4">
+        <Link href="/admin/config">
+          <Settings className="size-3.5" />
+          {cta}
+        </Link>
+      </Button>
+    </section>
+  );
+}
+
+function NavArrow({ href, label, icon }: { href: string; label: string; icon: ReactNode }) {
+  return (
+    <Link
+      scroll={false}
+      href={href}
+      aria-label={label}
+      className="flex size-8 items-center justify-center rounded-full border transition-colors hover:bg-muted [&>svg]:size-4"
+    >
+      {icon}
+    </Link>
+  );
+}
+
+/** Segmented control from the client app. */
+function ViewSwitcher({ view, monthKey, weekKey }: { view: CalendarView; monthKey: string; weekKey: string }) {
   const options: { id: CalendarView; label: string; icon: ReactNode }[] = [
-    { id: "week", label: "Days", icon: <Columns3 className="size-3.5" /> },
-    { id: "month", label: "Month", icon: <LayoutGrid className="size-3.5" /> },
-    { id: "list", label: "List", icon: <List className="size-3.5" /> },
+    { id: "week", label: "Week", icon: <Columns3 /> },
+    { id: "month", label: "Month", icon: <LayoutGrid /> },
+    { id: "list", label: "Agenda", icon: <List /> },
   ];
   return (
-    <div className="mr-1 flex rounded-md border p-0.5">
-      {options.map((option) => (
-        <Button
-          key={option.id}
-          asChild
-          variant={view === option.id ? "secondary" : "ghost"}
-          size="sm"
-          className="h-7 gap-1 px-2"
-        >
+    <div className="flex rounded-full bg-muted p-1">
+      {options.map((option) => {
+        const active = view === option.id;
+        return (
           <Link
+            key={option.id}
+            scroll={false}
             href={calendarHref({ view: option.id, monthKey, weekKey })}
-            aria-current={view === option.id ? "page" : undefined}
+            aria-current={active ? "page" : undefined}
+            className={cn(
+              "flex h-8 items-center gap-1.5 rounded-full px-3.5 text-sm transition-colors [&>svg]:size-3.5",
+              active
+                ? "bg-background font-semibold text-foreground shadow-sm dark:bg-secondary"
+                : "font-medium text-muted-foreground hover:text-foreground",
+            )}
           >
             {option.icon}
-            <span className="hidden sm:inline">{option.label}</span>
+            {option.label}
           </Link>
-        </Button>
-      ))}
+        );
+      })}
     </div>
   );
 }
 
-function MonthGridView({
+/** Dark strip with the next event, a countdown, and a Join button for calls. */
+function NextUpStrip({ event, now, onOpen }: { event: GoogleCalendarEvent; now: number; onOpen: () => void }) {
+  const link = joinLink(event);
+  const startsIn = Date.parse(event.start) - now;
+  const live = startsIn <= 0;
+  return (
+    <div className="flex items-center gap-3 rounded-2xl bg-neutral-900 p-3 pl-4 text-neutral-50 dark:border dark:bg-neutral-800/70">
+      <button type="button" onClick={onOpen} className="min-w-0 flex-1 text-left">
+        <span className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-neutral-50/60">
+          <span
+            aria-hidden
+            className={cn("size-1.5 rounded-full", live ? "animate-pulse bg-[#fb7185]" : "bg-[#68ef3f]")}
+          />
+          {live ? "Happening now" : `Next up · ${countdown(startsIn)}`}
+        </span>
+        <span className="mt-0.5 block truncate text-[15px] font-semibold">{event.title}</span>
+        <span className="block truncate text-xs text-neutral-50/60">
+          {dayLabel(eventDayKey(event))} · {timeRange(event)}
+          {event.attendees.length ? ` · ${event.attendees.length} guest${event.attendees.length === 1 ? "" : "s"}` : ""}
+        </span>
+      </button>
+      {link ? (
+        <a
+          href={link}
+          target="_blank"
+          rel="noreferrer"
+          className="flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-neutral-50 px-4 text-sm font-semibold text-neutral-900 transition-opacity hover:opacity-90"
+        >
+          <Video className="size-4" />
+          Join
+        </a>
+      ) : null}
+    </div>
+  );
+}
+
+/** Week: day strip + agenda below xl; seven columns on wide screens. */
+function WeekView({
   cells,
+  now,
   onSelect,
-  onShowDay,
 }: {
   cells: CalendarDayCell[];
+  now: number | null;
   onSelect: (event: GoogleCalendarEvent) => void;
-  onShowDay: (value: { date: string; events: GoogleCalendarEvent[] }) => void;
 }) {
+  const [picked, setPicked] = useState<string | null>(null);
+  const day = cells.find((cell) => cell.date === picked) ?? cells.find((cell) => cell.isToday) ?? cells[0];
+
   return (
-    <div className="overflow-x-auto">
-      <div className="min-w-[40rem]">
-        <div className="mb-2 grid grid-cols-7 gap-px">
-          {calendarWeekdayLabels().map((label) => (
-            <div
-              key={label}
-              className="px-2 py-1 text-center text-[11px] font-medium uppercase tracking-wide text-muted-foreground"
-            >
-              {label}
-            </div>
-          ))}
-        </div>
-        <div className="grid grid-cols-7 gap-px overflow-hidden rounded-lg border bg-border">
+    <>
+      <div className="space-y-4 xl:hidden">
+        <div className="grid grid-cols-7 gap-1">
           {cells.map((cell) => (
-            <div
+            <DayPill
               key={cell.date}
-              className={cn(
-                "min-h-[6.5rem] bg-background p-1.5 sm:min-h-[7.5rem] sm:p-2",
-                !cell.inMonth && "bg-muted/40",
-                cell.isToday && "ring-1 ring-inset ring-foreground/20",
-              )}
-            >
-              <div className="mb-1 flex items-center justify-between gap-1">
-                <span
-                  className={cn(
-                    "inline-flex size-6 items-center justify-center rounded-full text-xs tabular-nums",
-                    cell.isToday
-                      ? "bg-foreground font-semibold text-background"
-                      : cell.inMonth
-                        ? "text-foreground"
-                        : "text-muted-foreground",
-                  )}
-                >
-                  {formatDayNumber(cell.date)}
-                </span>
-              </div>
-              <DayEventChips
-                cell={cell}
-                limit={3}
-                onSelect={onSelect}
-                onShowDay={onShowDay}
-              />
-            </div>
+              cell={cell}
+              selected={cell.date === day?.date}
+              onClick={() => setPicked(cell.date)}
+            />
           ))}
         </div>
+        {day ? (
+          <div className="space-y-2.5">
+            <GroupHeader label={dayLabel(day.date)} detail={eventCount(day.events.length)} />
+            <Agenda events={day.events} now={now} onSelect={onSelect} empty="Nothing scheduled. Enjoy the open day." />
+          </div>
+        ) : null}
       </div>
-    </div>
-  );
-}
 
-function WeekColumnsView({
-  cells,
-  onSelect,
-}: {
-  cells: CalendarDayCell[];
-  onSelect: (event: GoogleCalendarEvent) => void;
-}) {
-  return (
-    <div className="overflow-x-auto">
-      <div className="grid min-w-[56rem] grid-cols-7 gap-px overflow-hidden rounded-lg border bg-border">
+      <div className="hidden grid-cols-7 gap-2 xl:grid">
         {cells.map((cell) => (
           <div
             key={cell.date}
-            className={cn(
-              "min-h-[22rem] bg-background p-2",
-              cell.isToday && "ring-1 ring-inset ring-foreground/20",
-            )}
+            className={cn("min-h-[20rem] rounded-2xl p-2", cell.isToday ? "bg-muted/70" : "bg-muted/30")}
           >
-            <div className="mb-2 flex items-center justify-between gap-2 border-b pb-1.5">
-              <p className="text-xs font-medium text-foreground">
-                <span className="text-muted-foreground">
-                  {formatWeekdayHeading(cell.date)}
-                </span>{" "}
-                <span
-                  className={cn(
-                    "tabular-nums",
-                    cell.isToday && "rounded-full bg-foreground px-1.5 py-0.5 text-background",
-                  )}
-                >
-                  {formatDayNumber(cell.date)}
-                </span>
-              </p>
-              <span className="text-[11px] tabular-nums text-muted-foreground">
-                {cell.events.length}
-              </span>
+            <div className="mb-2 flex items-center justify-between px-1">
+              <span className="text-xs font-medium text-muted-foreground">{formatWeekdayHeading(cell.date)}</span>
+              <DayNumber cell={cell} />
             </div>
             {cell.events.length === 0 ? (
-              <p className="text-xs text-muted-foreground">No events</p>
+              <p className="px-1 pt-2 text-xs text-muted-foreground/70">Free</p>
             ) : (
-              <ul className="space-y-2">
-                {cell.events.map((event) => (
+              <ul className="space-y-1.5">
+                {byStart(cell.events).map((event) => (
                   <li key={event.id}>
-                    <button
-                      type="button"
-                      className="w-full rounded-md border bg-muted/40 px-2 py-2 text-left hover:bg-muted/70"
-                      onClick={() => onSelect(event)}
-                    >
-                      <p className="text-[11px] font-medium tabular-nums text-muted-foreground">
-                        {eventTimeLabel(event)}
-                      </p>
-                      <p className="mt-0.5 text-sm font-medium leading-snug text-foreground">
-                        {event.title}
-                      </p>
-                      {event.location ? (
-                        <p className="mt-1 truncate text-[11px] text-muted-foreground">
-                          {event.location}
-                        </p>
-                      ) : null}
-                    </button>
+                    <EventChip event={event} now={now} onClick={() => onSelect(event)} />
                   </li>
                 ))}
               </ul>
@@ -517,15 +476,121 @@ function WeekColumnsView({
           </div>
         ))}
       </div>
-    </div>
+    </>
+  );
+}
+
+/** Month: dot calendar + agenda below lg; full grid with chips on wide screens. */
+function MonthView({
+  cells,
+  now,
+  onSelect,
+  onShowDay,
+}: {
+  cells: CalendarDayCell[];
+  now: number | null;
+  onSelect: (event: GoogleCalendarEvent) => void;
+  onShowDay: (value: { date: string; events: GoogleCalendarEvent[] }) => void;
+}) {
+  const [picked, setPicked] = useState<string | null>(null);
+  const day =
+    cells.find((cell) => cell.date === picked) ??
+    cells.find((cell) => cell.isToday && cell.inMonth) ??
+    cells.find((cell) => cell.inMonth);
+  // Drop a trailing week that belongs entirely to the next month.
+  const rows = cells.slice(35).some((cell) => cell.inMonth) ? cells : cells.slice(0, 35);
+
+  return (
+    <>
+      <div className="space-y-4 lg:hidden">
+        <div>
+          <WeekdayRow />
+          <div className="grid grid-cols-7 gap-y-1">
+            {rows.map((cell) => {
+              const selected = cell.date === day?.date;
+              return (
+                <button
+                  key={cell.date}
+                  type="button"
+                  onClick={() => setPicked(cell.date)}
+                  aria-pressed={selected}
+                  className="flex flex-col items-center gap-1 py-1"
+                >
+                  <span
+                    className={cn(
+                      "flex size-9 items-center justify-center rounded-full text-sm tabular-nums transition-colors",
+                      selected
+                        ? "bg-primary font-semibold text-primary-foreground"
+                        : cell.isToday
+                          ? "font-bold text-sky-600 dark:text-sky-400"
+                          : cell.inMonth
+                            ? "text-foreground hover:bg-muted"
+                            : "text-muted-foreground/50",
+                    )}
+                  >
+                    {formatDayNumber(cell.date)}
+                  </span>
+                  <EventDots events={cell.events} />
+                </button>
+              );
+            })}
+          </div>
+        </div>
+        {day ? (
+          <div className="space-y-2.5">
+            <GroupHeader label={dayLabel(day.date)} detail={eventCount(day.events.length)} />
+            <Agenda events={day.events} now={now} onSelect={onSelect} empty="Nothing scheduled." />
+          </div>
+        ) : null}
+      </div>
+
+      <div className="hidden lg:block">
+        <WeekdayRow />
+        <div className="grid grid-cols-7 gap-1.5">
+          {rows.map((cell) => (
+            <div
+              key={cell.date}
+              className={cn(
+                "min-h-[7.5rem] rounded-xl p-1.5",
+                cell.isToday ? "bg-muted/80 ring-1 ring-inset ring-foreground/10" : cell.inMonth ? "bg-muted/35" : "bg-transparent",
+              )}
+            >
+              <div className="mb-1 flex justify-end">
+                <DayNumber cell={cell} />
+              </div>
+              <ul className="space-y-1">
+                {byStart(cell.events).slice(0, 3).map((event) => (
+                  <li key={event.id}>
+                    <EventChip event={event} now={now} compact onClick={() => onSelect(event)} />
+                  </li>
+                ))}
+                {cell.events.length > 3 ? (
+                  <li>
+                    <button
+                      type="button"
+                      className="w-full px-1.5 text-left text-[11px] font-semibold text-muted-foreground hover:text-foreground"
+                      onClick={() => onShowDay({ date: cell.date, events: cell.events })}
+                    >
+                      +{cell.events.length - 3} more
+                    </button>
+                  </li>
+                ) : null}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </div>
+    </>
   );
 }
 
 function UpcomingListView({
   events,
+  now,
   onSelect,
 }: {
   events: GoogleCalendarEvent[];
+  now: number | null;
   onSelect: (event: GoogleCalendarEvent) => void;
 }) {
   if (events.length === 0) {
@@ -547,93 +612,298 @@ function UpcomingListView({
   }
 
   return (
-    <div className="overflow-hidden rounded-lg border">
+    <div className="space-y-5">
       {groups.map((group) => (
-        <div key={group.day}>
-          <p className="bg-muted/40 px-4 py-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">
-            {formatDayHeadingPublic(group.day)}
-          </p>
-          <ul className="divide-y divide-border">
-            {group.events.map((event) => (
-              <li key={event.id}>
-                <button
-                  type="button"
-                  className="flex w-full items-start justify-between gap-4 px-4 py-3 text-left hover:bg-muted/40"
-                  onClick={() => onSelect(event)}
-                >
-                  <div className="min-w-0">
-                    <p className="truncate text-sm font-medium text-foreground">{event.title}</p>
-                    {event.location ? (
-                      <p className="mt-0.5 truncate text-xs text-muted-foreground">
-                        {event.location}
-                      </p>
-                    ) : null}
-                    {event.attendees.length > 0 ? (
-                      <p className="mt-0.5 text-xs text-muted-foreground">
-                        {event.attendees.length} guest
-                        {event.attendees.length === 1 ? "" : "s"}
-                      </p>
-                    ) : null}
-                  </div>
-                  <div className="shrink-0 text-right">
-                    <p className="text-xs font-medium tabular-nums text-foreground">
-                      {eventTimeLabel(event)}
-                    </p>
-                    <p className="mt-0.5 text-[11px] text-muted-foreground">
-                      {event.busy ? "Busy" : "Free"}
-                    </p>
-                  </div>
-                </button>
-              </li>
-            ))}
-          </ul>
+        <div key={group.day} className="space-y-2.5">
+          <GroupHeader label={dayLabel(group.day)} detail={eventCount(group.events.length)} />
+          <Agenda events={group.events} now={now} onSelect={onSelect} />
         </div>
       ))}
     </div>
   );
 }
 
-function DayEventChips({
-  cell,
-  limit,
+/** Day's events as cards: time column, colored bar, title and details, Join for calls. */
+function Agenda({
+  events,
+  now,
   onSelect,
-  onShowDay,
+  empty = "No events.",
 }: {
-  cell: CalendarDayCell;
-  limit: number;
+  events: GoogleCalendarEvent[];
+  now: number | null;
   onSelect: (event: GoogleCalendarEvent) => void;
-  onShowDay: (value: { date: string; events: GoogleCalendarEvent[] }) => void;
+  empty?: string;
 }) {
+  if (events.length === 0) {
+    return (
+      <p className="rounded-2xl border border-dashed px-4 py-6 text-center text-sm text-muted-foreground">{empty}</p>
+    );
+  }
   return (
-    <ul className="space-y-1">
-      {cell.events.slice(0, limit).map((event) => (
-        <li key={event.id}>
-          <button
-            type="button"
-            className="block w-full truncate rounded-sm bg-muted px-1.5 py-0.5 text-left text-[11px] leading-tight text-foreground hover:bg-muted/80"
-            title={`${eventTimeLabel(event)} · ${event.title}`}
-            onClick={() => onSelect(event)}
+    <ul className="space-y-2">
+      {byStart(events).map((event) => {
+        const tone = eventTone(event);
+        const link = joinLink(event);
+        const past = isPast(event, now);
+        const live = !past && now !== null && !event.allDay && Date.parse(event.start) <= now;
+        return (
+          <li
+            key={event.id}
+            className={cn(
+              "flex items-center gap-2 rounded-2xl border bg-card pr-3 transition-colors hover:bg-muted/60",
+              past && "opacity-55",
+            )}
           >
-            <span className="font-medium tabular-nums text-muted-foreground">
-              {event.allDay ? "All day" : eventTimeLabel(event)}
-            </span>{" "}
-            {event.title}
-          </button>
-        </li>
-      ))}
-      {cell.events.length > limit ? (
-        <li>
-          <button
-            type="button"
-            className="w-full px-1 text-left text-[11px] text-muted-foreground hover:text-foreground"
-            onClick={() => onShowDay({ date: cell.date, events: cell.events })}
-          >
-            +{cell.events.length - limit} more
-          </button>
-        </li>
-      ) : null}
+            <button type="button" onClick={() => onSelect(event)} className="flex min-w-0 flex-1 items-stretch gap-3 py-3 pl-3 text-left">
+              <span className="w-[4.25rem] shrink-0 text-right">
+                <span className="block text-sm font-semibold tabular-nums">
+                  {event.allDay ? "All day" : eventTimeLabel(event)}
+                </span>
+                {event.allDay ? null : (
+                  <span className="block text-xs tabular-nums text-muted-foreground">{durationLabel(event)}</span>
+                )}
+              </span>
+              <span aria-hidden className={cn("w-1 shrink-0 rounded-full", toneSolid[tone])} />
+              <span className="min-w-0 flex-1">
+                <span className="flex items-center gap-2">
+                  <span className="truncate text-sm font-semibold">{event.title}</span>
+                  {live ? <ToneBadge tone="rose" label="Now" /> : null}
+                </span>
+                <span className="mt-0.5 flex items-center gap-3 truncate text-xs text-muted-foreground">
+                  {link ? (
+                    <span className="flex items-center gap-1">
+                      <Video className="size-3" />
+                      Meet
+                    </span>
+                  ) : null}
+                  {event.location ? (
+                    <span className="flex min-w-0 items-center gap-1">
+                      <MapPin className="size-3 shrink-0" />
+                      <span className="truncate">{event.location}</span>
+                    </span>
+                  ) : null}
+                  {event.attendees.length ? (
+                    <span className="flex items-center gap-1">
+                      <Users className="size-3" />
+                      {event.attendees.length}
+                    </span>
+                  ) : null}
+                  {!link && !event.location && !event.attendees.length ? (event.busy ? "Busy" : "Free") : null}
+                </span>
+              </span>
+            </button>
+            {link && !past ? (
+              <a
+                href={link}
+                target="_blank"
+                rel="noreferrer"
+                className="flex h-8 shrink-0 items-center gap-1 rounded-full bg-primary px-3 text-xs font-semibold text-primary-foreground transition-opacity hover:opacity-90"
+              >
+                Join
+              </a>
+            ) : null}
+          </li>
+        );
+      })}
     </ul>
   );
+}
+
+/** Small event card for grid cells: colored bar, time, title. */
+function EventChip({
+  event,
+  now,
+  compact = false,
+  onClick,
+}: {
+  event: GoogleCalendarEvent;
+  now: number | null;
+  compact?: boolean;
+  onClick: () => void;
+}) {
+  const tone = eventTone(event);
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      title={`${eventTimeLabel(event)} · ${event.title}`}
+      className={cn(
+        "flex w-full gap-1.5 rounded-lg bg-card text-left shadow-sm transition-colors hover:bg-background dark:shadow-none",
+        compact ? "px-1.5 py-1" : "p-2",
+        isPast(event, now) && "opacity-55",
+      )}
+    >
+      <span aria-hidden className={cn("w-[3px] shrink-0 rounded-full", toneSolid[tone])} />
+      <span className="min-w-0 flex-1">
+        <span className={cn("block font-semibold tabular-nums", compact ? "text-[10px]" : "text-[11px]", toneTextClass[tone])}>
+          {event.allDay ? "All day" : eventTimeLabel(event)}
+        </span>
+        <span className={cn("block font-medium leading-snug", compact ? "truncate text-[11px]" : "line-clamp-2 text-xs")}>
+          {event.title}
+        </span>
+      </span>
+    </button>
+  );
+}
+
+function DayPill({ cell, selected, onClick }: { cell: CalendarDayCell; selected: boolean; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-pressed={selected}
+      className={cn(
+        "flex flex-col items-center gap-1 rounded-2xl py-2 transition-colors",
+        selected ? "bg-primary text-primary-foreground" : "hover:bg-muted",
+      )}
+    >
+      <span className={cn("text-[11px] font-medium", selected ? "text-primary-foreground/70" : "text-muted-foreground")}>
+        {formatWeekdayHeading(cell.date)}
+      </span>
+      <span
+        className={cn(
+          "text-base font-semibold tabular-nums",
+          !selected && cell.isToday && "text-sky-600 dark:text-sky-400",
+        )}
+      >
+        {formatDayNumber(cell.date)}
+      </span>
+      <EventDots events={cell.events} inverted={selected} />
+    </button>
+  );
+}
+
+function DayNumber({ cell }: { cell: CalendarDayCell }) {
+  return (
+    <span
+      className={cn(
+        "flex size-6 items-center justify-center rounded-full text-xs font-semibold tabular-nums",
+        cell.isToday ? "bg-primary text-primary-foreground" : cell.inMonth ? "text-foreground" : "text-muted-foreground/50",
+      )}
+    >
+      {formatDayNumber(cell.date)}
+    </span>
+  );
+}
+
+function WeekdayRow() {
+  return (
+    <div className="mb-1.5 grid grid-cols-7">
+      {calendarWeekdayLabels().map((label) => (
+        <div key={label} className="text-center text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+          {label}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** Up to three colored dots, one per event. */
+function EventDots({ events, inverted = false }: { events: GoogleCalendarEvent[]; inverted?: boolean }) {
+  return (
+    <span aria-hidden className="flex h-1.5 items-center gap-0.5">
+      {events.slice(0, 3).map((event) => (
+        <span
+          key={event.id}
+          className={cn("size-1.5 rounded-full", inverted ? "bg-primary-foreground/80" : toneSolid[eventTone(event)])}
+        />
+      ))}
+    </span>
+  );
+}
+
+// ---------------------------------------------------------------- Event helpers
+
+/** Calls = emerald, all-day = violet, declined = slate, everything else = sky. */
+function eventTone(event: GoogleCalendarEvent): Tone {
+  const me = event.attendees.find((person) => person.self);
+  if (me?.response === "declined" || event.status === "cancelled") return "slate";
+  if (event.allDay) return "violet";
+  if (joinLink(event)) return "emerald";
+  return "sky";
+}
+
+/** All-day events first, then by start time. */
+function byStart(events: GoogleCalendarEvent[]) {
+  return [...events].sort((a, b) => Number(b.allDay) - Number(a.allDay) || Date.parse(a.start) - Date.parse(b.start));
+}
+
+function joinLink(event: GoogleCalendarEvent) {
+  return event.conference.find((entry) => entry.type === "video")?.uri ?? event.hangoutLink ?? null;
+}
+
+function eventEnd(event: GoogleCalendarEvent) {
+  return event.end ? Date.parse(event.end) : Date.parse(event.start) + 60 * 60 * 1000;
+}
+
+function isPast(event: GoogleCalendarEvent, now: number | null) {
+  if (now === null) return false;
+  if (event.allDay) return (event.end ?? event.start).slice(0, 10) <= todayInCalendarTz();
+  return eventEnd(event) < now;
+}
+
+/** The next (or current) timed event that hasn't ended, skipping declined ones. */
+function nextUpcoming(events: GoogleCalendarEvent[], now: number) {
+  const horizon = now + 7 * 86_400_000;
+  return (
+    sortUpcomingEvents(events).find(
+      (event) =>
+        !event.allDay &&
+        eventTone(event) !== "slate" &&
+        eventEnd(event) > now &&
+        Date.parse(event.start) < horizon,
+    ) ?? null
+  );
+}
+
+function countdown(ms: number) {
+  const minutes = Math.round(ms / 60_000);
+  if (minutes < 60) return `in ${Math.max(1, minutes)} min`;
+  const hours = Math.round(minutes / 60);
+  if (hours < 24) return `in ${hours} hr`;
+  const days = Math.round(hours / 24);
+  return days === 1 ? "tomorrow" : `in ${days} days`;
+}
+
+function durationLabel(event: GoogleCalendarEvent) {
+  const minutes = Math.round((eventEnd(event) - Date.parse(event.start)) / 60_000);
+  if (minutes < 60) return `${minutes} min`;
+  const hours = minutes / 60;
+  return `${Number.isInteger(hours) ? hours : hours.toFixed(1)} hr`;
+}
+
+function timeRange(event: GoogleCalendarEvent) {
+  if (event.allDay) return "All day";
+  const format = (ms: number) =>
+    new Intl.DateTimeFormat("en-US", { timeZone: CALENDAR_TIME_ZONE, hour: "numeric", minute: "2-digit" }).format(ms);
+  return `${format(Date.parse(event.start))} – ${format(eventEnd(event))}`;
+}
+
+/** "Today", "Tomorrow", or "Thursday, Dec 4". */
+function dayLabel(date: string) {
+  const today = todayInCalendarTz();
+  if (date === today) return "Today";
+  if (date === shiftDateStringLocal(today, 1)) return "Tomorrow";
+  if (date === shiftDateStringLocal(today, -1)) return "Yesterday";
+  return new Intl.DateTimeFormat("en-US", { timeZone: "UTC", weekday: "long", month: "short", day: "numeric" }).format(
+    new Date(`${date}T12:00:00Z`),
+  );
+}
+
+function eventCount(count: number) {
+  return count ? `${count} event${count === 1 ? "" : "s"}` : "";
+}
+
+/** Current time, set after mount (so server and client markup match) and every minute after. */
+function useNow() {
+  const [now, setNow] = useState<number | null>(null);
+  useEffect(() => {
+    setNow(Date.now());
+    const id = window.setInterval(() => setNow(Date.now()), 60_000);
+    return () => window.clearInterval(id);
+  }, []);
+  return now;
 }
 
 function EventDetailsDialog({
@@ -765,17 +1035,7 @@ function EventDetailsDialog({
                 <Badge variant="secondary">{statusLabel(event.status)}</Badge>
                 <Badge variant="outline">{event.busy ? "Busy" : "Free"}</Badge>
                 {myInvite ? (
-                  <Badge
-                    variant={
-                      myInvite.response === "accepted"
-                        ? "secondary"
-                        : myInvite.response === "declined"
-                          ? "destructive"
-                          : "outline"
-                    }
-                  >
-                    Your RSVP: {attendeeResponseLabel(myInvite.response)}
-                  </Badge>
+                  <ToneBadge tone={rsvpTone(myInvite.response)} label={`Your RSVP: ${attendeeResponseLabel(myInvite.response)}`} />
                 ) : null}
                 {event.visibility !== "default" && event.visibility !== "unknown" ? (
                   <Badge variant="outline">{visibilityLabel(event.visibility)}</Badge>
@@ -795,6 +1055,17 @@ function EventDetailsDialog({
                   ? "Changes sync to Google Calendar and notify guests."
                   : `${eventRangeLabel(event)}${event.startTimeZone ? ` · ${event.startTimeZone}` : ""}`}
               </DialogDescription>
+              {!editing && video?.uri ? (
+                <a
+                  href={video.uri}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="flex h-11 items-center justify-center gap-2 rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 sm:w-fit sm:px-6"
+                >
+                  <Video className="size-4" />
+                  Join {video.label || "video call"}
+                </a>
+              ) : null}
             </DialogHeader>
 
             <ScrollArea className="max-h-[min(60dvh,32rem)] px-6">
@@ -954,7 +1225,7 @@ function EventDetailsDialog({
                       icon={<Users className="size-4" />}
                       label={`Guests (${event.attendees.length})`}
                     >
-                      <ul className="divide-y divide-border rounded-md border">
+                      <ul className="divide-y divide-border overflow-hidden rounded-xl border">
                         {event.attendees.map((person) => (
                           <li
                             key={`${person.email ?? person.name}-${person.response}`}
@@ -973,18 +1244,7 @@ function EventDetailsDialog({
                                 </p>
                               ) : null}
                             </div>
-                            <Badge
-                              variant={
-                                person.response === "accepted"
-                                  ? "secondary"
-                                  : person.response === "declined"
-                                    ? "destructive"
-                                    : "outline"
-                              }
-                              className="shrink-0"
-                            >
-                              {attendeeResponseLabel(person.response)}
-                            </Badge>
+                            <ToneBadge tone={rsvpTone(person.response)} label={attendeeResponseLabel(person.response)} />
                           </li>
                         ))}
                       </ul>
@@ -1215,6 +1475,13 @@ function shiftDateStringLocal(date: string, days: number) {
   const [year, month, day] = date.split("-").map(Number);
   const next = new Date(Date.UTC(year, month - 1, day + days));
   return next.toISOString().slice(0, 10);
+}
+
+function rsvpTone(response: GoogleCalendarEvent["attendees"][number]["response"]): Tone {
+  if (response === "accepted") return "emerald";
+  if (response === "declined") return "rose";
+  if (response === "tentative") return "amber";
+  return "slate";
 }
 
 function statusLabel(status: GoogleCalendarEvent["status"]) {
