@@ -1,0 +1,53 @@
+import "server-only";
+import type { InsightsPanelData } from "@/components/studio/ClientInsightsPanel";
+import { hasServiceRole } from "@/lib/supabase/admin";
+import {
+  getInsightsConnection,
+  isGoogleAdsConfigured,
+  listGa4Properties,
+  listSearchConsoleSites,
+} from "@/server/google/insights";
+import { isMetaAdsConfigured } from "@/server/insights/meta";
+import { loadClientInsights, loadClientIntegrations } from "@/server/insights/sync";
+
+/** Everything the admin Insights tab needs for one client. */
+export async function loadInsightsPanel(clientId: string): Promise<InsightsPanelData> {
+  const base: InsightsPanelData = {
+    googleConnected: false,
+    adsReady: isGoogleAdsConfigured(),
+    metaReady: isMetaAdsConfigured(),
+    ga4Options: null,
+    gscOptions: null,
+    optionsError: null,
+    integrations: null,
+    snapshot: null,
+    schemaMissing: false,
+  };
+  if (!hasServiceRole()) return base;
+  const connection = await getInsightsConnection();
+  if (connection.status === "schema") return { ...base, schemaMissing: true };
+
+  const [integrations, snapshot] = await Promise.all([
+    loadClientIntegrations(clientId).catch(() => null),
+    loadClientInsights(clientId),
+  ]);
+  const panel: InsightsPanelData = {
+    ...base,
+    googleConnected: connection.status === "connected",
+    integrations,
+    snapshot: snapshot as InsightsPanelData["snapshot"],
+  };
+  if (connection.status !== "connected") return panel;
+
+  // Pickers: a failure here falls back to typing the IDs in.
+  const [ga4, gsc] = await Promise.allSettled([listGa4Properties(), listSearchConsoleSites()]);
+  const failures = [ga4, gsc]
+    .filter((result): result is PromiseRejectedResult => result.status === "rejected")
+    .map((result) => (result.reason as Error).message);
+  return {
+    ...panel,
+    ga4Options: ga4.status === "fulfilled" ? ga4.value : null,
+    gscOptions: gsc.status === "fulfilled" ? gsc.value : null,
+    optionsError: failures.length ? `Could not list Google properties: ${failures.join(" · ")}` : null,
+  };
+}

@@ -4,6 +4,9 @@ import {
   GoogleCalendarConnectCard,
   type GoogleCalendarConnectState,
 } from "@/components/studio/GoogleCalendarConnectCard";
+import { GoogleInsightsConnectCard } from "@/components/studio/GoogleInsightsConnectCard";
+import { getInsightsConnection, isGoogleAdsConfigured, type InsightsConnection } from "@/server/google/insights";
+import { isMetaAdsConfigured } from "@/server/insights/meta";
 import { ThemeToggleSwitch } from "@/components/studio/ThemeToggle";
 import { PageIntro, SectionCard } from "@/components/studio/ui";
 import { Badge } from "@/components/ui/badge";
@@ -25,6 +28,7 @@ export const metadata: Metadata = {
 type PageProps = {
   searchParams?: Promise<{
     calendar?: string;
+    insights?: string;
     reason?: string;
   }>;
 };
@@ -38,6 +42,8 @@ export default async function AdminConfigPage({ searchParams }: PageProps) {
       : params.calendar === "error"
         ? `error:${params.reason || "unknown"}`
         : null;
+  const insightsNotice =
+    params.insights === "connected" ? "connected" : params.insights === "error" ? `error:${params.reason || "unknown"}` : null;
 
   if (session.kind !== "ready") {
     if (session.kind === "unconfigured" && showPreview()) {
@@ -57,12 +63,17 @@ export default async function AdminConfigPage({ searchParams }: PageProps) {
     return <Blocked session={session} />;
   }
 
-  const calendar = await loadCalendarConnectState(session.userId);
+  const [calendar, insights] = await Promise.all([
+    loadCalendarConnectState(session.userId),
+    getInsightsConnection().catch((): InsightsConnection => ({ status: "not_connected" })),
+  ]);
 
   return (
     <ConfigBody
       calendar={calendar}
       calendarNotice={calendarNotice}
+      insights={insights}
+      insightsNotice={insightsNotice}
       integrations={liveIntegrations()}
     />
   );
@@ -71,10 +82,14 @@ export default async function AdminConfigPage({ searchParams }: PageProps) {
 function ConfigBody({
   calendar,
   calendarNotice,
+  insights,
+  insightsNotice,
   integrations,
 }: {
   calendar: GoogleCalendarConnectState;
   calendarNotice?: string | null;
+  insights?: InsightsConnection;
+  insightsNotice?: string | null;
   integrations: IntegrationStatus[];
 }) {
   return (
@@ -82,7 +97,7 @@ function ConfigBody({
       <PageIntro
         eyebrow="CRM"
         title="Config"
-        lede="Appearance, Google Calendar, and the status of server integrations."
+        lede="Appearance, Google Calendar, Google Insights, and the status of server integrations."
       />
 
       <div className="mt-8 grid gap-6">
@@ -91,6 +106,15 @@ function ConfigBody({
         </SectionCard>
 
         <GoogleCalendarConnectCard state={calendar} notice={calendarNotice} />
+
+        {insights ? (
+          <GoogleInsightsConnectCard
+            state={insights}
+            notice={insightsNotice}
+            adsReady={isGoogleAdsConfigured()}
+            metaReady={isMetaAdsConfigured()}
+          />
+        ) : null}
 
         <SectionCard
           title="Integrations"

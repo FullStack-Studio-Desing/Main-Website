@@ -1,0 +1,107 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { isSchemaError } from "@/lib/portal/errors";
+import { requireAdmin } from "@/lib/portal/session";
+import type { ActionState } from "@/lib/portal/types";
+import { isUuid } from "@/lib/portal/validators";
+import { createAdminClient, hasServiceRole } from "@/lib/supabase/admin";
+import { disconnectGoogleInsights } from "@/server/google/insights";
+import { syncClientInsights } from "@/server/insights/sync";
+
+const MIGRATION = "supabase/migrations/20261203170000_client_insights.sql";
+
+async function adminReady(): Promise<string | null> {
+  const session = await requireAdmin();
+  if (session.kind !== "ready") return "Sign in as an admin first.";
+  if (!hasServiceRole()) return "Insights need SUPABASE_SERVICE_ROLE_KEY on the server.";
+  return null;
+}
+
+/** "123456789" or "properties/123456789" → "123456789". */
+function cleanGa4(value: string) {
+  return value.replace(/^properties\//, "").trim();
+}
+
+/** "123-456-7890" → "1234567890". */
+function cleanAdsId(value: string) {
+  return value.replace(/\D/g, "");
+}
+
+/** "act_1234" → "1234". */
+function cleanMetaId(value: string) {
+  return value.replace(/^act_/, "").replace(/\D/g, "");
+}
+
+export async function saveClientIntegrations(clientId: string, _prev: ActionState, formData: FormData): Promise<ActionState> {
+  const blocked = await adminReady();
+  if (blocked) return { error: blocked };
+  if (!isUuid(clientId)) return { error: "That client could not be found." };
+
+  const ga4 = cleanGa4(String(formData.get("ga4_property_id") ?? ""));
+  const gsc = String(formData.get("gsc_site_url") ?? "").trim();
+  const ads = cleanAdsId(String(formData.get("google_ads_customer_id") ?? ""));
+  const meta = cleanMetaId(String(formData.get("meta_ad_account_id") ?? ""));
+
+  if (ga4 && !/^[0-9]{4,20}$/.test(ga4)) return { error: "The GA4 property ID is a number, e.g. 123456789." };
+  if (gsc && !/^(https?:\/\/|sc-domain:)/.test(gsc)) return { error: "Pick a Search Console site from the list." };
+  if (ads && ads.length !== 10) return { error: "The Google Ads customer ID has 10 digits, e.g. 123-456-7890." };
+  if (meta && !/^[0-9]{5,25}$/.test(meta)) return { error: "The Meta ad account ID is a number (act_ is optional)." };
+
+  const row = {
+    client_id: clientId,
+    ga4_property_id: ga4 || null,
+    gsc_site_url: gsc || null,
+    google_ads_customer_id: ads || null,
+    meta_ad_account_id: meta || null,
+  };
+  const db = createAdminClient();
+  const saved = await db.from("client_integrations").upsert(row, { onConflict: "client_id" });
+  if (saved.error) {
+    if (isSchemaError(saved.error)) return { error: `Run ${MIGRATION} in Supabase first.` };
+    return { error: "Could not save the data sources." };
+  }
+
+  // Sync right away so the admin sees whether each source works.
+  try {
+    const { errors } = await syncClientInsights(row);
+    revalidatePath(`/admin/clients/${clientId}`);
+    const failed = Object.entries(errors);
+    if (failed.length) return { error: `Saved, but some sources failed: ${failed.map(([key, message]) => `${key}: ${message}`).join(" · ")}` };
+    return { notice: "Saved and synced. The client app shows the new numbers on its next refresh." };
+  } catch (error) {
+    revalidatePath(`/admin/clients/${clientId}`);
+    return { error: `Saved, but the sync failed: ${(error as Error).message}` };
+  }
+}
+
+export async function syncClientInsightsNow(clientId: string, _prev: ActionState): Promise<ActionState> {
+  const blocked = await adminReady();
+  if (blocked) return { error: blocked };
+  if (!isUuid(clientId)) return { error: "That client could not be found." };
+  const res = await createAdminClient()
+    .from("client_integrations")
+    .select("client_id, ga4_property_id, gsc_site_url, google_ads_customer_id, meta_ad_account_id")
+    .eq("client_id", clientId)
+    .maybeSingle();
+  if (res.error) return { error: isSchemaError(res.error) ? `Run ${MIGRATION} in Supabase first.` : res.error.message };
+  if (!res.data) return { error: "Connect at least one data source first." };
+  try {
+    const { errors } = await syncClientInsights(res.data);
+    revalidatePath(`/admin/clients/${clientId}`);
+    const failed = Object.entries(errors);
+    return failed.length
+      ? { error: failed.map(([key, message]) => `${key}: ${message}`).join(" · ") }
+      : { notice: "Synced." };
+  } catch (error) {
+    return { error: (error as Error).message };
+  }
+}
+
+export async function disconnectGoogleInsightsAction(): Promise<ActionState> {
+  const blocked = await adminReady();
+  if (blocked) return { error: blocked };
+  await disconnectGoogleInsights();
+  revalidatePath("/admin/config");
+  return { notice: "Google Insights disconnected." };
+}
