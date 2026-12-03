@@ -72,7 +72,8 @@ export function ClientInsightsPanel({ clientId, data }: { clientId: string; data
           </Alert>
         ) : null}
         {data.optionsError ? <Alert tone="error">{data.optionsError}</Alert> : null}
-        <form action={saveAction} className="mt-4 space-y-4">
+        {/* Keyed on the saved values: after a save the fields show what is stored, not the first render's defaults. */}
+        <form key={JSON.stringify(current)} action={saveAction} className="mt-4 space-y-4">
           {saveState?.error ? <Alert tone="error">{saveState.error}</Alert> : null}
           {saveState?.notice ? <Alert tone="notice">{saveState.notice}</Alert> : null}
 
@@ -80,6 +81,9 @@ export function ClientInsightsPanel({ clientId, data }: { clientId: string; data
             {data.ga4Options ? (
               <NativeSelect name="ga4_property_id" defaultValue={current?.ga4_property_id ?? ""}>
                 <option value="">Not connected</option>
+                {current?.ga4_property_id && !data.ga4Options.some((option) => option.id === current.ga4_property_id) ? (
+                  <option value={current.ga4_property_id}>Saved property {current.ga4_property_id} (not visible to the connected Google account)</option>
+                ) : null}
                 {data.ga4Options.map((option) => (
                   <option key={option.id} value={option.id}>
                     {option.label}
@@ -95,6 +99,9 @@ export function ClientInsightsPanel({ clientId, data }: { clientId: string; data
             {data.gscOptions ? (
               <NativeSelect name="gsc_site_url" defaultValue={current?.gsc_site_url ?? ""}>
                 <option value="">Not connected</option>
+                {current?.gsc_site_url && !data.gscOptions.some((option) => option.id === current.gsc_site_url) ? (
+                  <option value={current.gsc_site_url}>Saved site {current.gsc_site_url} (not visible to the connected Google account)</option>
+                ) : null}
                 {data.gscOptions.map((option) => (
                   <option key={option.id} value={option.id}>
                     {option.label}
