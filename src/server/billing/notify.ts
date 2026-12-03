@@ -1,4 +1,5 @@
 import nodemailer from "nodemailer";
+import { details, renderEmail } from "@/server/email/layout";
 
 const emailed = new Set<string>();
 
@@ -25,6 +26,19 @@ export async function notifyPaidOrder(input: {
       from: user,
       to,
       subject: `Mercado Pago payment ${input.status}: ${input.planName}`,
+      html: renderEmail({
+        audience: "studio",
+        preheader: `${input.amountLabel} · ${input.email}`,
+        eyebrow: `Mercado Pago · ${input.status}`,
+        title: `${input.planName} payment ${input.status}`,
+        body: details([
+          ["Plan", input.planName],
+          ["Amount", input.amountLabel],
+          ["Payer", input.email],
+          ["Order", input.orderId],
+          ["Status", input.status],
+        ]),
+      }),
       text: [
         `Plan: ${input.planName}`,
         `Amount: ${input.amountLabel}`,
