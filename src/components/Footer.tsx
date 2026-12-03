@@ -63,7 +63,7 @@ export function Footer() {
               Privacy
             </Link>
             <Link
-              href="/terms"
+              href="/terms-and-conditions"
               className="text-base text-white/50 transition-colors duration-200 hover:text-neon"
             >
               Terms
