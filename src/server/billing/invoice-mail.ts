@@ -1,13 +1,12 @@
 import { Resend } from "resend";
 import { formatUsd } from "@/server/billing/plans";
+import { details, emailFrom, escapeHtml, p, renderEmail } from "@/server/email/layout";
 
-function escapeHtml(value: string) {
-  return value
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
+/** "Dec 15, 2026" from a YYYY-MM-DD due date. */
+function formatDue(value: string) {
+  const date = new Date(`${value.slice(0, 10)}T00:00:00Z`);
+  if (Number.isNaN(date.getTime())) return value;
+  return new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" }).format(date);
 }
 
 export async function sendInvoiceEmail(input: {
@@ -24,8 +23,7 @@ export async function sendInvoiceEmail(input: {
   charged: boolean;
 }): Promise<{ ok: true } | { ok: false; message: string }> {
   const apiKey = process.env.RESEND_API_KEY?.trim();
-  const from =
-    process.env.RESEND_FROM?.trim() || "FullStack Studio Design <onboarding@resend.dev>";
+  const from = emailFrom();
   if (!apiKey) {
     return { ok: false, message: "Add RESEND_API_KEY before sending invoices by email." };
   }
@@ -44,39 +42,34 @@ export async function sendInvoiceEmail(input: {
     : payUrl
       ? `Review invoice ${escapeHtml(input.invoiceNumber)} and pay securely by card. No login needed.`
       : `Open your portal to review invoice ${escapeHtml(input.invoiceNumber)} and keep a card on file for future charges.`;
-  const dueLine = input.dueOn && !input.charged ? `Due ${escapeHtml(input.dueOn)}` : "";
-  const button = payUrl
-    ? `
-        <p style="margin:0 0 18px;">
-          <a href="${escapeHtml(payUrl)}" style="display:inline-block;background:#122314;color:#ffffff;text-decoration:none;font-weight:600;padding:12px 22px;border-radius:999px;">Pay invoice · ${amountLabel}</a>
-        </p>`
-    : "";
+  const dueLine = input.dueOn && !input.charged ? `Due ${formatDue(input.dueOn)}` : "";
 
   const resend = new Resend(apiKey);
   const { error } = await resend.emails.send({
     from,
     to: [input.to],
     subject,
-    html: `
-      <div style="font-family: ui-sans-serif, system-ui, sans-serif; line-height: 1.5; color: #122018;">
-        <p style="margin:0 0 12px;">${escapeHtml(headline)}</p>
-        <p style="margin:0 0 12px;"><strong>${escapeHtml(input.title)}</strong></p>
-        <p style="margin:0 0 12px;">
-          ${escapeHtml(input.invoiceNumber)} · ${kind} · ${amountLabel}
-        </p>
-        ${dueLine ? `<p style="margin:0 0 12px;">${dueLine}</p>` : ""}
-        <p style="margin:0 0 18px;">${bodyLine}</p>${button}
-        <p style="margin:0;">
-          <a href="${escapeHtml(input.portalUrl)}" style="color:#1f6b4a;">Open client portal</a>
-        </p>
-      </div>
-    `,
+    html: renderEmail({
+      preheader: input.charged ? `${amountLabel} charged for ${input.invoiceNumber}.` : `${input.invoiceNumber} · ${amountLabel}${dueLine ? ` · ${dueLine}` : ""}`,
+      eyebrow: input.charged ? "Payment received" : "Invoice",
+      title: headline,
+      body:
+        details([
+          ["Invoice", input.invoiceNumber],
+          ["For", input.title],
+          ["Billing", kind],
+          ["Amount", amountLabel],
+          ["Due", input.dueOn && !input.charged ? formatDue(input.dueOn) : null],
+        ]) + p(bodyLine),
+      action: payUrl ? { label: `Pay invoice · ${amountLabel}`, url: payUrl } : { label: "Open client portal", url: input.portalUrl },
+      secondary: payUrl ? { label: "Open client portal", url: input.portalUrl } : undefined,
+    }),
     text: [
       headline,
       input.title,
       `${input.invoiceNumber} · ${kind} · ${amountLabel}`,
       dueLine,
-      bodyLine.replace(/<[^>]+>/g, ""),
+      bodyLine.replace(/<[^>]+>/g, "").replace(/&amp;/g, "&"),
       payUrl ? `Pay invoice: ${payUrl}` : "",
       `Client portal: ${input.portalUrl}`,
     ]

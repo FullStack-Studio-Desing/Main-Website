@@ -1,12 +1,5 @@
 import { Resend } from "resend";
-
-function escapeHtml(value: string) {
-  return value
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
-}
+import { details, emailFrom, escapeHtml, list, p, quote, renderEmail, type EmailContent } from "@/server/email/layout";
 
 function excerpt(text: string, max = 300) {
   const trimmed = text.replace(/\s+/g, " ").trim();
@@ -43,7 +36,7 @@ function shouldSend(key: string) {
 async function sendMail(input: {
   to: string[];
   subject: string;
-  html: string;
+  email: EmailContent;
   text: string;
   cooldownKey: string;
 }): Promise<void> {
@@ -51,8 +44,6 @@ async function sendMail(input: {
   if (!shouldSend(input.cooldownKey)) return;
 
   const apiKey = process.env.RESEND_API_KEY?.trim();
-  const from =
-    process.env.RESEND_FROM?.trim() || "FullStack Studio Design <onboarding@resend.dev>";
   if (!apiKey) {
     console.warn("[ticket-mail] RESEND_API_KEY missing");
     return;
@@ -60,10 +51,10 @@ async function sendMail(input: {
 
   const resend = new Resend(apiKey);
   const { error } = await resend.emails.send({
-    from,
+    from: emailFrom(),
     to: input.to,
     subject: input.subject,
-    html: input.html,
+    html: renderEmail(input.email),
     text: input.text,
   });
   if (error) console.warn("[ticket-mail]", error.message);
@@ -80,11 +71,14 @@ export async function notifyStudioNewTicket(input: {
     to: supportInbox(),
     cooldownKey: `studio:new:${input.number}`,
     subject: `New ticket ${input.number} from ${input.companyName}: ${input.title}`,
-    html: `
-      <p><strong>${escapeHtml(input.companyName)}</strong> opened ${escapeHtml(input.number)}.</p>
-      <p>${escapeHtml(input.title)}</p>
-      <p style="white-space:pre-line">${escapeHtml(excerpt(input.description))}</p>
-      <p><a href="${escapeHtml(url)}">Open in CRM</a></p>`,
+    email: {
+      audience: "studio",
+      preheader: `${input.companyName}: ${input.title}`,
+      eyebrow: `New ticket · ${input.number}`,
+      title: input.title,
+      body: p(`<strong>${escapeHtml(input.companyName)}</strong> opened ${escapeHtml(input.number)}.`) + quote(excerpt(input.description)),
+      action: { label: "Open in CRM", url },
+    },
     text: `New ${input.number}: ${input.title}\n${excerpt(input.description)}\n${url}`,
   });
 }
@@ -99,10 +93,14 @@ export async function notifyStudioClientReply(input: {
     to: supportInbox(),
     cooldownKey: `studio:reply:${input.number}`,
     subject: `${input.companyName} replied on ${input.number}`,
-    html: `
-      <p>${escapeHtml(input.companyName)} replied on ${escapeHtml(input.number)}.</p>
-      <p style="white-space:pre-line">${escapeHtml(excerpt(input.body))}</p>
-      <p><a href="${escapeHtml(url)}">Open in CRM</a></p>`,
+    email: {
+      audience: "studio",
+      preheader: excerpt(input.body, 120),
+      eyebrow: `Client reply · ${input.number}`,
+      title: `${input.companyName} replied`,
+      body: quote(excerpt(input.body)),
+      action: { label: "Open in CRM", url },
+    },
     text: `${input.companyName} replied on ${input.number}\n${excerpt(input.body)}\n${url}`,
   });
 }
@@ -121,10 +119,15 @@ export async function notifyClientStudioReply(input: {
     to: input.to,
     cooldownKey: `client:reply:${input.number}`,
     subject: `The studio replied on ${input.number}${suffix}`,
-    html: `
-      <p>There is a new reply on ${escapeHtml(input.number)}${input.projectName ? ` (${escapeHtml(input.projectName)})` : ""}.</p>
-      <p style="white-space:pre-line">${escapeHtml(excerpt(input.body))}</p>
-      <p><a href="${escapeHtml(url)}">View ticket</a></p>`,
+    email: {
+      preheader: excerpt(input.body, 120),
+      eyebrow: `Support · ${input.number}${suffix}`,
+      title: "You have a new reply",
+      body:
+        p(`There is a new reply on ${escapeHtml(input.number)}${input.projectName ? ` (${escapeHtml(input.projectName)})` : ""}.`) +
+        quote(excerpt(input.body)),
+      action: { label: "View ticket", url },
+    },
     text: `Reply on ${input.number}\n${excerpt(input.body)}\n${url}`,
   });
 }
@@ -145,10 +148,17 @@ export async function notifyClientTicketReceived(input: {
     to: input.to,
     cooldownKey: `client:received:${input.number}`,
     subject: `We received ${input.number}: ${input.title}`,
-    html: `
-      <p>Thanks. We received ${escapeHtml(input.number)} and will reply in the portal.</p>
-      <p>${escapeHtml(input.title)}</p>
-      <p><a href="${escapeHtml(url)}">View ticket</a></p>`,
+    email: {
+      preheader: "We'll reply in the portal within one business day.",
+      eyebrow: `Support · ${input.number}`,
+      title: "We received your ticket",
+      body:
+        details([
+          ["Ticket", input.number],
+          ["Subject", input.title],
+        ]) + p("Thanks. We reply in the portal within one business day, and you'll get an email when we do."),
+      action: { label: "View ticket", url },
+    },
     text: `We received ${input.number}: ${input.title}\n${url}`,
   });
 }
@@ -164,13 +174,22 @@ export async function notifyClientStatusChange(input: {
     resolved: "This ticket is marked resolved. Reopen it from the portal within 14 days if you need more help.",
     closed: "This ticket is closed. Open a new ticket from the portal if you need anything else.",
   } as const;
+  const titles = {
+    awaiting_client: "We need your input",
+    resolved: "Your ticket is resolved",
+    closed: "Your ticket is closed",
+  } as const;
   await sendMail({
     to: input.to,
     cooldownKey: `client:status:${input.number}:${input.status}`,
     subject: `${input.number} · ${statusLabel[input.status]}`,
-    html: `
-      <p>${escapeHtml(input.number)}: ${escapeHtml(lines[input.status])}</p>
-      <p><a href="${escapeHtml(url)}">View ticket</a></p>`,
+    email: {
+      preheader: lines[input.status],
+      eyebrow: `Support · ${input.number}`,
+      title: titles[input.status],
+      body: p(escapeHtml(lines[input.status])),
+      action: { label: input.status === "awaiting_client" ? "Reply in the portal" : "View ticket", url },
+    },
     text: `${input.number}: ${lines[input.status]}\n${url}`,
   });
 }
@@ -184,9 +203,14 @@ export async function notifyStudioClientResolved(input: {
     to: supportInbox(),
     cooldownKey: `studio:resolved:${input.number}`,
     subject: `${input.companyName} resolved ${input.number}`,
-    html: `
-      <p>${escapeHtml(input.companyName)} marked ${escapeHtml(input.number)} resolved.</p>
-      <p><a href="${escapeHtml(url)}">Open in CRM</a></p>`,
+    email: {
+      audience: "studio",
+      preheader: `${input.companyName} marked ${input.number} resolved.`,
+      eyebrow: `Resolved · ${input.number}`,
+      title: `${input.companyName} resolved a ticket`,
+      body: p(`${escapeHtml(input.companyName)} marked ${escapeHtml(input.number)} resolved.`),
+      action: { label: "Open in CRM", url },
+    },
     text: `${input.companyName} resolved ${input.number}\n${url}`,
   });
 }
@@ -200,9 +224,14 @@ export async function notifyStudioClientReopened(input: {
     to: supportInbox(),
     cooldownKey: `studio:reopened:${input.number}`,
     subject: `${input.companyName} reopened ${input.number}`,
-    html: `
-      <p>${escapeHtml(input.companyName)} reopened ${escapeHtml(input.number)}.</p>
-      <p><a href="${escapeHtml(url)}">Open in CRM</a></p>`,
+    email: {
+      audience: "studio",
+      preheader: `${input.companyName} reopened ${input.number}.`,
+      eyebrow: `Reopened · ${input.number}`,
+      title: `${input.companyName} reopened a ticket`,
+      body: p(`${escapeHtml(input.companyName)} reopened ${escapeHtml(input.number)}.`),
+      action: { label: "Open in CRM", url },
+    },
     text: `${input.companyName} reopened ${input.number}\n${url}`,
   });
 }
@@ -238,10 +267,14 @@ export async function notifyStudioProjectActivity(input: {
     to: supportInbox(),
     cooldownKey: `studio:project:${input.cooldownKey}`,
     subject: `${company} ${input.summary} on ${project}`,
-    html: `
-      <p><strong>${escapeHtml(company)}</strong> ${escapeHtml(input.summary)} on ${escapeHtml(project)}.</p>
-      ${body ? `<p style="white-space:pre-line">${escapeHtml(body)}</p>` : ""}
-      <p><a href="${escapeHtml(url)}">Open in CRM</a></p>`,
+    email: {
+      audience: "studio",
+      preheader: `${company} ${input.summary} on ${project}.`,
+      eyebrow: `Project · ${project}`,
+      title: `${company} ${input.summary}`,
+      body: p(`<strong>${escapeHtml(company)}</strong> ${escapeHtml(input.summary)} on ${escapeHtml(project)}.`) + (body ? quote(body) : ""),
+      action: { label: "Open in CRM", url },
+    },
     text: `${company} ${input.summary} on ${project}\n${body}\n${url}`,
   });
 }
@@ -273,13 +306,18 @@ export async function notifyStudioMeetingRequest(input: {
     to: supportInbox(),
     cooldownKey: `studio:meeting:${input.companyName}:${input.title}`,
     subject: `${input.companyName} requested a meeting: ${input.title}`,
-    html: `
-      <p><strong>${escapeHtml(input.requester)}</strong> at ${escapeHtml(input.companyName)} requested a ${input.durationMinutes}-minute meeting.</p>
-      <p>${escapeHtml(input.title)}</p>
-      ${input.description ? `<p style="white-space:pre-line">${escapeHtml(excerpt(input.description))}</p>` : ""}
-      <p>Times that work for them:</p>
-      <ul>${slots.map((slot) => `<li>${escapeHtml(slot)}</li>`).join("")}</ul>
-      <p><a href="${escapeHtml(url)}">Approve or decline in the CRM</a></p>`,
+    email: {
+      audience: "studio",
+      preheader: `${input.requester} at ${input.companyName} wants ${input.durationMinutes} minutes.`,
+      eyebrow: "Meeting request",
+      title: input.title,
+      body:
+        p(`<strong>${escapeHtml(input.requester)}</strong> at ${escapeHtml(input.companyName)} requested a ${input.durationMinutes}-minute meeting.`) +
+        (input.description ? quote(excerpt(input.description)) : "") +
+        p("Times that work for them:") +
+        list(slots),
+      action: { label: "Approve or decline in the CRM", url },
+    },
     text: `${input.companyName} requested a meeting: ${input.title}\n${slots.join("\n")}\n${url}`,
   });
 }
@@ -298,18 +336,34 @@ export async function notifyClientMeetingDecision(input: {
   const subject = input.approved
     ? `Meeting confirmed: ${input.title} · ${when}`
     : `Meeting request update: ${input.title}`;
-  const body = input.approved
-    ? `<p>Your meeting <strong>${escapeHtml(input.title)}</strong> is confirmed for ${escapeHtml(when)}.</p>
-       ${input.meetLink ? `<p><a href="${escapeHtml(input.meetLink)}">Join with Google Meet</a></p>` : ""}
-       <p>A calendar invite is on its way.</p>`
-    : `<p>We couldn't make <strong>${escapeHtml(input.title)}</strong> work at the times you suggested.</p>
-       ${input.reason ? `<p style="white-space:pre-line">${escapeHtml(excerpt(input.reason))}</p>` : ""}
-       <p>You can send a new request with other times from your portal.</p>`;
+  const email: EmailContent = input.approved
+    ? {
+        preheader: `${input.title} · ${when}`,
+        eyebrow: "Meeting confirmed",
+        title: "You're on the calendar",
+        body:
+          details([
+            ["Meeting", input.title],
+            ["When", when],
+          ]) + p("A calendar invite is on its way."),
+        action: input.meetLink ? { label: "Join with Google Meet", url: input.meetLink } : { label: "Open your meetings", url },
+        secondary: input.meetLink ? { label: "Open your meetings", url } : undefined,
+      }
+    : {
+        preheader: `We couldn't make ${input.title} work at those times.`,
+        eyebrow: "Meeting request",
+        title: "Let's find another time",
+        body:
+          p(`We couldn't make <strong>${escapeHtml(input.title)}</strong> work at the times you suggested.`) +
+          (input.reason ? quote(excerpt(input.reason)) : "") +
+          p("You can send a new request with other times from your portal."),
+        action: { label: "Suggest new times", url },
+      };
   await sendMail({
     to: input.to,
     cooldownKey: `client:meeting:${input.title}:${input.approved}:${input.start ?? ""}`,
     subject,
-    html: `${body}<p><a href="${escapeHtml(url)}">Open your meetings</a></p>`,
+    email,
     text: `${subject}\n${input.meetLink ?? ""}\n${input.reason ?? ""}\n${url}`,
   });
 }
