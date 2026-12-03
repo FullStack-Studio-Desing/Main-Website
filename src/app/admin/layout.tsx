@@ -5,6 +5,8 @@ import { Toaster } from "@/components/ui/sonner";
 import { ticketCounts } from "@/lib/portal/ticket-queries";
 import { requireAdmin } from "@/lib/portal/session";
 import { countPendingMeetingRequests } from "@/lib/portal/meeting-queries";
+import { loadAdminInbox } from "@/lib/portal/notification-queries";
+import { AdminNotificationsProvider } from "@/components/studio/NotificationBell";
 
 export const metadata: Metadata = {
   title: "CRM · FullStack Studio",
@@ -26,6 +28,7 @@ const nav: StudioNavItem[] = [
     // Invoice detail pages and the old invoices route belong to this section.
     match: ["/admin/invoices"],
   },
+  { href: "/admin/notifications", label: "Notifications", icon: "bell" },
   { href: "/admin/config", label: "Config", icon: "config" },
 ];
 
@@ -39,20 +42,28 @@ export default async function AdminLayout({
 
   let supportBadge: number | undefined;
   let meetingBadge = 0;
+  let inbox: Awaited<ReturnType<typeof loadAdminInbox>> = { items: [], unread: 0 };
   if (session.kind === "ready") {
-    const [counts, meetings] = await Promise.all([ticketCounts({}), countPendingMeetingRequests()]);
+    const [counts, meetings, notifications] = await Promise.all([
+      ticketCounts({}),
+      countPendingMeetingRequests(),
+      loadAdminInbox(session.userId),
+    ]);
     if (counts.ok) supportBadge = counts.data.adminInbox;
     meetingBadge = meetings;
+    inbox = notifications;
   }
 
   const navItems = nav.map((item) => {
     if (item.href === "/admin/tickets" && supportBadge && supportBadge > 0) return { ...item, badge: supportBadge };
     // Pending meeting requests wait on the dashboard.
     if (item.href === "/admin" && meetingBadge > 0) return { ...item, badge: meetingBadge };
+    if (item.href === "/admin/notifications" && inbox.unread > 0) return { ...item, badge: inbox.unread };
     return item;
   });
 
   return (
+    <AdminNotificationsProvider initial={inbox}>
     <StudioShell
       homeHref="/admin"
       pathname={pathname}
@@ -60,9 +71,11 @@ export default async function AdminLayout({
       preview={session.kind === "unconfigured"}
       nav={navItems}
       wide
+      bell
     >
       {children}
       <Toaster position="top-right" />
     </StudioShell>
+    </AdminNotificationsProvider>
   );
 }
