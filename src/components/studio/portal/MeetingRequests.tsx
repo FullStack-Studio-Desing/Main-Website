@@ -50,6 +50,11 @@ export function RequestMeetingDialog() {
   const timeZone = useMemo(() => Intl.DateTimeFormat().resolvedOptions().timeZone, []);
   const minValue = useMemo(() => localInputValue(new Date(Date.now() + 60 * 60 * 1000)), []);
 
+  // The overview's "Strategy call" card links here with #request.
+  useEffect(() => {
+    if (window.location.hash === "#request") setOpen(true);
+  }, []);
+
   useEffect(() => {
     if (!state?.notice) return;
     toast.success(state.notice);

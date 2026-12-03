@@ -1,28 +1,27 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { FileText, FolderKanban, LifeBuoy, Plus, Users, Wallet } from "lucide-react";
+import { CreditCard, FileText, FolderKanban, FolderPlus, LifeBuoy, Plus, Wallet } from "lucide-react";
 import { Blocked, PreviewNote, QueryError } from "@/components/studio/Blocked";
 import {
   GoogleCalendarCard,
   type CalendarCardState,
 } from "@/components/studio/GoogleCalendarCard";
+import { ListCard, StatusBadge, ToneBadge, ToneIcon, isOverdue } from "@/components/studio/ui";
+import { MiniBars } from "@/components/studio/Charts";
 import {
-  EmptyState,
-  PageIntro,
-  SectionCard,
-  StatCard,
-  StatusBadge,
-  isOverdue,
-} from "@/components/studio/ui";
-import { Button } from "@/components/ui/button";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+  ActionCard,
+  BandPill,
+  BigNumber,
+  HeroRow,
+  HeroShell,
+  HeroTitle,
+  HomeBand,
+  ListRow,
+  MiniMetric,
+  plural,
+  type ActionTone,
+} from "@/components/studio/home";
+import { statusTone } from "@/components/studio/portal/tones";
 import { formatDate, formatUsd, todayISO } from "@/lib/portal/format";
 import { listClients, listInvoices, listPayments, listProjects } from "@/lib/portal/queries";
 import {
@@ -108,8 +107,9 @@ export default async function AdminOverviewPage({ searchParams }: PageProps) {
         <>
           <Blocked session={session} />
           <PreviewNote />
-          <div className="mt-12">
+          <div className="mt-6">
             <Overview
+              adminName="Diego"
               stats={sample.stats}
               clients={sample.clients}
               payments={samplePayments()}
@@ -163,6 +163,7 @@ export default async function AdminOverviewPage({ searchParams }: PageProps) {
 
   return (
     <Overview
+      adminName={session.profile.full_name}
       stats={clientsResult.data.stats}
       clients={clientsResult.data.clients}
       payments={paymentsResult.data}
@@ -253,7 +254,9 @@ function Overview({
   calendarMonthKey,
   calendarWeekKey,
   calendarView = "week",
+  adminName,
 }: {
+  adminName?: string | null;
   stats: DirectoryStats;
   clients: ClientListItem[];
   payments: PaymentListItem[];
@@ -289,66 +292,157 @@ function Overview({
     )
     .sort((a, b) => a.due_on!.localeCompare(b.due_on!));
 
-  return (
-    <div className="space-y-6">
-      <PageIntro
-        title="Dashboard"
-        lede="Clients, money in, and work due — at a glance."
-        action={
-          <>
-            <Button asChild variant="outline">
-              <Link href="/admin/projects#new">New project</Link>
-            </Button>
-            <Button asChild>
-              <Link href="/admin/clients/new">
-                <Plus />
-                Add client
-              </Link>
-            </Button>
-          </>
-        }
-      />
+  const overdueProjects = dueSoon.filter((project) => isOverdue(project, today));
+  const lateInvoices = unpaid.filter((invoice) => invoice.due_on && invoice.due_on < today);
+  const needsReply = openTickets.filter((ticket) => ticket.status === "awaiting_studio");
+  const firstName = adminName?.trim().split(/\s+/)[0] || "there";
 
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-5">
-        <StatCard
-          label="Active clients"
-          value={stats.active}
-          hint={`${clients.length} total`}
-          icon={<Users />}
-        />
-        <StatCard
-          label={`Collected in ${stats.monthLabel}`}
-          value={formatUsd(stats.collected)}
-          hint="Paid payments this month"
-          icon={<Wallet />}
-        />
-        <StatCard
-          label="Outstanding"
-          value={invoicesPending ? "—" : formatUsd(outstanding)}
-          hint={
-            invoicesPending
-              ? "Invoices table not installed"
-              : `${unpaid.length} unpaid invoice${unpaid.length === 1 ? "" : "s"}`
+  const actions: { id: string; tone: ActionTone; title: string; detail: string; cta: string; href: string }[] = [];
+  if (!ticketsPending && ticketAwaitingStudio > 0) {
+    const oldest = needsReply[0];
+    actions.push({
+      id: "tickets",
+      tone: oldest && ticketWaitingLabel(oldest.last_message_at).includes("day") ? "urgent" : "action",
+      title: `${plural(ticketAwaitingStudio, "ticket")} need${ticketAwaitingStudio === 1 ? "s" : ""} a reply`,
+      detail: oldest
+        ? `Oldest: ${oldest.title}${oldest.company_name ? ` · ${oldest.company_name}` : ""} · ${ticketWaitingLabel(oldest.last_message_at)}`
+        : "Clients are waiting on the studio.",
+      cta: oldest && ticketAwaitingStudio === 1 ? `Reply to ${oldest.number}` : "Open the inbox",
+      href: oldest && ticketAwaitingStudio === 1 ? `/admin/tickets/${oldest.number}` : "/admin/tickets",
+    });
+  }
+  if (meetingRequests.length > 0) {
+    actions.push({
+      id: "meetings",
+      tone: "action",
+      title: `${plural(meetingRequests.length, "meeting request")} to answer`,
+      detail: `${meetingRequests[0].title} · ${meetingRequests[0].requester_name ?? meetingRequests[0].requester_email}`,
+      cta: "Approve or decline",
+      href: "#meeting-requests",
+    });
+  }
+  if (lateInvoices.length > 0) {
+    actions.push({
+      id: "invoices",
+      tone: "urgent",
+      title: `${plural(lateInvoices.length, "invoice")} past due`,
+      detail: `${formatUsd(lateInvoices.reduce((sum, invoice) => sum + invoice.amount, 0))} · oldest from ${lateInvoices[0].company_name}`,
+      cta: "Follow up",
+      href: "/admin/payments#invoices",
+    });
+  }
+  if (overdueProjects.length > 0) {
+    actions.push({
+      id: "projects",
+      tone: "urgent",
+      title: `${plural(overdueProjects.length, "project")} past due`,
+      detail: overdueProjects.map((project) => project.name).join(", "),
+      cta: overdueProjects.length === 1 ? `Open ${overdueProjects[0].name}` : "Review projects",
+      href: overdueProjects.length === 1 ? `/admin/projects/${overdueProjects[0].id}` : "/admin/projects",
+    });
+  }
+
+  return (
+    <div className="space-y-4 pb-4">
+      <div>
+        <HomeBand
+          greeting={`Hey ${firstName},`}
+          headline={
+            actions.length
+              ? `${plural(actions.length, "thing")} need${actions.length === 1 ? "s" : ""} you`
+              : "You are all set"
           }
-          icon={<FileText />}
-        />
-        <StatCard
-          label="Active projects"
-          value={projectsPending ? "—" : activeProjects.length}
-          hint={projectsPending ? "Projects table not installed" : `${planningCount} in planning`}
-          icon={<FolderKanban />}
-        />
-        <StatCard
-          label="Open tickets"
-          value={ticketsPending ? "—" : ticketInbox}
-          hint={
-            ticketsPending
-              ? "Support tickets not installed"
-              : `${ticketAwaitingStudio} need a repl${ticketAwaitingStudio === 1 ? "y" : "ies"}`
+          subtitle={`${plural(stats.active, "active client")} · ${formatUsd(stats.collected)} collected in ${stats.monthLabel}`}
+          actions={
+            <>
+              <BandPill href="/admin/projects#new" icon={<FolderPlus />} label="New project" />
+              <BandPill href="/admin/clients/new" icon={<Plus />} label="Add client" />
+            </>
           }
-          icon={<LifeBuoy />}
         />
+
+        <HeroRow>
+          <HeroShell href="/admin/payments">
+            <HeroTitle icon={Wallet} tone="emerald" title="Revenue." />
+            <BigNumber value={formatUsd(stats.collected).replace(/\.00$/, "")} unit={`in ${stats.monthLabel}`} />
+            <MiniBars data={monthlyCollected(payments, today)} color="#10b981" height={44} />
+            <div className="flex justify-between gap-3">
+              <MiniMetric label="Outstanding" value={invoicesPending ? "—" : formatUsd(outstanding).replace(/\.00$/, "")} />
+              <MiniMetric label="Unpaid" value={invoicesPending ? "—" : String(unpaid.length)} />
+              <MiniMetric label="Clients" value={`${stats.active} / ${clients.length}`} />
+            </div>
+          </HeroShell>
+
+          <HeroShell href="/admin/tickets">
+            <HeroTitle
+              icon={LifeBuoy}
+              tone="violet"
+              title="Support inbox."
+              right={
+                ticketsPending ? null : (
+                  <ToneBadge
+                    tone={ticketAwaitingStudio ? "amber" : "emerald"}
+                    label={ticketAwaitingStudio ? "Your move" : "All answered"}
+                  />
+                )
+              }
+            />
+            <BigNumber value={ticketsPending ? "—" : String(ticketInbox)} unit="open" />
+            <p className={cn("text-sm font-bold", ticketAwaitingStudio ? "text-amber-600 dark:text-amber-400" : "text-emerald-600 dark:text-emerald-400")}>
+              {ticketsPending
+                ? "Support tickets not installed"
+                : ticketAwaitingStudio
+                  ? `${plural(ticketAwaitingStudio, "client")} waiting on a reply`
+                  : "Nobody is waiting on the studio"}
+            </p>
+            <div className="flex justify-between gap-3">
+              <MiniMetric label="Need a reply" value={ticketsPending ? "—" : String(ticketAwaitingStudio)} />
+              <MiniMetric label="Not started" value={ticketsPending ? "—" : String(Math.max(0, ticketInbox - ticketAwaitingStudio))} />
+              <MiniMetric
+                label="Oldest wait"
+                value={needsReply[0] ? ticketWaitingLabel(needsReply[0].last_message_at) : "—"}
+              />
+            </div>
+          </HeroShell>
+
+          <HeroShell href="/admin/projects">
+            <HeroTitle
+              icon={FolderKanban}
+              tone={overdueProjects.length ? "rose" : "sky"}
+              title="Projects."
+              right={overdueProjects.length ? <ToneBadge tone="rose" label={`${overdueProjects.length} late`} /> : null}
+            />
+            <BigNumber value={projectsPending ? "—" : String(activeProjects.length)} unit="active" />
+            <p className={cn("text-sm font-bold", overdueProjects.length ? "text-destructive" : "text-sky-600 dark:text-sky-400")}>
+              {projectsPending
+                ? "Projects table not installed"
+                : dueSoon[0]
+                  ? `${dueSoon[0].name}: ${dueLabel(daysBetween(today, dueSoon[0].due_on!)).toLowerCase()}`
+                  : `Nothing due in the next ${DUE_SOON_DAYS} days`}
+            </p>
+            <div className="flex justify-between gap-3">
+              <MiniMetric label="Planning" value={projectsPending ? "—" : String(planningCount)} />
+              <MiniMetric label={`Due in ${DUE_SOON_DAYS}d`} value={projectsPending ? "—" : String(dueSoon.length - overdueProjects.length)} />
+              <MiniMetric label="Overdue" value={projectsPending ? "—" : String(overdueProjects.length)} />
+            </div>
+          </HeroShell>
+        </HeroRow>
       </div>
+
+      {actions.length ? (
+        <div
+          className={cn(
+            "grid gap-3",
+            actions.length > 1 && "md:grid-cols-2",
+            actions.length === 3 && "xl:grid-cols-3",
+            actions.length === 4 && "xl:grid-cols-4",
+          )}
+        >
+          {actions.map((item) => (
+            <ActionCard key={item.id} tone={item.tone} title={item.title} detail={item.detail} cta={item.cta} href={item.href} />
+          ))}
+        </div>
+      ) : null}
 
       <MeetingRequestsCard requests={meetingRequests} />
 
@@ -360,228 +454,162 @@ function Overview({
         view={calendarView}
       />
 
-      <div className="grid gap-6 lg:grid-cols-2">
-        <SectionCard
-          title="Recent payments"
-          description="Latest money in across every client."
-          action={<ViewAll href="/admin/payments#history" />}
-          contentClassName="px-0 pb-2"
-        >
-          {recentPayments.length === 0 ? (
-            <div className="px-6 pb-4">
-              <EmptyState icon={<Wallet />} title="No payments yet" />
-            </div>
-          ) : (
-            <Table>
-              <TableBody>
-                {recentPayments.map((payment) => (
-                  <TableRow key={payment.id}>
-                    <TableCell className="pl-6">
-                      <Link
-                        href={`/admin/clients/${payment.client_id}#payments`}
-                        className="font-medium hover:underline"
-                      >
-                        {payment.company_name}
-                      </Link>
-                      <span className="block text-xs text-muted-foreground">
-                        {payment.paid_on ? formatDate(payment.paid_on) : "No date"}
-                        {payment.period_label ? ` · ${payment.period_label}` : ""}
-                      </span>
-                    </TableCell>
-                    <TableCell>
-                      <StatusBadge status={payment.status} />
-                    </TableCell>
-                    <TableCell className="pr-6 text-right font-medium tabular-nums">
-                      {formatUsd(payment.amount)}
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          )}
-        </SectionCard>
-
-        <SectionCard
-          title="Open tickets"
-          description="Open inbox across every client. Waiting on studio first."
-          action={<ViewAll href="/admin/tickets" />}
-          contentClassName="px-0 pb-2"
-        >
+      <div className="grid items-start gap-4 lg:grid-cols-2">
+        <ListCard title="Open tickets" href="/admin/tickets">
           {ticketsPending ? (
-            <p className="px-6 pb-4 text-sm text-muted-foreground">
+            <p className="px-5 pb-5 text-sm text-muted-foreground">
               Run the support tickets migration in Supabase to enable the inbox.
             </p>
           ) : openTickets.length === 0 ? (
-            <div className="px-6 pb-4">
-              <EmptyState icon={<LifeBuoy />} title="Inbox is clear" />
-            </div>
+            <ListEmpty>Inbox is clear.</ListEmpty>
           ) : (
-            <Table>
-              <TableBody>
-                {openTickets.slice(0, 6).map((ticket) => {
-                  const waiting = ticket.status === "awaiting_studio";
-                  const waitLabel = waiting
-                    ? ticketWaitingLabel(ticket.last_message_at)
-                    : formatDate(ticket.last_message_at.slice(0, 10));
-                  return (
-                    <TableRow key={ticket.id}>
-                      <TableCell className="pl-6">
-                        <Link
-                          href={`/admin/tickets/${ticket.number}`}
-                          className="font-medium hover:underline"
-                        >
-                          {ticket.title}
-                        </Link>
-                        <span className="mt-0.5 block font-mono text-xs text-muted-foreground">
-                          {ticket.number}
-                          {ticket.company_name ? ` · ${ticket.company_name}` : ""}
-                        </span>
-                      </TableCell>
-                      <TableCell
-                        className={cn(
-                          "whitespace-nowrap text-xs",
-                          waiting && waitLabel.includes("day")
-                            ? "font-medium text-destructive"
-                            : "text-muted-foreground",
-                        )}
-                      >
-                        {waitLabel}
-                      </TableCell>
-                      <TableCell className="pr-6 text-right">
-                        <StatusBadge status={ticket.status} />
-                      </TableCell>
-                    </TableRow>
-                  );
-                })}
-              </TableBody>
-            </Table>
+            <ul className="pb-2">
+              {openTickets.slice(0, 6).map((ticket) => {
+                const waiting = ticket.status === "awaiting_studio";
+                const waitLabel = waiting
+                  ? ticketWaitingLabel(ticket.last_message_at)
+                  : formatDate(ticket.last_message_at.slice(0, 10));
+                return (
+                  <li key={ticket.id}>
+                    <ListRow
+                      href={`/admin/tickets/${ticket.number}`}
+                      leading={<ToneIcon icon={<LifeBuoy />} tone={waiting ? "violet" : "slate"} />}
+                      title={ticket.title}
+                      detail={`${ticket.number}${ticket.company_name ? ` · ${ticket.company_name}` : ""}`}
+                      trailing={
+                        <>
+                          <StatusBadge status={ticket.status} />
+                          <span
+                            className={cn(
+                              "text-xs",
+                              waiting && waitLabel.includes("day") ? "font-semibold text-destructive" : "text-muted-foreground",
+                            )}
+                          >
+                            {waitLabel}
+                          </span>
+                        </>
+                      }
+                    />
+                  </li>
+                );
+              })}
+            </ul>
           )}
-        </SectionCard>
+        </ListCard>
 
-        <SectionCard
-          title="Unpaid invoices"
-          description="Sent or failed, oldest due date first."
-          action={<ViewAll href="/admin/payments#invoices" />}
-          contentClassName="px-0 pb-2"
-        >
+        <ListCard title="Recent payments" href="/admin/payments#history">
+          {recentPayments.length === 0 ? (
+            <ListEmpty>No payments yet.</ListEmpty>
+          ) : (
+            <ul className="pb-2">
+              {recentPayments.map((payment) => (
+                <li key={payment.id}>
+                  <ListRow
+                    href={`/admin/clients/${payment.client_id}#payments`}
+                    leading={<ToneIcon icon={<CreditCard />} tone={statusTone[payment.status] ?? "slate"} />}
+                    title={payment.company_name}
+                    detail={`${payment.paid_on ? formatDate(payment.paid_on) : "No date"}${payment.period_label ? ` · ${payment.period_label}` : ""}`}
+                    trailing={
+                      <>
+                        <span className="text-sm font-semibold tabular-nums">{formatUsd(payment.amount)}</span>
+                        <StatusBadge status={payment.status} />
+                      </>
+                    }
+                  />
+                </li>
+              ))}
+            </ul>
+          )}
+        </ListCard>
+
+        <ListCard title="Unpaid invoices" href="/admin/payments#invoices">
           {invoicesPending ? (
-            <p className="px-6 pb-4 text-sm text-muted-foreground">
+            <p className="px-5 pb-5 text-sm text-muted-foreground">
               Run the billing migration in Supabase to enable invoices.
             </p>
           ) : unpaid.length === 0 ? (
-            <div className="px-6 pb-4">
-              <EmptyState icon={<FileText />} title="Nothing outstanding" />
-            </div>
+            <ListEmpty>Nothing outstanding.</ListEmpty>
           ) : (
-            <Table>
-              <TableBody>
-                {unpaid.slice(0, 6).map((invoice) => {
-                  const late = Boolean(invoice.due_on && invoice.due_on < today);
-                  return (
-                    <TableRow key={invoice.id}>
-                      <TableCell className="pl-6">
-                        <Link
-                          href={`/admin/clients/${invoice.client_id}#invoices`}
-                          className="font-medium hover:underline"
-                        >
-                          {invoice.company_name}
-                        </Link>
-                        <span className="block text-xs text-muted-foreground">
-                          {invoice.number}
-                        </span>
-                      </TableCell>
-                      <TableCell
-                        className={cn(
-                          "whitespace-nowrap text-xs",
-                          late ? "font-medium text-destructive" : "text-muted-foreground"
-                        )}
-                      >
-                        {invoice.due_on ? `Due ${formatDate(invoice.due_on)}` : "No due date"}
-                      </TableCell>
-                      <TableCell className="pr-6 text-right font-medium tabular-nums">
-                        {formatUsd(invoice.amount)}
-                      </TableCell>
-                    </TableRow>
-                  );
-                })}
-              </TableBody>
-            </Table>
-          )}
-        </SectionCard>
-      </div>
-
-      <SectionCard
-        title="Projects due soon"
-        description={`Open projects due in the next ${DUE_SOON_DAYS} days, plus anything overdue.`}
-        action={<ViewAll href="/admin/projects" />}
-        contentClassName="px-0 pb-2"
-      >
-        {projectsPending ? (
-          <p className="px-6 pb-4 text-sm text-muted-foreground">
-            Run the CRM projects migration in Supabase to enable projects.
-          </p>
-        ) : dueSoon.length === 0 ? (
-          <div className="px-6 pb-4">
-            <EmptyState icon={<FolderKanban />} title="Nothing due in the next two weeks" />
-          </div>
-        ) : (
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead className="pl-6">Project</TableHead>
-                <TableHead className="hidden sm:table-cell">Client</TableHead>
-                <TableHead>Due</TableHead>
-                <TableHead className="pr-6 text-right">Status</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {dueSoon.slice(0, 8).map((project) => {
-                const overdue = isOverdue(project, today);
+            <ul className="pb-2">
+              {unpaid.slice(0, 6).map((invoice) => {
+                const late = Boolean(invoice.due_on && invoice.due_on < today);
                 return (
-                  <TableRow key={project.id}>
-                    <TableCell className="pl-6">
-                      <Link
-                        href={`/admin/projects/${project.id}`}
-                        className="font-medium hover:underline"
-                      >
-                        {project.name}
-                      </Link>
-                      <span className="block text-xs text-muted-foreground sm:hidden">
-                        {project.company_name}
-                      </span>
-                    </TableCell>
-                    <TableCell className="hidden text-muted-foreground sm:table-cell">
-                      {project.company_name}
-                    </TableCell>
-                    <TableCell
-                      className={cn(
-                        "whitespace-nowrap",
-                        overdue ? "font-medium text-destructive" : "text-muted-foreground"
-                      )}
-                    >
-                      {formatDate(project.due_on)}
-                      <span className="block text-xs font-normal">
-                        {dueLabel(daysBetween(today, project.due_on!))}
-                      </span>
-                    </TableCell>
-                    <TableCell className="pr-6 text-right">
-                      <StatusBadge status={project.status} />
-                    </TableCell>
-                  </TableRow>
+                  <li key={invoice.id}>
+                    <ListRow
+                      href={`/admin/invoices/${invoice.id}`}
+                      leading={<ToneIcon icon={<FileText />} tone={late ? "rose" : "amber"} />}
+                      title={invoice.company_name}
+                      detail={invoice.number}
+                      trailing={
+                        <>
+                          <span className="text-sm font-semibold tabular-nums">{formatUsd(invoice.amount)}</span>
+                          <span className={cn("text-xs", late ? "font-semibold text-destructive" : "text-muted-foreground")}>
+                            {invoice.due_on ? `Due ${formatDate(invoice.due_on)}` : "No due date"}
+                          </span>
+                        </>
+                      }
+                    />
+                  </li>
                 );
               })}
-            </TableBody>
-          </Table>
-        )}
-      </SectionCard>
+            </ul>
+          )}
+        </ListCard>
+
+        <ListCard title="Projects due soon" href="/admin/projects">
+          {projectsPending ? (
+            <p className="px-5 pb-5 text-sm text-muted-foreground">
+              Run the CRM projects migration in Supabase to enable projects.
+            </p>
+          ) : dueSoon.length === 0 ? (
+            <ListEmpty>Nothing due in the next two weeks.</ListEmpty>
+          ) : (
+            <ul className="pb-2">
+              {dueSoon.slice(0, 6).map((project) => {
+                const overdue = isOverdue(project, today);
+                return (
+                  <li key={project.id}>
+                    <ListRow
+                      href={`/admin/projects/${project.id}`}
+                      leading={<ToneIcon icon={<FolderKanban />} tone={overdue ? "rose" : statusTone[project.status] ?? "slate"} />}
+                      title={project.name}
+                      detail={project.company_name}
+                      trailing={
+                        <>
+                          <StatusBadge status={project.status} />
+                          <span className={cn("text-xs", overdue ? "font-semibold text-destructive" : "text-muted-foreground")}>
+                            {dueLabel(daysBetween(today, project.due_on!))}
+                          </span>
+                        </>
+                      }
+                    />
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </ListCard>
+      </div>
     </div>
   );
 }
 
-function ViewAll({ href }: { href: string }) {
-  return (
-    <Button asChild variant="ghost" size="sm">
-      <Link href={href}>View all</Link>
-    </Button>
-  );
+function ListEmpty({ children }: { children: string }) {
+  return <p className="px-5 pb-5 pt-1 text-sm text-muted-foreground">{children}</p>;
+}
+
+/** Paid totals for the last six months, oldest first, for the revenue bars. */
+function monthlyCollected(payments: PaymentListItem[], today: string) {
+  const [year, month] = today.split("-").map(Number);
+  const keys = Array.from({ length: 6 }, (_, i) => {
+    const date = new Date(Date.UTC(year, month - 1 - (5 - i), 1));
+    return date.toISOString().slice(0, 7);
+  });
+  const totals = new Map(keys.map((key) => [key, 0]));
+  for (const payment of payments) {
+    if (payment.status !== "paid" && payment.status !== "partially_refunded") continue;
+    const key = (payment.paid_on ?? payment.created_at).slice(0, 7);
+    if (totals.has(key)) totals.set(key, totals.get(key)! + payment.amount - (payment.refunded_amount ?? 0));
+  }
+  return keys.map((key) => totals.get(key)!);
 }

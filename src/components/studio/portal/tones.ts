@@ -93,3 +93,56 @@ const roleTone: Record<string, Tone> = {
 export function roleChip(role: string) {
   return toneChip[roleTone[role] ?? "slate"];
 }
+
+/** Solid dot / bar color for a tone. */
+export const toneSolid = toneBar;
+
+/** Icon or text color for a tone. */
+export const toneTextClass = toneText;
+
+/** Colored status pill: 10% fill, 30% border, strong text (same as the client app). */
+export const tonePill: Record<Tone, string> = {
+  emerald: "border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300",
+  sky: "border-sky-500/30 bg-sky-500/10 text-sky-700 dark:text-sky-300",
+  amber: "border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300",
+  rose: "border-rose-500/30 bg-rose-500/10 text-rose-700 dark:text-rose-300",
+  violet: "border-violet-500/30 bg-violet-500/10 text-violet-700 dark:text-violet-300",
+  slate: "border-slate-400/30 bg-slate-500/10 text-slate-700 dark:text-slate-300",
+};
+
+/**
+ * Status colors from the client app: amber = someone's move or money to collect,
+ * sky = being built, violet = getting started or with the studio, rose = stuck,
+ * emerald = done or paid, slate = closed out.
+ */
+export const statusTone: Record<string, Tone> = {
+  // Clients, projects, reports
+  active: "sky",
+  planning: "violet",
+  paused: "amber",
+  completed: "emerald",
+  cancelled: "slate",
+  archived: "slate",
+  published: "emerald",
+  // Tickets
+  open: "slate",
+  awaiting_studio: "violet",
+  awaiting_client: "amber",
+  in_progress: "sky",
+  blocked: "rose",
+  resolved: "emerald",
+  closed: "slate",
+  // Invoices and payments
+  sent: "amber",
+  pending: "amber",
+  overdue: "rose",
+  failed: "rose",
+  paid: "emerald",
+  refunded: "violet",
+  partially_refunded: "violet",
+  draft: "slate",
+  void: "slate",
+  // Tasks
+  todo: "slate",
+  done: "emerald",
+};

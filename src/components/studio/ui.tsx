@@ -14,7 +14,14 @@ import { Label } from "@/components/ui/label";
 import { todayISO } from "@/lib/portal/format";
 import type { ProjectRecord } from "@/lib/portal/types";
 import { cn } from "@/lib/utils";
-import { toneAccent, toneChip, type Tone } from "@/components/studio/portal/tones";
+import {
+  statusTone,
+  toneAccent,
+  toneChip,
+  tonePill,
+  toneSolid,
+  type Tone,
+} from "@/components/studio/portal/tones";
 
 type BadgeVariant = "default" | "secondary" | "destructive" | "outline";
 
@@ -110,10 +117,28 @@ export function Alert({
 }
 
 export function StatusBadge({ status, className }: { status: string; className?: string }) {
+  const tone = statusTone[status];
+  if (tone) return <ToneBadge tone={tone} label={statusLabel(status)} className={className} />;
   return (
     <Badge variant={badges[status]?.variant ?? "outline"} className={cn("whitespace-nowrap", className)}>
       {statusLabel(status)}
     </Badge>
+  );
+}
+
+/** Colored status pill with a dot, so each state reads at a glance. */
+export function ToneBadge({ tone, label, className }: { tone: Tone; label: string; className?: string }) {
+  return (
+    <span
+      className={cn(
+        "inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-0.5 text-xs font-semibold",
+        tonePill[tone],
+        className,
+      )}
+    >
+      <span aria-hidden className={cn("size-1.5 rounded-full", toneSolid[tone])} />
+      {label}
+    </span>
   );
 }
 
@@ -247,7 +272,7 @@ export function SectionCard({
     <Card id={id} className={cn("scroll-mt-8", className)}>
       <CardHeader className="flex-row items-start justify-between gap-3 space-y-0">
         <div className="min-w-0 flex-1 space-y-1.5">
-          <CardTitle className="text-base">{title}</CardTitle>
+          <CardTitle className="text-[17px] tracking-tight">{title}</CardTitle>
           {description ? <CardDescription>{description}</CardDescription> : null}
         </div>
         {action ? <div className="-my-1 flex shrink-0 items-center gap-2">{action}</div> : null}
@@ -306,5 +331,265 @@ export function isOverdue(project: Pick<ProjectRecord, "status" | "due_on">, tod
     project.due_on! < today &&
     project.status !== "completed" &&
     project.status !== "cancelled"
+  );
+}
+
+// ---------------------------------------------------------------- Client app look
+// Shared with the iOS client app (FSSD-Client-App/src/components/ui.tsx).
+
+/** Status colors on the dark hero card: neon = all good, amber = upcoming, rose = late, indigo = calm. */
+export const heroStatus = {
+  good: "#68ef3f",
+  warn: "#fbbf24",
+  bad: "#fb7185",
+  calm: "#a5b4fc",
+} as const;
+
+/** Dark hero card: eyebrow, status pill, one big number, a caption, extras, and an optional white CTA. */
+export function HeroCard({
+  eyebrow,
+  status,
+  statusColor,
+  value,
+  caption,
+  action,
+  className,
+  children,
+}: {
+  eyebrow: string;
+  status: string;
+  statusColor: string;
+  value: string;
+  caption: string;
+  action?: { label: string; href: string; icon?: ReactNode };
+  className?: string;
+  children?: ReactNode;
+}) {
+  return (
+    <div
+      className={cn(
+        "flex flex-col gap-5 rounded-3xl bg-neutral-900 p-6 text-neutral-50 shadow-xl shadow-black/15 dark:border dark:bg-neutral-800/70 dark:shadow-none",
+        className,
+      )}
+    >
+      <div className="space-y-1.5">
+        <div className="flex items-center justify-between gap-3">
+          <p className="text-[13px] font-semibold uppercase tracking-wide text-neutral-50/60">{eyebrow}</p>
+          <span
+            className="inline-flex min-w-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold"
+            style={{ color: statusColor, backgroundColor: `${statusColor}29` }}
+          >
+            <span aria-hidden className="size-1.5 shrink-0 rounded-full" style={{ backgroundColor: statusColor }} />
+            <span className="truncate">{status}</span>
+          </span>
+        </div>
+        <p className="truncate text-4xl font-bold tracking-tight tabular-nums sm:text-[2.75rem] sm:leading-[1.1]">
+          {value}
+        </p>
+        <p className="text-[13px] text-neutral-50/60">{caption}</p>
+      </div>
+      {children}
+      {action ? (
+        <Link
+          href={action.href}
+          className="mt-auto flex h-12 items-center justify-center gap-2 rounded-full bg-neutral-50 px-4 text-[15px] font-semibold text-neutral-900 transition-opacity hover:opacity-90 [&>svg]:size-[17px]"
+        >
+          {action.icon}
+          <span className="truncate">{action.label}</span>
+        </Link>
+      ) : null}
+    </div>
+  );
+}
+
+/** Thin white-on-dark progress track for the hero card. */
+export function HeroProgress({ percent, color = heroStatus.good }: { percent: number; color?: string }) {
+  const value = Math.max(0, Math.min(100, percent));
+  return (
+    <div
+      role="progressbar"
+      aria-valuemin={0}
+      aria-valuemax={100}
+      aria-valuenow={value}
+      className="h-2 overflow-hidden rounded-full bg-neutral-50/15"
+    >
+      <div className="h-full rounded-full" style={{ width: `${value}%`, backgroundColor: color }} />
+    </div>
+  );
+}
+
+/** Tinted icon square used by feed rows, stat tiles, and contact rows. */
+export function ToneIcon({
+  icon,
+  tone,
+  size = "md",
+  className,
+}: {
+  icon: ReactNode;
+  tone: Tone;
+  size?: "sm" | "md" | "lg";
+  className?: string;
+}) {
+  return (
+    <span
+      aria-hidden
+      className={cn(
+        "flex shrink-0 items-center justify-center",
+        size === "sm" && "size-8 rounded-lg [&>svg]:size-4",
+        size === "md" && "size-9 rounded-[10px] [&>svg]:size-[18px]",
+        size === "lg" && "size-11 rounded-xl [&>svg]:size-5",
+        toneChip[tone],
+        className,
+      )}
+    >
+      {icon}
+    </span>
+  );
+}
+
+/** Compact stat tile; a row of them sits under a hero card. */
+export function MiniStat({
+  label,
+  value,
+  hint,
+  icon,
+  tone,
+  href,
+  className,
+}: {
+  label: string;
+  value: ReactNode;
+  hint?: string;
+  icon: ReactNode;
+  tone: Tone;
+  href?: string;
+  className?: string;
+}) {
+  const body = (
+    <>
+      <ToneIcon icon={icon} tone={tone} />
+      <span className="min-w-0 flex-1">
+        <span className="block truncate text-xs font-medium text-muted-foreground">{label}</span>
+        <span className="block truncate text-[17px] font-semibold tracking-tight tabular-nums">{value}</span>
+        {hint ? <span className="block truncate text-xs text-muted-foreground">{hint}</span> : null}
+      </span>
+    </>
+  );
+  const classes = cn(
+    "flex items-center gap-3 rounded-2xl border bg-card p-3.5 text-card-foreground shadow-sm dark:shadow-none",
+    href && "transition-colors hover:bg-muted/60",
+    className,
+  );
+  return href ? (
+    <Link href={href} className={classes}>
+      {body}
+    </Link>
+  ) : (
+    <div className={classes}>{body}</div>
+  );
+}
+
+/** Quick stat tile from the app home: tinted icon on top, big number, label underneath. */
+export function QuickStat({
+  label,
+  value,
+  icon,
+  tone,
+  href,
+}: {
+  label: string;
+  value: ReactNode;
+  icon: ReactNode;
+  tone: Tone;
+  href?: string;
+}) {
+  const body = (
+    <>
+      <ToneIcon icon={icon} tone={tone} size="sm" />
+      <span className="block">
+        <span className="block text-xl font-semibold tracking-tight tabular-nums">{value}</span>
+        <span className="block truncate text-xs text-muted-foreground">{label}</span>
+      </span>
+    </>
+  );
+  const classes =
+    "flex flex-col gap-2.5 rounded-[18px] border bg-card p-3.5 text-card-foreground shadow-sm transition-colors dark:shadow-none sm:p-4";
+  return href ? (
+    <Link href={href} className={cn(classes, "hover:bg-muted/60")}>
+      {body}
+    </Link>
+  ) : (
+    <div className={classes}>{body}</div>
+  );
+}
+
+/** Card with a colored status bar down its left edge. */
+export function AccentCard({
+  tone,
+  href,
+  className,
+  children,
+}: {
+  tone: Tone;
+  href?: string;
+  className?: string;
+  children: ReactNode;
+}) {
+  const classes = cn(
+    "flex overflow-hidden rounded-2xl border bg-card text-card-foreground shadow-sm dark:shadow-none",
+    href && "transition-colors hover:bg-muted/60",
+    className,
+  );
+  const body = (
+    <>
+      <span aria-hidden className={cn("w-1 shrink-0", toneSolid[tone])} />
+      <div className="min-w-0 flex-1 space-y-3 p-4">{children}</div>
+    </>
+  );
+  return href ? (
+    <Link href={href} className={classes}>
+      {body}
+    </Link>
+  ) : (
+    <div className={classes}>{body}</div>
+  );
+}
+
+/** Label + right-aligned detail above a group of rows (month, status group). */
+export function GroupHeader({ label, detail }: { label: string; detail?: string }) {
+  return (
+    <div className="flex items-center justify-between gap-3 px-1">
+      <p className="text-sm font-semibold">{label}</p>
+      {detail ? <p className="text-xs tabular-nums text-muted-foreground">{detail}</p> : null}
+    </div>
+  );
+}
+
+/** Rounded card with a 17px title and a quiet "See all" link, as on the app home. */
+export function ListCard({
+  title,
+  href,
+  linkLabel = "See all",
+  className,
+  children,
+}: {
+  title: string;
+  href?: string;
+  linkLabel?: string;
+  className?: string;
+  children: ReactNode;
+}) {
+  return (
+    <div className={cn("overflow-hidden rounded-[20px] border bg-card text-card-foreground shadow-sm dark:shadow-none", className)}>
+      <div className="flex items-center justify-between gap-3 px-5 pb-1.5 pt-5">
+        <h2 className="text-[17px] font-semibold tracking-tight">{title}</h2>
+        {href ? (
+          <Link href={href} className="text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground">
+            {linkLabel}
+          </Link>
+        ) : null}
+      </div>
+      {children}
+    </div>
   );
 }
