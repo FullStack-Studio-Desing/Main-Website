@@ -92,7 +92,8 @@ async function gate(): Promise<Ready | NextResponse> {
   }
   if (session.kind !== "ready") return fail("Sign in required.", 401);
   if (session.profile.role === "admin") {
-    return fail("This app is for client accounts. Studio admins use the website.", 403);
+    // The app switches to the studio CRM when /me answers with this code (see /api/mobile/admin).
+    return json({ error: "Studio admin account.", code: "admin" }, 403);
   }
   if (!session.profile.client_id) {
     return fail("This login is not linked to a company yet. Ask the studio to finish the setup.", 409);
