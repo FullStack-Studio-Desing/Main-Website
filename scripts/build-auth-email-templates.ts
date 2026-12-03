@@ -60,6 +60,66 @@ const templates: Record<string, Parameters<typeof renderEmail>[0]> = {
   },
 };
 
+// Security notifications: sent after the change, no action link. Supabase calls these
+// password_changed, email_changed, and so on under [auth.email.notification.*].
+const notice = (what: string) =>
+  p(`If you made this change, you're all set.`) +
+  p(`If you didn't, reset your password right away and email <a href="mailto:info@fullstackstudiodesign.com" style="color:#3e5b43;font-weight:600;">info@fullstackstudiodesign.com</a> so we can secure ${what}.`);
+
+Object.assign(templates, {
+  password_changed_notification: {
+    preheader: "The password for your FullStack Studio portal was changed.",
+    eyebrow: "Security",
+    title: "Your password was changed",
+    body: p("The password for {{ .Email }} was just changed.") + notice("your account"),
+  },
+  email_changed_notification: {
+    preheader: "The email on your FullStack Studio portal was changed.",
+    eyebrow: "Security",
+    title: "Your sign-in email was changed",
+    body:
+      details([
+        ["Old email", "{{ .OldEmail }}"],
+        ["New email", "{{ .Email }}"],
+      ]) + notice("your account"),
+  },
+  phone_changed_notification: {
+    preheader: "The phone number on your FullStack Studio portal was changed.",
+    eyebrow: "Security",
+    title: "Your phone number was changed",
+    body:
+      details([
+        ["Account", "{{ .Email }}"],
+        ["Old phone", "{{ .OldPhone }}"],
+        ["New phone", "{{ .Phone }}"],
+      ]) + notice("your account"),
+  },
+  identity_linked_notification: {
+    preheader: "A new sign-in method was added to your FullStack Studio portal.",
+    eyebrow: "Security",
+    title: "New sign-in method added",
+    body: p("{{ .Provider }} sign-in was linked to {{ .Email }}.") + notice("your account"),
+  },
+  identity_unlinked_notification: {
+    preheader: "A sign-in method was removed from your FullStack Studio portal.",
+    eyebrow: "Security",
+    title: "Sign-in method removed",
+    body: p("{{ .Provider }} sign-in was removed from {{ .Email }}.") + notice("your account"),
+  },
+  mfa_factor_enrolled_notification: {
+    preheader: "Two-step verification was added to your FullStack Studio portal.",
+    eyebrow: "Security",
+    title: "Two-step verification added",
+    body: p("A {{ .FactorType }} verification method was added to {{ .Email }}.") + notice("your account"),
+  },
+  mfa_factor_unenrolled_notification: {
+    preheader: "Two-step verification was removed from your FullStack Studio portal.",
+    eyebrow: "Security",
+    title: "Two-step verification removed",
+    body: p("A {{ .FactorType }} verification method was removed from {{ .Email }}.") + notice("your account"),
+  },
+} satisfies Record<string, Parameters<typeof renderEmail>[0]>);
+
 for (const [name, content] of Object.entries(templates)) {
   writeFileSync(join(dir, `${name}.html`), renderEmail(content));
   console.log(`supabase/templates/${name}.html`);
