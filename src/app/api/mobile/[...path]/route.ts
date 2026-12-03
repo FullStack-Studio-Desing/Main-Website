@@ -11,6 +11,7 @@ import { listClientMeetingRequests } from "@/lib/portal/meeting-queries";
 import { getPortalNavCounts } from "@/lib/portal/portal-nav";
 import { listClientMeetings } from "@/server/google/client-meetings";
 import { listSavedCards } from "@/server/billing/saved-cards";
+import { loadClientInsights } from "@/server/insights/sync";
 import { GOOGLE_SCHEDULE_URL } from "@/lib/scheduling";
 import { isUuid } from "@/lib/portal/validators";
 import {
@@ -164,10 +165,11 @@ export async function GET(request: NextRequest, { params }: Ctx) {
     }
 
     case "overview": {
-      const result = await getPortalOverview(clientId);
+      const [result, insights] = await Promise.all([getPortalOverview(clientId), loadClientInsights(clientId).catch(() => null)]);
       if (!result.ok) return fail("Your overview could not be loaded.", 500);
       if (!result.data) return fail("We could not find a company for this login.", 404);
-      return json(result.data);
+      // Always an object, so the app stops showing its sample cards; empty until sources are connected.
+      return json({ ...result.data, insights: insights?.data ?? {} });
     }
 
     case "projects": {

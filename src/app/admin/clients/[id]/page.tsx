@@ -6,6 +6,7 @@ import { getClientBundle } from "@/lib/portal/queries";
 import { listAdminTickets } from "@/lib/portal/ticket-queries";
 import { sampleBundle, showPreview } from "@/lib/portal/sample";
 import { requireAdmin } from "@/lib/portal/session";
+import { loadInsightsPanel } from "@/server/insights/admin-panel";
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -34,13 +35,17 @@ export default async function ClientPage({ params }: Props) {
     return <Blocked session={session} />;
   }
 
-  const [result, ticketsResult] = await Promise.all([
+  const [result, ticketsResult, insights] = await Promise.all([
     getClientBundle(id),
     listAdminTickets({ clientId: id, limit: 50 }),
+    loadInsightsPanel(id).catch((error) => {
+      console.error("[admin/client] insights panel failed", error);
+      return null;
+    }),
   ]);
   if (!result.ok) return <QueryError reason={result.reason} />;
   if (!result.data) notFound();
   const tickets = ticketsResult.ok ? ticketsResult.data : [];
   const ticketsPending = !ticketsResult.ok && ticketsResult.reason === "schema";
-  return <ClientDetail {...result.data} tickets={tickets} ticketsPending={ticketsPending} />;
+  return <ClientDetail {...result.data} tickets={tickets} ticketsPending={ticketsPending} insights={insights} />;
 }

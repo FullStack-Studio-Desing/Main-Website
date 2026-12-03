@@ -1,0 +1,169 @@
+import "server-only";
+import { createAdminClient } from "@/lib/supabase/admin";
+import {
+  fetchGa4Traffic,
+  fetchGoogleAds,
+  fetchSearchConsole,
+  getInsightsConnection,
+  percentChange,
+} from "@/server/google/insights";
+import { fetchMetaAds } from "@/server/insights/meta";
+
+export type ClientIntegrations = {
+  client_id: string;
+  ga4_property_id: string | null;
+  gsc_site_url: string | null;
+  google_ads_customer_id: string | null;
+  meta_ad_account_id: string | null;
+};
+
+/** Same shape as PortalInsights in the client app (src/lib/types.ts). */
+export type InsightsSnapshot = {
+  search?: Awaited<ReturnType<typeof fetchSearchConsole>>;
+  traffic?: Awaited<ReturnType<typeof fetchGa4Traffic>>;
+  ads?: {
+    period: string;
+    platform: string;
+    spend: number;
+    leads: number;
+    costPerLead: number;
+    leadsDelta: number;
+    /** Weekly leads, oldest first. */
+    trend: number[];
+  };
+};
+
+export type SyncErrors = Partial<Record<"search" | "traffic" | "googleAds" | "metaAds", string>>;
+
+type AdDay = { date: string; spend: number; leads: number };
+
+/** Daily ad rows from all networks → last-30-day totals, change vs the 30 before, weekly leads. */
+function summarizeAds(days: AdDay[], platforms: string[]): InsightsSnapshot["ads"] {
+  const cutoff = new Date(Date.now() - 31 * 86_400_000).toISOString().slice(0, 10);
+  const current = days.filter((day) => day.date >= cutoff);
+  const previous = days.filter((day) => day.date < cutoff);
+  const sum = (rows: AdDay[], key: "spend" | "leads") => rows.reduce((total, row) => total + row[key], 0);
+  const spend = sum(current, "spend");
+  const leads = Math.round(sum(current, "leads"));
+  const byDate = new Map<string, number>();
+  for (const day of current) byDate.set(day.date, (byDate.get(day.date) ?? 0) + day.leads);
+  const weekly: number[] = [];
+  for (let week = 4; week >= 0; week--) {
+    let total = 0;
+    for (let d = 0; d < 7; d++) {
+      const date = new Date(Date.now() - (week * 7 + d + 1) * 86_400_000).toISOString().slice(0, 10);
+      total += byDate.get(date) ?? 0;
+    }
+    weekly.push(Math.round(total));
+  }
+  return {
+    period: "Last 30 days",
+    platform: platforms.join(" · "),
+    spend: Math.round(spend * 100) / 100,
+    leads,
+    costPerLead: leads ? Math.round((spend / leads) * 100) / 100 : 0,
+    leadsDelta: percentChange(leads, Math.round(sum(previous, "leads"))),
+    trend: weekly,
+  };
+}
+
+/** Pulls every connected source for one client and stores the snapshot. One failing source doesn't block the rest. */
+export async function syncClientInsights(integrations: ClientIntegrations) {
+  const data: InsightsSnapshot = {};
+  const errors: SyncErrors = {};
+  const googleReady = (await getInsightsConnection()).status === "connected";
+  const needsGoogle = integrations.ga4_property_id || integrations.gsc_site_url || integrations.google_ads_customer_id;
+  if (needsGoogle && !googleReady) {
+    errors.search = "Google Insights is not connected. Connect it in Settings.";
+  }
+
+  const tasks: Promise<void>[] = [];
+  if (googleReady && integrations.gsc_site_url) {
+    tasks.push(
+      fetchSearchConsole(integrations.gsc_site_url)
+        .then((search) => void (data.search = search))
+        .catch((error: Error) => void (errors.search = error.message)),
+    );
+  }
+  if (googleReady && integrations.ga4_property_id) {
+    tasks.push(
+      fetchGa4Traffic(integrations.ga4_property_id)
+        .then((traffic) => void (data.traffic = traffic))
+        .catch((error: Error) => void (errors.traffic = error.message)),
+    );
+  }
+  const adDays: AdDay[] = [];
+  const platforms: string[] = [];
+  if (googleReady && integrations.google_ads_customer_id) {
+    tasks.push(
+      fetchGoogleAds(integrations.google_ads_customer_id)
+        .then((days) => {
+          adDays.push(...days);
+          platforms.push("Google");
+        })
+        .catch((error: Error) => void (errors.googleAds = error.message)),
+    );
+  }
+  if (integrations.meta_ad_account_id) {
+    tasks.push(
+      fetchMetaAds(integrations.meta_ad_account_id)
+        .then((days) => {
+          adDays.push(...days);
+          platforms.push("Meta");
+        })
+        .catch((error: Error) => void (errors.metaAds = error.message)),
+    );
+  }
+  await Promise.all(tasks);
+  if (platforms.length) data.ads = summarizeAds(adDays, platforms.sort());
+
+  const saved = await createAdminClient()
+    .from("client_insights")
+    .upsert({ client_id: integrations.client_id, data, errors, synced_at: new Date().toISOString() }, { onConflict: "client_id" });
+  if (saved.error) throw new Error(`Could not save insights: ${saved.error.message}`);
+  return { data, errors };
+}
+
+export async function loadClientIntegrations(clientId: string): Promise<ClientIntegrations | null> {
+  const res = await createAdminClient()
+    .from("client_integrations")
+    .select("client_id, ga4_property_id, gsc_site_url, google_ads_customer_id, meta_ad_account_id")
+    .eq("client_id", clientId)
+    .maybeSingle();
+  if (res.error) throw new Error(res.error.message);
+  return (res.data as ClientIntegrations | null) ?? null;
+}
+
+/** Latest snapshot for the app; empty when nothing is connected. */
+export async function loadClientInsights(clientId: string) {
+  const res = await createAdminClient()
+    .from("client_insights")
+    .select("data, errors, synced_at")
+    .eq("client_id", clientId)
+    .maybeSingle();
+  if (res.error) return null;
+  return (res.data as { data: InsightsSnapshot; errors: SyncErrors; synced_at: string } | null) ?? null;
+}
+
+/** Nightly: every client with at least one source connected. */
+export async function syncAllClientInsights() {
+  const res = await createAdminClient()
+    .from("client_integrations")
+    .select("client_id, ga4_property_id, gsc_site_url, google_ads_customer_id, meta_ad_account_id");
+  if (res.error) throw new Error(res.error.message);
+  const rows = ((res.data ?? []) as ClientIntegrations[]).filter(
+    (row) => row.ga4_property_id || row.gsc_site_url || row.google_ads_customer_id || row.meta_ad_account_id,
+  );
+  let failed = 0;
+  // Sequential keeps us well under Google's per-user rate limits.
+  for (const row of rows) {
+    try {
+      const { errors } = await syncClientInsights(row);
+      if (Object.keys(errors).length) failed++;
+    } catch (error) {
+      failed++;
+      console.error("[insights] sync failed", row.client_id, error);
+    }
+  }
+  return { clients: rows.length, withErrors: failed };
+}

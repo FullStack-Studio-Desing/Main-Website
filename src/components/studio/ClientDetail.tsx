@@ -56,6 +56,7 @@ import {
 import { TabsContent } from "@/components/ui/tabs";
 import { REPORTS_ENABLED } from "@/lib/portal/features";
 import type { ReactNode } from "react";
+import { ClientInsightsPanel, type InsightsPanelData } from "@/components/studio/ClientInsightsPanel";
 
 export function ClientDetail({
   client,
@@ -67,6 +68,7 @@ export function ClientDetail({
   logins,
   tickets = [],
   ticketsPending = false,
+  insights = null,
 }: {
   client: ClientRecord;
   payments: PaymentRecord[];
@@ -77,6 +79,8 @@ export function ClientDetail({
   logins: PortalLogin[];
   tickets?: TicketListItem[];
   ticketsPending?: boolean;
+  /** Admin Insights tab (data sources + last sync); null in previews. */
+  insights?: InsightsPanelData | null;
 }) {
   const real = isUuid(client.id);
   const collected = payments
@@ -96,6 +100,7 @@ export function ClientDetail({
     { value: "billing", label: "Cards", count: paymentMethods.length },
     ...(REPORTS_ENABLED ? [{ value: "reports", label: "Reports", count: reports.length }] : []),
     { value: "support", label: "Support", count: ticketsPending ? undefined : tickets.length },
+    ...(insights && real ? [{ value: "insights", label: "Insights" }] : []),
     { value: "access", label: "Portal access", count: logins.length },
   ];
 
@@ -361,6 +366,12 @@ export function ClientDetail({
             )}
           </TabSection>
         </TabsContent>
+
+        {insights && real ? (
+          <TabsContent value="insights" className="mt-4">
+            <ClientInsightsPanel clientId={client.id} data={insights} />
+          </TabsContent>
+        ) : null}
 
         <TabsContent value="access" className="mt-4 space-y-4">
           <SectionCard
