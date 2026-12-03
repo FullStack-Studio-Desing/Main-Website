@@ -1,6 +1,6 @@
 import Script from "next/script";
 
-/** Google Tag Manager container; GA4 and other tags are configured inside it. */
+/** Google Tag Manager container for extra tags (ads, pixels). GA4 is installed directly: see GoogleAnalytics. */
 export const GTM_ID = "GTM-NXM7XW4D";
 
 /**

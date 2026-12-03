@@ -1,5 +1,6 @@
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
+import { GoogleAnalytics } from "@/components/analytics/GoogleAnalytics";
 import { GoogleTagManager } from "@/components/analytics/GoogleTagManager";
 
 export default function MarketingLayout({
@@ -10,6 +11,7 @@ export default function MarketingLayout({
   return (
     <>
       <GoogleTagManager />
+      <GoogleAnalytics />
       <Header />
       {children}
       <Footer />
