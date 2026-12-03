@@ -215,6 +215,42 @@ content_path = "./supabase/templates/email_change.html"
 subject = "Your FullStack Studio verification code"
 content_path = "./supabase/templates/reauthentication.html"
 
+# Security notifications, sent after the change.
+[auth.email.notification.password_changed]
+enabled = true
+subject = "Your FullStack Studio password was changed"
+content_path = "./supabase/templates/password_changed_notification.html"
+
+[auth.email.notification.email_changed]
+enabled = true
+subject = "Your FullStack Studio sign-in email was changed"
+content_path = "./supabase/templates/email_changed_notification.html"
+
+[auth.email.notification.phone_changed]
+enabled = true
+subject = "Your FullStack Studio phone number was changed"
+content_path = "./supabase/templates/phone_changed_notification.html"
+
+[auth.email.notification.identity_linked]
+enabled = true
+subject = "A sign-in method was added to your FullStack Studio account"
+content_path = "./supabase/templates/identity_linked_notification.html"
+
+[auth.email.notification.identity_unlinked]
+enabled = true
+subject = "A sign-in method was removed from your FullStack Studio account"
+content_path = "./supabase/templates/identity_unlinked_notification.html"
+
+[auth.email.notification.mfa_factor_enrolled]
+enabled = true
+subject = "Two-step verification was added to your FullStack Studio account"
+content_path = "./supabase/templates/mfa_factor_enrolled_notification.html"
+
+[auth.email.notification.mfa_factor_unenrolled]
+enabled = true
+subject = "Two-step verification was removed from your FullStack Studio account"
+content_path = "./supabase/templates/mfa_factor_unenrolled_notification.html"
+
 [auth.sms]
 # Allow/disallow new user signups via SMS to your project.
 enable_signup = false

@@ -18,8 +18,9 @@ export const emailColors = {
 const c = emailColors;
 const font = "Geist, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif";
 const SITE = "https://fullstackstudiodesign.com";
-// White wordmark with the neon mark; sits on the forest header.
-const LOGO = `${SITE}/images/logo.png`;
+// White wordmark with the neon mark on a transparent background; sits on the forest header.
+// Hosted on the public "mainwebsite" R2 bucket so emails don't depend on the site being up.
+const LOGO = "https://pub-95a4793aaea94b2b99d642e24003ffe5.r2.dev/brand/fullstack-studio-logo.png";
 
 export function escapeHtml(value: string) {
   return value

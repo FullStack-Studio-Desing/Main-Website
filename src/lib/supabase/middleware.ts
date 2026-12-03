@@ -13,6 +13,16 @@ export async function updateSession(request: NextRequest) {
     return NextResponse.next();
   }
 
+  // Supabase sends auth links to the Site URL (the homepage) when the requested redirect
+  // isn't on its allow list. Catch the code wherever it lands and finish the sign-in.
+  const { pathname, searchParams } = request.nextUrl;
+  if (pathname !== "/auth/confirm" && (searchParams.has("code") || searchParams.has("token_hash"))) {
+    const url = request.nextUrl.clone();
+    url.pathname = "/auth/confirm";
+    if (!url.searchParams.has("next")) url.searchParams.set("next", "/reset-password");
+    return NextResponse.redirect(url);
+  }
+
   const headers = withPath(request);
   if (!isSupabaseConfigured()) {
     return NextResponse.next({ request: { headers } });
