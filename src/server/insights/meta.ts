@@ -70,9 +70,20 @@ export async function removeMetaToken() {
   await createAdminClient().from("admin_meta_insights").delete().eq("id", 1);
 }
 
-export async function fetchMetaAds(adAccountId: string) {
-  const token = await metaAccessToken();
-  if (!token) throw new Error("Add the Meta access token in Admin → Config → Meta ads.");
+/** Confirms a token can read this ad account; returns the account's name. */
+export async function checkMetaAdAccount(adAccountId: string, token: string) {
+  const res = await fetch(
+    `https://graph.facebook.com/${graphVersion()}/act_${adAccountId}?fields=name&access_token=${encodeURIComponent(token)}`,
+    { cache: "no-store" },
+  );
+  const body = (await res.json().catch(() => null)) as { name?: string; error?: { message?: string } } | null;
+  if (!res.ok) throw new Error(body?.error?.message ?? "Meta did not accept that token for this ad account.");
+  return body?.name ?? `act_${adAccountId}`;
+}
+
+export async function fetchMetaAds(adAccountId: string, clientToken?: string | null) {
+  const token = clientToken || (await metaAccessToken());
+  if (!token) throw new Error("Add this client's Meta access token on their Insights tab.");
   const since = new Date(Date.now() - 60 * 86_400_000).toISOString().slice(0, 10);
   const until = new Date(Date.now() - 86_400_000).toISOString().slice(0, 10);
   const params = new URLSearchParams({

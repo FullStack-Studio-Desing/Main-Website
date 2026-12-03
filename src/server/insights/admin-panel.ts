@@ -35,7 +35,16 @@ export async function loadInsightsPanel(clientId: string): Promise<InsightsPanel
   const panel: InsightsPanelData = {
     ...base,
     googleConnected: connection.status === "connected",
-    integrations,
+    // The token itself stays on the server; the form only learns that one is saved.
+    integrations: integrations
+      ? {
+          ga4_property_id: integrations.ga4_property_id,
+          gsc_site_url: integrations.gsc_site_url,
+          google_ads_customer_id: integrations.google_ads_customer_id,
+          meta_ad_account_id: integrations.meta_ad_account_id,
+          meta_token_last4: integrations.meta_access_token ? integrations.meta_access_token.slice(-4) : null,
+        }
+      : null,
     snapshot: snapshot as InsightsPanelData["snapshot"],
   };
   if (connection.status !== "connected") return panel;
