@@ -8,6 +8,7 @@ import { buildAttention, buildFeed } from "@/lib/portal/portal-activity";
 import { sampleClientTickets, samplePortal, showPreview } from "@/lib/portal/sample";
 import { todayISO } from "@/lib/portal/format";
 import { requireClient } from "@/lib/portal/session";
+import { loadClientInsights } from "@/server/insights/sync";
 
 export const metadata: Metadata = {
   title: "Overview · FullStack Studio",
@@ -47,12 +48,13 @@ export default async function PortalPage() {
         recentUpdates: activity.updates.slice(0, 5),
         attention: buildAttention(activityInputs),
         feed: buildFeed(activityInputs),
+        tickets: activityInputs.tickets,
       };
       return (
         <>
           <Blocked session={session} />
           <PreviewNote />
-          <div className="mt-12">
+          <div className="mt-6">
             <PortalOverviewDashboard overview={previewOverview} />
           </div>
         </>
@@ -71,7 +73,10 @@ export default async function PortalPage() {
     );
   }
 
-  const result = await getPortalOverview(session.profile.client_id);
+  const [result, insights] = await Promise.all([
+    getPortalOverview(session.profile.client_id),
+    loadClientInsights(session.profile.client_id).catch(() => null),
+  ]);
   if (!result.ok) return <QueryError reason={result.reason} />;
   if (!result.data) {
     return (
@@ -83,5 +88,5 @@ export default async function PortalPage() {
     );
   }
 
-  return <PortalOverviewDashboard overview={result.data} />;
+  return <PortalOverviewDashboard overview={result.data} insights={insights?.data} />;
 }

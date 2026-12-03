@@ -14,14 +14,15 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic";
 
 const nav: StudioNavItem[] = [
-  { href: "/admin", label: "Dashboard", icon: "dashboard" },
-  { href: "/admin/clients", label: "Clients", icon: "clients" },
+  { href: "/admin", label: "Dashboard", tabLabel: "Home", icon: "home", tab: true },
+  { href: "/admin/clients", label: "Clients", icon: "clients", tab: true },
   { href: "/admin/projects", label: "Projects", icon: "projects" },
-  { href: "/admin/tickets", label: "Support", icon: "support" },
+  { href: "/admin/tickets", label: "Support", icon: "support", tab: true },
   {
     href: "/admin/payments",
     label: "Payments",
     icon: "payments",
+    tab: true,
     // Invoice detail pages and the old invoices route belong to this section.
     match: ["/admin/invoices"],
   },

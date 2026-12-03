@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { CircleCheck, FileText, Undo2 } from "lucide-react";
+import { CircleCheck, CreditCard, Undo2 } from "lucide-react";
 import { Blocked, PreviewNote, QueryError } from "@/components/studio/Blocked";
 import { FormDialog } from "@/components/studio/FormDialog";
 import { HashTabs } from "@/components/studio/HashTabs";
@@ -7,9 +7,9 @@ import { PaymentMethodForm } from "@/components/studio/PaymentMethodForm";
 import { PaymentMethodList } from "@/components/studio/PaymentMethodList";
 import { PortalInvoiceTable } from "@/components/studio/portal/PortalInvoiceTable";
 import { PortalPaymentList } from "@/components/studio/portal/PortalPaymentList";
-import { PageIntro, SectionCard, StatCard } from "@/components/studio/ui";
+import { HeroCard, MiniStat, PageIntro, SectionCard, heroStatus } from "@/components/studio/ui";
 import { TabsContent } from "@/components/ui/tabs";
-import { formatUsd, todayISO } from "@/lib/portal/format";
+import { formatDate, formatUsd, todayISO } from "@/lib/portal/format";
 import { loadInvoiceTokens } from "@/lib/portal/invoice-queries";
 import { getPortalHome } from "@/lib/portal/queries";
 import { samplePortal, showPreview } from "@/lib/portal/sample";
@@ -99,6 +99,8 @@ function Billing({ client, invoices, payments, methods, payPaths, projectNames }
   const unpaid = invoices.filter((invoice) => invoice.status === "sent" || invoice.status === "failed");
   const amountDue = unpaid.reduce((sum, invoice) => sum + invoice.amount, 0);
   const pastDue = unpaid.filter((invoice) => invoice.due_on && invoice.due_on < today).length;
+  // Oldest due date first; undated invoices last.
+  const nextDue = [...unpaid].sort((a, b) => (a.due_on ?? "9999").localeCompare(b.due_on ?? "9999"))[0];
 
   const paidRows = payments.filter(
     (payment) =>
@@ -135,32 +137,47 @@ function Billing({ client, invoices, payments, methods, payPaths, projectNames }
         lede="Invoices, payment history, and saved cards in one place. Amounts in USD."
       />
 
-      <div className="grid gap-4 sm:grid-cols-3">
-        <StatCard
-          label="Amount due"
-          tone={amountDue > 0 ? (pastDue ? "rose" : "amber") : "emerald"}
-          value={formatUsd(amountDue)}
-          hint={
-            unpaid.length
-              ? `${plural(unpaid.length, "unpaid invoice")}${pastDue ? ` · ${pastDue} past due` : ""}`
-              : "All caught up"
+      <div className="grid gap-3 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:gap-4">
+        <HeroCard
+          eyebrow="Amount due"
+          status={
+            unpaid.length === 0
+              ? "All caught up"
+              : pastDue
+                ? `${pastDue} past due`
+                : nextDue?.due_on
+                  ? `Due ${formatDate(nextDue.due_on)}`
+                  : plural(unpaid.length, "unpaid invoice")
           }
-          icon={<FileText />}
+          statusColor={unpaid.length === 0 ? heroStatus.good : pastDue ? heroStatus.bad : heroStatus.warn}
+          value={formatUsd(amountDue)}
+          caption={
+            unpaid.length
+              ? `${plural(unpaid.length, "unpaid invoice")} · amounts in USD`
+              : "Nothing to pay right now. Thank you!"
+          }
+          action={
+            nextDue && payPaths[nextDue.id]
+              ? { label: `Pay ${nextDue.number}`, href: payPaths[nextDue.id]!, icon: <CreditCard /> }
+              : undefined
+          }
         />
-        <StatCard
-          label="Paid this year"
-          tone="emerald"
-          value={formatUsd(paidThisYear)}
-          hint={plural(paidRows.length, "payment")}
-          icon={<CircleCheck />}
-        />
-        <StatCard
-          label="Refunded"
-          tone="violet"
-          value={formatUsd(refundedTotal)}
-          hint={plural(refundedRows.length, "payment")}
-          icon={<Undo2 />}
-        />
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-1 lg:gap-4">
+          <MiniStat
+            label="Paid this year"
+            value={formatUsd(paidThisYear)}
+            hint={plural(paidRows.length, "payment")}
+            icon={<CircleCheck />}
+            tone="emerald"
+          />
+          <MiniStat
+            label="Refunded"
+            value={formatUsd(refundedTotal)}
+            hint={plural(refundedRows.length, "payment")}
+            icon={<Undo2 />}
+            tone="violet"
+          />
+        </div>
       </div>
 
       <HashTabs tabs={tabs} defaultValue="invoices">

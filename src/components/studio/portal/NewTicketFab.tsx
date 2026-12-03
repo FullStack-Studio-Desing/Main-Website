@@ -65,7 +65,7 @@ export function NewTicketFab({ projects }: { projects: ProjectOption[] }) {
           size="icon"
           title="New ticket"
           aria-label="Open a new support ticket"
-          className="fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] right-5 z-40 size-14 rounded-full shadow-lg shadow-black/25 transition-transform hover:scale-105 active:scale-95 sm:bottom-6 sm:right-6 [&_svg]:size-6"
+          className="fixed bottom-[calc(5.75rem+env(safe-area-inset-bottom))] right-5 z-40 size-[52px] rounded-full shadow-lg shadow-black/25 transition-transform hover:scale-105 active:scale-95 lg:bottom-6 lg:right-6 [&_svg]:size-6"
         >
           <MessageSquarePlus />
         </Button>

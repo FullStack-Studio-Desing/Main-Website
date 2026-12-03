@@ -41,19 +41,21 @@ export async function getPortalNavCounts(clientId: string): Promise<PortalNavCou
 export function buildPortalNav(counts: PortalNavCounts): StudioNavItem[] {
   const badge = (value: number) => (value > 0 ? value : undefined);
   return [
-    { href: "/portal", label: "Overview", icon: "dashboard" },
-    { href: "/portal/projects", label: "Projects", icon: "projects" },
+    { href: "/portal", label: "Overview", tabLabel: "Home", icon: "home", tab: true },
+    { href: "/portal/projects", label: "Projects", icon: "projects", tab: true },
     { href: "/portal/meetings", label: "Meetings", icon: "meetings" },
     {
       href: "/portal/tickets",
       label: "Support",
       icon: "support",
+      tab: true,
       badge: badge(counts.unreadTickets),
     },
     {
       href: "/portal/payments",
       label: "Payments",
       icon: "payments",
+      tab: true,
       badge: badge(counts.unpaidInvoices),
       // Invoice detail pages and the old routes belong to this section.
       match: ["/portal/invoices", "/portal/payment-methods"],

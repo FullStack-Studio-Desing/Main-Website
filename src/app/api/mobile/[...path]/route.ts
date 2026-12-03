@@ -169,7 +169,9 @@ export async function GET(request: NextRequest, { params }: Ctx) {
       if (!result.ok) return fail("Your overview could not be loaded.", 500);
       if (!result.data) return fail("We could not find a company for this login.", 404);
       // Always an object, so the app stops showing its sample cards; empty until sources are connected.
-      return json({ ...result.data, insights: insights?.data ?? {} });
+      // The app loads tickets from its own endpoint.
+      const { tickets: _tickets, ...overview } = result.data;
+      return json({ ...overview, insights: insights?.data ?? {} });
     }
 
     case "projects": {

@@ -18,7 +18,7 @@ import {
 } from "@/lib/portal/project-queries";
 import { listClientTickets, ticketCounts } from "@/lib/portal/ticket-queries";
 import { listClientMeetings } from "@/server/google/client-meetings";
-import type { ClientRecord, InvoiceRecord } from "@/lib/portal/types";
+import type { ClientRecord, InvoiceRecord, TicketListItem } from "@/lib/portal/types";
 
 export type PortalOverview = {
   client: ClientRecord;
@@ -35,6 +35,8 @@ export type PortalOverview = {
   recentUpdates: ClientProjectActivity["updates"];
   attention: AttentionItem[];
   feed: FeedItem[];
+  /** Every ticket for the client, newest activity first. */
+  tickets: TicketListItem[];
 };
 
 const MEETING_LOOKAHEAD_DAYS = 2;
@@ -144,6 +146,7 @@ export async function getPortalOverview(clientId: string): Promise<QueryResult<P
       recentUpdates: activity.updates.slice(0, 5),
       attention: buildAttention(activityInputs),
       feed: buildFeed(activityInputs),
+      tickets: activityInputs.tickets,
     },
   };
 }

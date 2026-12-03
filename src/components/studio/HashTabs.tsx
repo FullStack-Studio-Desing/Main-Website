@@ -37,12 +37,17 @@ export function HashTabs({
       }}
     >
       <div className="-mx-4 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:px-0">
-        <TabsList className="w-max">
+        {/* Segmented control from the client app. */}
+        <TabsList className="h-auto w-max rounded-full p-1">
           {tabs.map((tab) => (
-            <TabsTrigger key={tab.value} value={tab.value} className="gap-1.5">
+            <TabsTrigger
+              key={tab.value}
+              value={tab.value}
+              className="group h-9 gap-1.5 rounded-full px-4 text-sm data-[state=active]:font-semibold data-[state=active]:shadow-sm dark:data-[state=active]:bg-secondary"
+            >
               {tab.label}
               {tab.count ? (
-                <span className="rounded-full bg-muted px-1.5 text-xs tabular-nums text-muted-foreground">
+                <span className="flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-foreground/10 px-1.5 text-[11px] font-bold tabular-nums text-muted-foreground group-data-[state=active]:bg-primary group-data-[state=active]:text-primary-foreground">
                   {tab.count}
                 </span>
               ) : null}

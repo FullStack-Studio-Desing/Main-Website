@@ -36,7 +36,7 @@ export function CompanyContactsForm({ client }: { client: ClientRecord }) {
       </div>
 
       {/* Stays in reach while scrolling long lists of people. */}
-      <div className="sticky bottom-4 z-10 flex items-center justify-between gap-3 rounded-xl border bg-background/95 p-3 shadow-lg backdrop-blur supports-[backdrop-filter]:bg-background/80">
+      <div className="sticky bottom-[calc(5.75rem+env(safe-area-inset-bottom))] z-10 flex items-center justify-between gap-3 rounded-2xl border lg:bottom-4 bg-background/95 p-3 shadow-lg backdrop-blur supports-[backdrop-filter]:bg-background/80">
         <p className="hidden pl-2 text-sm text-muted-foreground sm:block">
           Changes reach the studio as soon as you save.
         </p>
