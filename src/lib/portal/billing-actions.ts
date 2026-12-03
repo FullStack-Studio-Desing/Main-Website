@@ -646,6 +646,19 @@ export async function removePaymentMethod(
   if (methodRes.error) return safeDbError(methodRes.error, "The card could not be removed.");
   if (!methodRes.data) return { error: "That card could not be found." };
 
+  // Clients always keep a card on file; the studio can still remove the last one.
+  const activeRes = await supabase
+    .from("payment_methods")
+    .select("id, created_at")
+    .eq("client_id", clientId)
+    .eq("status", "active")
+    .order("created_at", { ascending: false });
+  if (activeRes.error) return safeDbError(activeRes.error, "The card could not be removed.");
+  const others = (activeRes.data ?? []).filter((row) => row.id !== methodId);
+  if (!isAdmin && others.length === 0) {
+    return { error: "Keep at least one card on file. Add another card before removing this one." };
+  }
+
   if (mpConfigured()) {
     await deleteCustomerCard({
       customerId: methodRes.data.mp_customer_id,
@@ -659,6 +672,11 @@ export async function removePaymentMethod(
     .eq("id", methodId)
     .eq("client_id", clientId);
   if (updated.error) return safeDbError(updated.error, "The card could not be removed.");
+
+  // Removing the default card makes the newest remaining card the default.
+  if (methodRes.data.is_default && others[0]) {
+    await supabase.from("payment_methods").update({ is_default: true }).eq("id", others[0].id).eq("client_id", clientId);
+  }
 
   revalidatePath(`/admin/clients/${clientId}`);
   revalidatePath("/portal");
