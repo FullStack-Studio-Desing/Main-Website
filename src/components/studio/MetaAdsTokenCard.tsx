@@ -13,8 +13,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { MetaConnection } from "@/server/insights/meta";
 
-const TITLE = "Meta ads";
-const DESCRIPTION = "Facebook and Instagram ad results for client dashboards.";
+const TITLE = "Meta ads (studio token)";
+const DESCRIPTION = "Optional fallback for clients without their own token. Each client's token goes on their Insights tab.";
 
 /** Settings card: paste the studio's Meta token. It is checked with Meta and never shown again. */
 export function MetaAdsTokenCard({ state }: { state: MetaConnection }) {

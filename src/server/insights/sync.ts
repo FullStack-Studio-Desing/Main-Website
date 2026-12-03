@@ -15,6 +15,8 @@ export type ClientIntegrations = {
   gsc_site_url: string | null;
   google_ads_customer_id: string | null;
   meta_ad_account_id: string | null;
+  /** The client's own Meta token; falls back to the studio token in Config. Server-only. */
+  meta_access_token?: string | null;
 };
 
 /** Same shape as PortalInsights in the client app (src/lib/types.ts). */
@@ -106,7 +108,7 @@ export async function syncClientInsights(integrations: ClientIntegrations) {
   }
   if (integrations.meta_ad_account_id) {
     tasks.push(
-      fetchMetaAds(integrations.meta_ad_account_id)
+      fetchMetaAds(integrations.meta_ad_account_id, integrations.meta_access_token)
         .then((days) => {
           adDays.push(...days);
           platforms.push("Meta");
@@ -124,14 +126,26 @@ export async function syncClientInsights(integrations: ClientIntegrations) {
   return { data, errors };
 }
 
+const INTEGRATION_COLUMNS = "client_id, ga4_property_id, gsc_site_url, google_ads_customer_id, meta_ad_account_id";
+
+/**
+ * Reads client_integrations with the per-client Meta token when that column exists,
+ * and without it before 20261203210000_client_meta_token.sql has been run.
+ */
+export async function selectIntegrations(clientId?: string): Promise<ClientIntegrations[]> {
+  const db = createAdminClient();
+  const run = (columns: string) => {
+    const query = db.from("client_integrations").select(columns);
+    return clientId ? query.eq("client_id", clientId) : query;
+  };
+  let res = await run(`${INTEGRATION_COLUMNS}, meta_access_token`);
+  if (res.error?.code === "42703") res = await run(INTEGRATION_COLUMNS);
+  if (res.error) throw Object.assign(new Error(res.error.message), { code: res.error.code });
+  return (res.data ?? []) as unknown as ClientIntegrations[];
+}
+
 export async function loadClientIntegrations(clientId: string): Promise<ClientIntegrations | null> {
-  const res = await createAdminClient()
-    .from("client_integrations")
-    .select("client_id, ga4_property_id, gsc_site_url, google_ads_customer_id, meta_ad_account_id")
-    .eq("client_id", clientId)
-    .maybeSingle();
-  if (res.error) throw new Error(res.error.message);
-  return (res.data as ClientIntegrations | null) ?? null;
+  return (await selectIntegrations(clientId))[0] ?? null;
 }
 
 /** Latest snapshot for the app; empty when nothing is connected. */
@@ -147,11 +161,7 @@ export async function loadClientInsights(clientId: string) {
 
 /** Nightly: every client with at least one source connected. */
 export async function syncAllClientInsights() {
-  const res = await createAdminClient()
-    .from("client_integrations")
-    .select("client_id, ga4_property_id, gsc_site_url, google_ads_customer_id, meta_ad_account_id");
-  if (res.error) throw new Error(res.error.message);
-  const rows = ((res.data ?? []) as ClientIntegrations[]).filter(
+  const rows = (await selectIntegrations()).filter(
     (row) => row.ga4_property_id || row.gsc_site_url || row.google_ads_customer_id || row.meta_ad_account_id,
   );
   let failed = 0;

@@ -7,8 +7,8 @@ import type { ActionState } from "@/lib/portal/types";
 import { isUuid } from "@/lib/portal/validators";
 import { createAdminClient, hasServiceRole } from "@/lib/supabase/admin";
 import { disconnectGoogleInsights } from "@/server/google/insights";
-import { removeMetaToken, saveMetaToken } from "@/server/insights/meta";
-import { syncClientInsights } from "@/server/insights/sync";
+import { checkMetaAdAccount, removeMetaToken, saveMetaToken } from "@/server/insights/meta";
+import { loadClientIntegrations, syncClientInsights, type ClientIntegrations } from "@/server/insights/sync";
 
 const MIGRATION = "supabase/migrations/20261203170000_client_insights.sql";
 
@@ -49,17 +49,37 @@ export async function saveClientIntegrations(clientId: string, _prev: ActionStat
   if (ads && ads.length !== 10) return { error: "The Google Ads customer ID has 10 digits, e.g. 123-456-7890." };
   if (meta && !/^[0-9]{5,25}$/.test(meta)) return { error: "The Meta ad account ID is a number (act_ is optional)." };
 
+  // The Meta token is write-only: blank keeps the saved one, "remove" clears it.
+  const newToken = String(formData.get("meta_access_token") ?? "").trim();
+  const clearToken = formData.get("meta_access_token_clear") === "on";
+  if (newToken && newToken.length < 20) return { error: "Paste the full Meta access token." };
+  if (newToken && !meta) return { error: "Add the Meta ad account ID too, so the token can be checked." };
+  if (newToken) {
+    try {
+      await checkMetaAdAccount(meta, newToken);
+    } catch (error) {
+      return { error: `Meta rejected the token for ad account ${meta}: ${(error as Error).message}` };
+    }
+  }
+
+  const db = createAdminClient();
+  const existing = await db.from("client_integrations").select("meta_access_token").eq("client_id", clientId).maybeSingle();
+  const tokenColumn = existing.error?.code !== "42703";
+  if (!tokenColumn && (newToken || clearToken)) {
+    return { error: "Run supabase/migrations/20261203210000_client_meta_token.sql in Supabase to save per-client Meta tokens." };
+  }
+  if (existing.error && tokenColumn && isSchemaError(existing.error)) return { error: `Run ${MIGRATION} in Supabase first.` };
   const row = {
     client_id: clientId,
     ga4_property_id: ga4 || null,
     gsc_site_url: gsc || null,
     google_ads_customer_id: ads || null,
     meta_ad_account_id: meta || null,
+    ...(tokenColumn ? { meta_access_token: clearToken ? null : newToken || (existing.data?.meta_access_token as string | null) || null } : {}),
   };
-  const db = createAdminClient();
   const saved = await db.from("client_integrations").upsert(row, { onConflict: "client_id" });
   if (saved.error) {
-    if (isSchemaError(saved.error)) return { error: `Run ${MIGRATION} in Supabase first.` };
+    if (isSchemaError(saved.error)) return { error: `Run ${MIGRATION} and 20261203210000_client_meta_token.sql in Supabase first.` };
     return { error: "Could not save the data sources." };
   }
 
@@ -80,15 +100,15 @@ export async function syncClientInsightsNow(clientId: string, _prev: ActionState
   const blocked = await adminReady();
   if (blocked) return { error: blocked };
   if (!isUuid(clientId)) return { error: "That client could not be found." };
-  const res = await createAdminClient()
-    .from("client_integrations")
-    .select("client_id, ga4_property_id, gsc_site_url, google_ads_customer_id, meta_ad_account_id")
-    .eq("client_id", clientId)
-    .maybeSingle();
-  if (res.error) return { error: isSchemaError(res.error) ? `Run ${MIGRATION} in Supabase first.` : res.error.message };
-  if (!res.data) return { error: "Connect at least one data source first." };
+  let integrations: ClientIntegrations | null;
   try {
-    const { errors } = await syncClientInsights(res.data);
+    integrations = await loadClientIntegrations(clientId);
+  } catch (error) {
+    return { error: isSchemaError(error as { code?: string }) ? `Run ${MIGRATION} in Supabase first.` : (error as Error).message };
+  }
+  if (!integrations) return { error: "Connect at least one data source first." };
+  try {
+    const { errors } = await syncClientInsights(integrations);
     revalidatePath(`/admin/clients/${clientId}`);
     const failed = Object.entries(errors);
     return failed.length

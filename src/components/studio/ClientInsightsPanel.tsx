@@ -25,6 +25,8 @@ export type InsightsPanelData = {
     gsc_site_url: string | null;
     google_ads_customer_id: string | null;
     meta_ad_account_id: string | null;
+    /** Last 4 characters of this client's saved Meta token; the token never reaches the browser. */
+    meta_token_last4: string | null;
   } | null;
   snapshot: {
     synced_at: string;
@@ -120,12 +122,28 @@ export function ClientInsightsPanel({ clientId, data }: { clientId: string; data
             <Input name="google_ads_customer_id" placeholder="123-456-7890" defaultValue={current?.google_ads_customer_id ?? ""} />
           </Field>
 
-          <Field
-            label="Meta ad account ID"
-            hint={data.metaReady ? "Paid ads card (Facebook/Instagram)." : "Saved now; syncs once the Meta token is added in Config."}
-          >
+          <Field label="Meta ad account ID" hint="Paid ads card (Facebook/Instagram). Find it in Meta Ads Manager; act_ is optional.">
             <Input name="meta_ad_account_id" placeholder="act_1234567890" defaultValue={current?.meta_ad_account_id ?? ""} />
           </Field>
+
+          <Field
+            label="Meta access token"
+            hint={
+              current?.meta_token_last4
+                ? `Saved (••••${current.meta_token_last4}). Leave blank to keep it, or paste a new one to replace it.`
+                : data.metaReady
+                  ? "Optional: this client's own token. Without one, the studio token from Config is used."
+                  : "This client's token (System User token with ads_read). It's checked with Meta and never shown again."
+            }
+          >
+            <Input name="meta_access_token" type="password" autoComplete="off" spellCheck={false} placeholder={current?.meta_token_last4 ? `••••${current.meta_token_last4}` : "EAA…"} />
+          </Field>
+          {current?.meta_token_last4 ? (
+            <label className="flex items-center gap-2 text-sm text-muted-foreground">
+              <input type="checkbox" name="meta_access_token_clear" className="size-4" />
+              Remove this client&apos;s Meta token
+            </label>
+          ) : null}
 
           <SubmitButton pendingLabel="Saving and syncing">Save and sync</SubmitButton>
         </form>
