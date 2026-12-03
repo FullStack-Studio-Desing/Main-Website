@@ -122,7 +122,7 @@ export function ClientInsightsPanel({ clientId, data }: { clientId: string; data
 
           <Field
             label="Meta ad account ID"
-            hint={data.metaReady ? "Paid ads card (Facebook/Instagram)." : "Saved now; syncs once META_ACCESS_TOKEN is set."}
+            hint={data.metaReady ? "Paid ads card (Facebook/Instagram)." : "Saved now; syncs once the Meta token is added in Config."}
           >
             <Input name="meta_ad_account_id" placeholder="act_1234567890" defaultValue={current?.meta_ad_account_id ?? ""} />
           </Field>

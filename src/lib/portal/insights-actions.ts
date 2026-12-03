@@ -7,6 +7,7 @@ import type { ActionState } from "@/lib/portal/types";
 import { isUuid } from "@/lib/portal/validators";
 import { createAdminClient, hasServiceRole } from "@/lib/supabase/admin";
 import { disconnectGoogleInsights } from "@/server/google/insights";
+import { removeMetaToken, saveMetaToken } from "@/server/insights/meta";
 import { syncClientInsights } from "@/server/insights/sync";
 
 const MIGRATION = "supabase/migrations/20261203170000_client_insights.sql";
@@ -104,4 +105,29 @@ export async function disconnectGoogleInsightsAction(): Promise<ActionState> {
   await disconnectGoogleInsights();
   revalidatePath("/admin/config");
   return { notice: "Google Insights disconnected." };
+}
+
+/** Admin → Config → Meta ads: check the pasted token with Meta, then store it server-side. */
+export async function saveMetaTokenAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const blocked = await adminReady();
+  if (blocked) return { error: blocked };
+  const session = await requireAdmin();
+  if (session.kind !== "ready") return { error: "Sign in as an admin first." };
+  const token = String(formData.get("meta_access_token") ?? "").trim();
+  if (token.length < 20) return { error: "Paste the full access token from Meta Business Settings." };
+  try {
+    const name = await saveMetaToken(token, session.userId);
+    revalidatePath("/admin/config");
+    return { notice: `Meta connected as ${name}. Save and sync a client to pull their ads.` };
+  } catch (error) {
+    return { error: (error as Error).message };
+  }
+}
+
+export async function removeMetaTokenAction(): Promise<ActionState> {
+  const blocked = await adminReady();
+  if (blocked) return { error: blocked };
+  await removeMetaToken();
+  revalidatePath("/admin/config");
+  return { notice: "Meta token removed." };
 }

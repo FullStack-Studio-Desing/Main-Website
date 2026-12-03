@@ -6,7 +6,8 @@ import {
 } from "@/components/studio/GoogleCalendarConnectCard";
 import { GoogleInsightsConnectCard } from "@/components/studio/GoogleInsightsConnectCard";
 import { getInsightsConnection, isGoogleAdsConfigured, type InsightsConnection } from "@/server/google/insights";
-import { isMetaAdsConfigured } from "@/server/insights/meta";
+import { getMetaConnection, isMetaAdsConfigured, type MetaConnection } from "@/server/insights/meta";
+import { MetaAdsTokenCard } from "@/components/studio/MetaAdsTokenCard";
 import { ThemeToggleSwitch } from "@/components/studio/ThemeToggle";
 import { PageIntro, SectionCard } from "@/components/studio/ui";
 import { Badge } from "@/components/ui/badge";
@@ -63,9 +64,11 @@ export default async function AdminConfigPage({ searchParams }: PageProps) {
     return <Blocked session={session} />;
   }
 
-  const [calendar, insights] = await Promise.all([
+  const [calendar, insights, meta, metaReady] = await Promise.all([
     loadCalendarConnectState(session.userId),
     getInsightsConnection().catch((): InsightsConnection => ({ status: "not_connected" })),
+    getMetaConnection().catch((): MetaConnection => ({ status: "not_connected" })),
+    isMetaAdsConfigured().catch(() => false),
   ]);
 
   return (
@@ -74,6 +77,8 @@ export default async function AdminConfigPage({ searchParams }: PageProps) {
       calendarNotice={calendarNotice}
       insights={insights}
       insightsNotice={insightsNotice}
+      meta={meta}
+      metaReady={metaReady}
       integrations={liveIntegrations()}
     />
   );
@@ -84,12 +89,16 @@ function ConfigBody({
   calendarNotice,
   insights,
   insightsNotice,
+  meta,
+  metaReady = false,
   integrations,
 }: {
   calendar: GoogleCalendarConnectState;
   calendarNotice?: string | null;
   insights?: InsightsConnection;
   insightsNotice?: string | null;
+  meta?: MetaConnection;
+  metaReady?: boolean;
   integrations: IntegrationStatus[];
 }) {
   return (
@@ -112,9 +121,11 @@ function ConfigBody({
             state={insights}
             notice={insightsNotice}
             adsReady={isGoogleAdsConfigured()}
-            metaReady={isMetaAdsConfigured()}
+            metaReady={metaReady}
           />
         ) : null}
+
+        {meta ? <MetaAdsTokenCard state={meta} /> : null}
 
         <SectionCard
           title="Integrations"

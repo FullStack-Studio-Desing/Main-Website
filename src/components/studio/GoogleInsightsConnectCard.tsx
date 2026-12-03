@@ -46,7 +46,7 @@ export function GoogleInsightsConnectCard({
   const extras = (
     <div className="mt-4 flex flex-wrap gap-2">
       <Badge variant={adsReady ? "secondary" : "outline"}>Google Ads {adsReady ? "ready" : "needs developer token"}</Badge>
-      <Badge variant={metaReady ? "secondary" : "outline"}>Meta ads {metaReady ? "ready" : "needs META_ACCESS_TOKEN"}</Badge>
+      <Badge variant={metaReady ? "secondary" : "outline"}>Meta ads {metaReady ? "ready" : "needs a token (below)"}</Badge>
     </div>
   );
 

@@ -15,7 +15,7 @@ export async function loadInsightsPanel(clientId: string): Promise<InsightsPanel
   const base: InsightsPanelData = {
     googleConnected: false,
     adsReady: isGoogleAdsConfigured(),
-    metaReady: isMetaAdsConfigured(),
+    metaReady: false,
     ga4Options: null,
     gscOptions: null,
     optionsError: null,
@@ -24,6 +24,7 @@ export async function loadInsightsPanel(clientId: string): Promise<InsightsPanel
     schemaMissing: false,
   };
   if (!hasServiceRole()) return base;
+  base.metaReady = await isMetaAdsConfigured();
   const connection = await getInsightsConnection();
   if (connection.status === "schema") return { ...base, schemaMissing: true };
 
