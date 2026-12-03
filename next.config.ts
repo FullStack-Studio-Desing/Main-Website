@@ -29,6 +29,7 @@ const nextConfig: NextConfig = {
       { source: "/faq", destination: "/", permanent: true },
       { source: "/blog", destination: "/", permanent: true },
       { source: "/service", destination: "/services", permanent: true },
+      { source: "/privacy", destination: "/privacy-policy", permanent: true },
     ];
   },
 };

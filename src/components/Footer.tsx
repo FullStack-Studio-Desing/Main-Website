@@ -57,7 +57,7 @@ export function Footer() {
           </p>
           <div className="flex gap-6">
             <Link
-              href="/privacy"
+              href="/privacy-policy"
               className="text-base text-white/50 transition-colors duration-200 hover:text-neon"
             >
               Privacy

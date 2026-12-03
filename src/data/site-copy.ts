@@ -819,7 +819,7 @@ export const footer = {
       links: [
         { href: "/#faq", label: "FAQ" },
         { href: "/contact", label: "Contact" },
-        { href: "/privacy", label: "Privacy" },
+        { href: "/privacy-policy", label: "Privacy" },
         { href: "/terms", label: "Terms" },
       ],
     },
