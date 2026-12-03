@@ -7,6 +7,7 @@ import { isSchemaError } from "@/lib/portal/errors";
 import { requireAdmin } from "@/lib/portal/session";
 import type {
   ActionState,
+  ClientTaskState,
   ProjectUpdateKind,
   TaskPriority,
   TaskStatus,
@@ -157,6 +158,80 @@ export async function createTask(
   if (error) return safeDbError(error, "The task could not be saved.");
   revalidateProject(projectId);
   return { notice: "Task added." };
+}
+
+/** Name of the catch-all project the dashboard uses for tasks that don't belong to a project yet. */
+const GENERAL_PROJECT_NAME = "General tasks";
+
+/**
+ * Dashboard quick-add: a task for any client. `project_id` is one of that client's
+ * projects, or "general" to use (and create on first use) its General tasks project.
+ */
+export async function createClientTask(
+  _prev: ClientTaskState,
+  formData: FormData,
+): Promise<ClientTaskState> {
+  const gate = await adminContext();
+  if ("error" in gate) return gate;
+  const clientId = raw(formData, "client_id");
+  const projectChoice = raw(formData, "project_id");
+  if (!isUuid(clientId)) return { error: "Choose a client." };
+  if (projectChoice !== "general" && !isUuid(projectChoice)) return { error: "Choose a project." };
+  const parsed = parseTask(formData);
+  if ("error" in parsed) return parsed;
+
+  const supabase = await createClient();
+  let projectId = projectChoice;
+  let projectName = "";
+  if (projectChoice === "general") {
+    const existing = await supabase
+      .from("projects")
+      .select("id, name")
+      .eq("client_id", clientId)
+      .eq("name", GENERAL_PROJECT_NAME)
+      .not("status", "in", "(completed,cancelled)")
+      .order("created_at", { ascending: true })
+      .limit(1)
+      .maybeSingle();
+    if (existing.error) return safeDbError(existing.error, "The client's projects could not be loaded.");
+    if (existing.data) {
+      projectId = existing.data.id;
+    } else {
+      const created = await supabase
+        .from("projects")
+        .insert({
+          client_id: clientId,
+          name: GENERAL_PROJECT_NAME,
+          description: "Ongoing tasks that aren't part of a specific project.",
+          status: "active",
+        })
+        .select("id")
+        .single();
+      if (created.error || !created.data) return safeDbError(created.error, "The General tasks project could not be created.");
+      projectId = created.data.id;
+    }
+    projectName = GENERAL_PROJECT_NAME;
+  } else {
+    const found = await loadProject(projectChoice);
+    if ("error" in found) return { error: found.error };
+    // Never attach a task to another client's project.
+    if (found.project.client_id !== clientId) return { error: "That project belongs to a different client." };
+  }
+
+  const status = parsed.status ?? "todo";
+  const { error } = await supabase.from("project_tasks").insert({
+    ...parsed.value,
+    status,
+    completed_at: completedAt(status),
+    project_id: projectId,
+    client_id: clientId,
+    created_by: gate.userId,
+  });
+  if (error) return safeDbError(error, "The task could not be saved.");
+  revalidateProject(projectId);
+  revalidatePath("/admin");
+  revalidatePath(`/admin/clients/${clientId}`);
+  return { notice: projectName ? `Task added to ${projectName}.` : "Task added.", projectId };
 }
 
 export async function updateTask(

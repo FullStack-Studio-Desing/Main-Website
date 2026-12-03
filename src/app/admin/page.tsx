@@ -34,6 +34,7 @@ import {
 import { listAdminTickets, ticketCounts } from "@/lib/portal/ticket-queries";
 import { listAdminMeetingRequests } from "@/lib/portal/meeting-queries";
 import { MeetingRequestsCard } from "@/components/studio/MeetingRequestsCard";
+import { AddClientTaskDialog } from "@/components/studio/AddClientTaskDialog";
 import { sampleAdminTickets, sampleTicketCounts } from "@/lib/portal/ticket-sample";
 import { requireAdmin } from "@/lib/portal/session";
 import type {
@@ -355,6 +356,15 @@ function Overview({
           subtitle={`${plural(stats.active, "active client")} · ${formatUsd(stats.collected)} collected in ${stats.monthLabel}`}
           actions={
             <>
+              <AddClientTaskDialog
+                clients={clients
+                  .filter((client) => client.status !== "archived")
+                  .map((client) => ({ id: client.id, name: client.company_name }))
+                  .sort((a, b) => a.name.localeCompare(b.name))}
+                projects={projects
+                  .filter((project) => project.status !== "completed" && project.status !== "cancelled")
+                  .map((project) => ({ id: project.id, name: project.name, client_id: project.client_id }))}
+              />
               <BandPill href="/admin/projects#new" icon={<FolderPlus />} label="New project" />
               <BandPill href="/admin/clients/new" icon={<Plus />} label="Add client" />
             </>
