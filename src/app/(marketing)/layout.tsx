@@ -1,5 +1,6 @@
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
+import { GoogleTagManager } from "@/components/analytics/GoogleTagManager";
 
 export default function MarketingLayout({
   children,
@@ -8,6 +9,7 @@ export default function MarketingLayout({
 }>) {
   return (
     <>
+      <GoogleTagManager />
       <Header />
       {children}
       <Footer />
