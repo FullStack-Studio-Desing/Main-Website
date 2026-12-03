@@ -10,6 +10,7 @@ import { companyEmails, listCompanyLogins } from "@/lib/portal/company-queries";
 import { listClientMeetingRequests } from "@/lib/portal/meeting-queries";
 import { getPortalNavCounts } from "@/lib/portal/portal-nav";
 import { listClientMeetings } from "@/server/google/client-meetings";
+import { listSavedCards } from "@/server/billing/saved-cards";
 import { GOOGLE_SCHEDULE_URL } from "@/lib/scheduling";
 import { isUuid } from "@/lib/portal/validators";
 import {
@@ -254,7 +255,10 @@ export async function GET(request: NextRequest, { params }: Ctx) {
       if (!result.ok) return fail("Payments could not be loaded.", 500);
       if (!result.data) return fail("We could not find your company record.", 404);
       const { client, invoices, payments, paymentMethods, projects } = result.data;
-      const tokens = await loadInvoiceTokens(invoices.map((invoice) => invoice.id));
+      const [tokens, savedCards] = await Promise.all([
+        loadInvoiceTokens(invoices.map((invoice) => invoice.id)),
+        listSavedCards(clientId),
+      ]);
       const payUrls = Object.fromEntries(
         invoices.map((invoice) => [invoice.id, tokens[invoice.id] ? `${origin}/pay/${tokens[invoice.id]}` : null]),
       );
@@ -266,6 +270,9 @@ export async function GET(request: NextRequest, { params }: Ctx) {
         payUrls,
         projectNames: Object.fromEntries(projects.map((project) => [project.id, project.name])),
         mpPublicKey: process.env.MP_PUBLIC_KEY?.trim() || null,
+        // In-app pay mints a one-time token from the MP card id plus the CVC, exactly what
+        // the public /pay/<token> page hands MP.js. Named card_ref so scrub() keeps it.
+        payCards: savedCards.map((card) => ({ id: card.id, card_ref: card.mpCardId })),
       });
     }
 
