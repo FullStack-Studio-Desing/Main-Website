@@ -24,6 +24,7 @@ export function FormDialog({
   variant,
   size,
   showIcon = true,
+  triggerClassName,
   children,
 }: {
   trigger: string;
@@ -33,6 +34,7 @@ export function FormDialog({
   variant?: ButtonProps["variant"];
   size?: ButtonProps["size"];
   showIcon?: boolean;
+  triggerClassName?: string;
   children: ReactNode;
 }) {
   const [open, setOpen] = useState(false);
@@ -44,7 +46,7 @@ export function FormDialog({
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button variant={variant} size={size}>
+        <Button variant={variant} size={size} className={triggerClassName}>
           {showIcon ? <Plus /> : null}
           {trigger}
         </Button>
