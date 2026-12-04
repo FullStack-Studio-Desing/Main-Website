@@ -9,7 +9,7 @@ import { StatusBadge } from "@/components/studio/ui";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 
-function InvoiceActions({
+export function InvoiceActions({
   clientId,
   invoice,
   payPath,
@@ -50,6 +50,16 @@ function InvoiceActions({
   );
 }
 
+/** `/pay/<token>` for each invoice. queries.ts does not map public_token, so missing ones are looked up. */
+export async function loadPayPaths(invoices: InvoiceRecord[]) {
+  const missing = invoices.filter((invoice) => !invoice.public_token).map((invoice) => invoice.id);
+  const tokens = await loadInvoiceTokens(missing);
+  return (invoice: InvoiceRecord) => {
+    const token = invoice.public_token ?? tokens[invoice.id];
+    return token ? `/pay/${token}` : null;
+  };
+}
+
 export async function InvoiceList({
   invoices,
   showCompany = false,
@@ -63,13 +73,7 @@ export async function InvoiceList({
     return <p className="text-sm text-muted-foreground">No invoices yet.</p>;
   }
 
-  // queries.ts does not map public_token, so look the pay tokens up here.
-  const missing = invoices.filter((invoice) => !invoice.public_token).map((invoice) => invoice.id);
-  const tokens = await loadInvoiceTokens(missing);
-  const payPathFor = (invoice: InvoiceRecord) => {
-    const token = invoice.public_token ?? tokens[invoice.id];
-    return token ? `/pay/${token}` : null;
-  };
+  const payPathFor = await loadPayPaths(invoices);
 
   return (
     <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">

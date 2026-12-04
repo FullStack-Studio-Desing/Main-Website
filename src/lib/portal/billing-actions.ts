@@ -1,23 +1,28 @@
 "use server";
 
-import { randomUUID } from "crypto";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { hasServiceRole } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { isSchemaError } from "@/lib/portal/errors";
-import { todayISO } from "@/lib/portal/format";
+import { formatDate, todayISO } from "@/lib/portal/format";
 import { getSession, requireAdmin, requireClient } from "@/lib/portal/session";
 import type { ActionState } from "@/lib/portal/types";
 import { isUuid, parseInvoice } from "@/lib/portal/validators";
-import {
-  createTokenFromSavedCard,
-  deleteCustomerCard,
-} from "@/server/billing/customers";
+import { deleteCustomerCard } from "@/server/billing/customers";
 import { sendInvoiceEmail } from "@/server/billing/invoice-mail";
 import { saveCardForClient } from "@/server/billing/saved-cards";
 import { mpConfigured } from "@/server/billing/mp";
-import { createCardCharge } from "@/server/billing/orders";
+import { chargeSavedMethod, issueInvoice, payUrlFor, siteOrigin } from "@/server/billing/issue-invoice";
+import {
+  RECURRING_MIGRATION,
+  isMissingRecurringSchema,
+  nextOccurrence,
+  periodLabelFor,
+  addDays,
+  describeRule,
+  type RecurringRule,
+} from "@/server/billing/recurring";
 
 function gateAdminError(session: Awaited<ReturnType<typeof requireAdmin>>): ActionState {
   if (session.kind === "unconfigured") return { error: "Supabase is not connected yet." };
@@ -44,32 +49,6 @@ function safeDbError(error: { code?: string; message?: string } | null, fallback
     return { error: "Run the CRM billing SQL migration, then try again." };
   }
   return { error: fallback };
-}
-
-function nextInvoiceNumber() {
-  const stamp = new Intl.DateTimeFormat("en-CA", {
-    timeZone: "America/New_York",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  })
-    .format(new Date())
-    .replace(/-/g, "");
-  return `INV-${stamp}-${randomUUID().slice(0, 6).toUpperCase()}`;
-}
-
-function siteOrigin() {
-  return (
-    process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") ||
-    process.env.NEXT_PUBLIC_APP_URL?.replace(/\/$/, "") ||
-    "http://localhost:3000"
-  );
-}
-
-function payUrlFor(token: unknown) {
-  return typeof token === "string" && /^[a-f0-9]{32,64}$/.test(token)
-    ? `${siteOrigin()}/pay/${token}`
-    : null;
 }
 
 function revalidateInvoicePaths(clientId: string, invoiceId?: string) {
@@ -101,135 +80,6 @@ async function resolveProjectId(
   return { value: raw };
 }
 
-async function loadDefaultPaymentMethod(clientId: string, preferredId?: string | null) {
-  const supabase = await createClient();
-  if (preferredId && isUuid(preferredId)) {
-    const preferred = await supabase
-      .from("payment_methods")
-      .select("*")
-      .eq("id", preferredId)
-      .eq("client_id", clientId)
-      .eq("status", "active")
-      .maybeSingle();
-    if (preferred.data) return preferred.data;
-  }
-  const fallback = await supabase
-    .from("payment_methods")
-    .select("*")
-    .eq("client_id", clientId)
-    .eq("status", "active")
-    .order("is_default", { ascending: false })
-    .order("created_at", { ascending: false })
-    .limit(1)
-    .maybeSingle();
-  return fallback.data ?? null;
-}
-
-async function chargeSavedMethod(input: {
-  clientId: string;
-  amount: number;
-  description: string;
-  externalReference: string;
-  paymentMethodId?: string | null;
-  periodLabel?: string | null;
-  invoiceId?: string | null;
-  projectId?: string | null;
-}) {
-  if (!mpConfigured()) {
-    return {
-      ok: false as const,
-      message: "Add MP_ACCESS_TOKEN and MP_PUBLIC_KEY in .env.local.",
-      orderId: undefined as string | undefined,
-    };
-  }
-
-  const supabase = await createClient();
-  const clientRes = await supabase
-    .from("clients")
-    .select("email, contact_name, mp_customer_id, tax_id_type, tax_id_number")
-    .eq("id", input.clientId)
-    .maybeSingle();
-  if (clientRes.error || !clientRes.data) {
-    return {
-      ok: false as const,
-      message: "That client could not be found.",
-      orderId: undefined as string | undefined,
-    };
-  }
-
-  const method = await loadDefaultPaymentMethod(input.clientId, input.paymentMethodId);
-  if (!method) {
-    return {
-      ok: false as const,
-      message: "This client has no card on file. Ask them to add one in the portal first.",
-      orderId: undefined as string | undefined,
-    };
-  }
-
-  const tokenized = await createTokenFromSavedCard({ cardId: method.mp_card_id });
-  if (!tokenized.ok) {
-    return { ok: false as const, message: tokenized.message, orderId: undefined as string | undefined };
-  }
-
-  const brand = typeof method.brand === "string" && method.brand ? method.brand : "visa";
-  const outcome = await createCardCharge({
-    amount: input.amount,
-    description: input.description,
-    externalReference: input.externalReference,
-    token: tokenized.token,
-    paymentMethodId: brand,
-    email: clientRes.data.email,
-    customerId: method.mp_customer_id,
-    identificationType: (clientRes.data.tax_id_type as "RFC" | "CURP" | null) ?? null,
-    identificationNumber: clientRes.data.tax_id_number,
-    idempotencyKey: randomUUID(),
-  });
-
-  if (!outcome.ok) {
-    return { ok: false as const, message: outcome.message, orderId: outcome.id };
-  }
-
-  const paidOn = todayISO();
-  const paymentInsert = await supabase
-    .from("payments")
-    .insert({
-      client_id: input.clientId,
-      amount: input.amount,
-      currency: "USD",
-      status: outcome.status === "processed" ? "paid" : "pending",
-      paid_on: outcome.status === "processed" ? paidOn : null,
-      period_label: input.periodLabel ?? null,
-      method: "Mercado Pago",
-      reference: outcome.id || null,
-      notes: outcome.message,
-      mp_order_id: outcome.id || null,
-      charge_currency: outcome.charge?.currency ?? null,
-      charge_amount: outcome.charge?.amount ?? null,
-      fx_rate: outcome.charge?.rate ?? null,
-      ...(input.invoiceId ? { invoice_id: input.invoiceId } : {}),
-      ...(input.projectId ? { project_id: input.projectId } : {}),
-    })
-    .select("id")
-    .single();
-
-  if (paymentInsert.error || !paymentInsert.data) {
-    return {
-      ok: false as const,
-      message: "Mercado Pago charged, but the payment row could not be saved.",
-      orderId: outcome.id,
-    };
-  }
-
-  return {
-    ok: true as const,
-    status: outcome.status,
-    orderId: outcome.id,
-    paymentId: paymentInsert.data.id as string,
-    message: outcome.message,
-    methodId: method.id as string,
-  };
-}
-
 export async function createInvoice(
   clientId: string,
   _prev: ActionState,
@@ -254,124 +104,142 @@ export async function createInvoice(
   const project = await resolveProjectId(supabase, clientId, formData);
   if ("error" in project) return project;
 
-  const number = nextInvoiceNumber();
-  const insert = await supabase
-    .from("invoices")
-    .insert({
-      client_id: clientId,
-      payment_method_id: parsed.value.payment_method_id,
-      number,
-      title: parsed.value.title,
-      description: parsed.value.description,
-      amount: parsed.value.amount,
-      currency: parsed.value.currency,
-      billing_type: parsed.value.billing_type,
-      status: "draft",
-      period_label: parsed.value.period_label,
-      due_on: parsed.value.due_on,
-      next_charge_on: parsed.value.next_charge_on,
-      ...(project.value ? { project_id: project.value } : {}),
-      created_by: gate.userId,
-    })
-    .select("id, public_token")
-    .single();
+  const repeat = parseRepeat(formData);
+  if ("error" in repeat) return repeat;
+  const rule = repeat.value;
+  const today = todayISO();
 
-  if (insert.error || !insert.data) {
-    return safeDbError(insert.error, "The invoice could not be saved.");
-  }
-
-  const invoiceId = insert.data.id as string;
-  const payUrl = payUrlFor(insert.data.public_token);
-  let notice = `Invoice ${number} saved as a draft.`;
-
-  if (parsed.value.charge_now) {
-    const charged = await chargeSavedMethod({
-      clientId,
-      amount: parsed.value.amount,
-      description: parsed.value.title,
-      externalReference: `invoice_${invoiceId}`,
-      paymentMethodId: parsed.value.payment_method_id,
-      periodLabel: parsed.value.period_label,
-      invoiceId,
-      projectId: project.value,
-    });
-
-    if (!charged.ok) {
-      await supabase
-        .from("invoices")
-        .update({
-          status: "failed",
-          sent_at: new Date().toISOString(),
-          mp_order_id: charged.orderId ?? null,
-        })
-        .eq("id", invoiceId);
-      revalidatePath(`/admin/clients/${clientId}`);
-      revalidatePath("/admin/invoices");
-      return { error: charged.message };
-    }
-
-    await supabase
-      .from("invoices")
-      .update({
-        status: charged.status === "processed" ? "paid" : "sent",
-        sent_at: new Date().toISOString(),
-        paid_at: charged.status === "processed" ? new Date().toISOString() : null,
-        mp_order_id: charged.orderId,
-        payment_id: charged.paymentId,
-        payment_method_id: charged.methodId,
-      })
-      .eq("id", invoiceId);
-
-    if (charged.paymentId) {
-      await supabase.from("payments").update({ invoice_id: invoiceId }).eq("id", charged.paymentId);
-    }
-
-    notice =
-      charged.status === "processed"
-        ? `Invoice ${number} charged on the card on file.`
-        : `Invoice ${number} sent. Mercado Pago is still confirming the charge.`;
-
-    if (parsed.value.send_email) {
-      await sendInvoiceEmail({
-        to: clientRes.data.email,
-        companyName: clientRes.data.company_name,
-        invoiceNumber: number,
+  // Recurring: save the schedule. "Start on the next date" skips this invoice; the cron sends the first one.
+  let scheduleNotice = "";
+  let recurringId: string | null = null;
+  let sendNow = true;
+  if (rule) {
+    const firstRun = rule.start === "next" ? nextOccurrence(rule, today, true) : nextOccurrence(rule, today, false);
+    sendNow = rule.start === "now" || firstRun === today;
+    const saved = await supabase
+      .from("recurring_invoices")
+      .insert({
+        client_id: clientId,
+        project_id: project.value,
+        payment_method_id: parsed.value.payment_method_id,
         title: parsed.value.title,
+        description: parsed.value.description,
         amount: parsed.value.amount,
-        billingType: parsed.value.billing_type,
-        portalUrl: `${siteOrigin()}/portal`,
-        payUrl,
-        dueOn: parsed.value.due_on,
-        charged: charged.status === "processed",
-      });
-    }
-  } else if (parsed.value.send_email) {
-    const mailed = await sendInvoiceEmail({
-      to: clientRes.data.email,
-      companyName: clientRes.data.company_name,
-      invoiceNumber: number,
-      title: parsed.value.title,
-      amount: parsed.value.amount,
-      billingType: parsed.value.billing_type,
-      portalUrl: `${siteOrigin()}/portal`,
-      payUrl,
-      dueOn: parsed.value.due_on,
-      charged: false,
-    });
-    await supabase
-      .from("invoices")
-      .update({
-        status: "sent",
-        sent_at: new Date().toISOString(),
+        currency: parsed.value.currency,
+        frequency: rule.frequency,
+        day_of_month: rule.day_of_month,
+        day_of_week: rule.day_of_week,
+        due_days: rule.due_days,
+        charge_card: parsed.value.charge_now,
+        send_email: parsed.value.send_email,
+        // Sending today counts as today's run, so the schedule starts at the following date.
+        next_run_on: sendNow ? nextOccurrence(rule, today, false) : firstRun,
+        last_run_on: sendNow ? today : null,
+        created_by: gate.userId,
       })
-      .eq("id", invoiceId);
-    notice = mailed.ok
-      ? `Invoice ${number} emailed to ${clientRes.data.email}.`
-      : `Invoice ${number} marked sent, but email failed: ${mailed.message}`;
+      .select("id, next_run_on")
+      .single();
+    if (saved.error || !saved.data) {
+      if (isMissingRecurringSchema(saved.error)) return { error: `Run ${RECURRING_MIGRATION} in Supabase to turn on recurring invoices.` };
+      return safeDbError(saved.error, "The recurring schedule could not be saved.");
+    }
+    recurringId = saved.data.id as string;
+    scheduleNotice = ` ${describeRule(rule)}; next one on ${formatDate(saved.data.next_run_on as string)}.`;
+    if (!sendNow) {
+      revalidateInvoicePaths(clientId);
+      return { notice: `Recurring invoice set up. ${describeRule(rule)}, first one on ${formatDate(firstRun)}.` };
+    }
   }
 
-  revalidateInvoicePaths(clientId, invoiceId);
-  redirect(`/admin/invoices/${invoiceId}?notice=${encodeURIComponent(notice)}`);
+  const result = await issueInvoice(supabase, {
+    client: { id: clientId, email: clientRes.data.email, company_name: clientRes.data.company_name },
+    title: parsed.value.title,
+    description: parsed.value.description,
+    amount: parsed.value.amount,
+    currency: parsed.value.currency,
+    billing_type: rule ? "recurring" : parsed.value.billing_type,
+    period_label: parsed.value.period_label ?? (rule ? periodLabelFor(rule, today) : null),
+    due_on: parsed.value.due_on ?? (rule ? addDays(today, rule.due_days) : null),
+    next_charge_on: rule ? nextOccurrence(rule, today, false) : parsed.value.next_charge_on,
+    payment_method_id: parsed.value.payment_method_id,
+    project_id: project.value,
+    created_by: gate.userId,
+    recurring_id: recurringId,
+    charge_now: parsed.value.charge_now,
+    send_email: parsed.value.send_email,
+  });
+
+  if (recurringId && result.invoiceId) {
+    await supabase
+      .from("recurring_invoices")
+      .update({ last_invoice_id: result.invoiceId, last_error: result.ok ? null : result.error.slice(0, 500) })
+      .eq("id", recurringId);
+  }
+  if (!result.ok) {
+    if (!result.invoiceId) return safeDbError(result.dbError ?? null, result.error);
+    revalidateInvoicePaths(clientId, result.invoiceId);
+    return { error: result.error };
+  }
+
+  revalidateInvoicePaths(clientId, result.invoiceId);
+  redirect(`/admin/invoices/${result.invoiceId}?notice=${encodeURIComponent(result.notice + scheduleNotice)}`);
+}
+
+type RepeatRule = RecurringRule & { due_days: number; start: "now" | "next" };
+
+/** The invoice form's "Repeat" fields. Null when the invoice doesn't repeat. */
+function parseRepeat(formData: FormData): { value: RepeatRule | null } | { error: string } {
+  const frequency = String(formData.get("repeat") ?? "none");
+  if (frequency === "none" || !frequency) return { value: null };
+  if (frequency !== "weekly" && frequency !== "monthly") return { error: "Choose how often the invoice repeats." };
+  const dayOfMonth = Number(formData.get("repeat_day_of_month") ?? 1);
+  const dayOfWeek = Number(formData.get("repeat_day_of_week") ?? 1);
+  const dueDays = Number(formData.get("repeat_due_days") ?? 0);
+  if (frequency === "monthly" && !(Number.isInteger(dayOfMonth) && dayOfMonth >= 1 && dayOfMonth <= 31)) {
+    return { error: "Choose a day of the month between 1 and 31." };
+  }
+  if (frequency === "weekly" && !(Number.isInteger(dayOfWeek) && dayOfWeek >= 0 && dayOfWeek <= 6)) {
+    return { error: "Choose a day of the week." };
+  }
+  if (!(Number.isInteger(dueDays) && dueDays >= 0 && dueDays <= 90)) return { error: "Choose when each invoice is due." };
+  return {
+    value: {
+      frequency,
+      day_of_month: frequency === "monthly" ? dayOfMonth : null,
+      day_of_week: frequency === "weekly" ? dayOfWeek : null,
+      due_days: dueDays,
+      start: formData.get("repeat_start") === "next" ? "next" : "now",
+    },
+  };
+}
+
+/** Pause or resume a recurring invoice. Resuming skips dates that passed while it was paused. */
+export async function setRecurringActive(clientId: string, recurringId: string, active: boolean, _formData?: FormData) {
+  const gate = await adminGate();
+  if ("error" in gate || !isUuid(clientId) || !isUuid(recurringId)) return;
+  const supabase = await createClient();
+  const update: Record<string, unknown> = { active };
+  if (active) {
+    const row = await supabase
+      .from("recurring_invoices")
+      .select("frequency, day_of_month, day_of_week, next_run_on")
+      .eq("id", recurringId)
+      .eq("client_id", clientId)
+      .maybeSingle();
+    const today = todayISO();
+    if (row.data && (row.data.next_run_on as string) < today) update.next_run_on = nextOccurrence(row.data as RecurringRule, today, true);
+  }
+  await supabase.from("recurring_invoices").update(update).eq("id", recurringId).eq("client_id", clientId);
+  revalidateInvoicePaths(clientId);
+}
+
+/** Stop a recurring invoice for good. Invoices it already created stay. */
+export async function deleteRecurringInvoice(clientId: string, recurringId: string, _formData?: FormData) {
+  const gate = await adminGate();
+  if ("error" in gate || !isUuid(clientId) || !isUuid(recurringId)) return;
+  const supabase = await createClient();
+  await supabase.from("recurring_invoices").delete().eq("id", recurringId).eq("client_id", clientId);
+  revalidateInvoicePaths(clientId);
 }
 
 export async function createInvoiceGlobal(
@@ -404,7 +272,7 @@ export async function chargeInvoice(
   if (invoiceRes.data.status === "paid") return { notice: "This invoice is already paid." };
   if (invoiceRes.data.status === "void") return { error: "This invoice was voided." };
 
-  const charged = await chargeSavedMethod({
+  const charged = await chargeSavedMethod(supabase, {
     clientId,
     amount: Number(invoiceRes.data.amount),
     description: invoiceRes.data.title,
