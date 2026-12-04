@@ -136,6 +136,8 @@ export type ActionState = {
   error?: string;
   notice?: string;
   password?: string;
+  /** The login the password belongs to (portal logins). */
+  email?: string;
 } | null;
 
 /** Result of creating several app logins at once: one row per person, with their temporary password. */

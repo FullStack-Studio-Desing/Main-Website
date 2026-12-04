@@ -10,6 +10,8 @@ import { isSchemaError } from "@/lib/portal/errors";
 import { todayISO } from "@/lib/portal/format";
 import { requireAdmin, getSession } from "@/lib/portal/session";
 import type { ActionState, GrantAccessState } from "@/lib/portal/types";
+import { siteOrigin } from "@/server/billing/issue-invoice";
+import { sendLoginEmail } from "@/server/email/login-mail";
 import {
   isUuid,
   parseClient,
@@ -570,6 +572,41 @@ export async function grantPortalAccess(
   return { created, skipped };
 }
 
+/**
+ * Emails one client login its sign-in link and temporary password. The admin just saw the
+ * password on screen and passes it back; the email must belong to a login of this client.
+ */
+export async function emailLoginDetails(
+  clientId: string,
+  email: string,
+  password: string,
+): Promise<{ ok: true } | { error: string }> {
+  const gate = await adminContext();
+  if ("error" in gate) return { error: gate.error };
+  if (!isUuid(clientId) || !hasServiceRole()) return { error: "That client could not be found." };
+  const address = email.trim().toLowerCase();
+  if (!GRANT_EMAIL_RE.test(address) || !password || password.length > 200) return { error: "Nothing to send." };
+
+  const admin = createAdminClient();
+  const [profile, client] = await Promise.all([
+    admin.from("profiles").select("full_name, client_id").eq("email", address).maybeSingle(),
+    admin.from("clients").select("company_name").eq("id", clientId).maybeSingle(),
+  ]);
+  if (!profile.data || profile.data.client_id !== clientId || !client.data) {
+    return { error: "That login doesn't belong to this client." };
+  }
+  const origin = siteOrigin();
+  const sent = await sendLoginEmail({
+    to: address,
+    name: (profile.data.full_name as string | null) ?? null,
+    companyName: client.data.company_name as string,
+    password,
+    loginUrl: `${origin}/login`,
+    resetUrl: `${origin}/forgot-password`,
+  });
+  return sent.ok ? { ok: true } : { error: sent.message };
+}
+
 export async function savePortalLogin(
   clientId: string,
   _prev: ActionState,
@@ -664,8 +701,9 @@ export async function savePortalLogin(
   revalidatePath(`/admin/clients/${clientId}`);
   return generated
     ? {
-        notice: "Login saved. Copy this temporary password now. It is not shown again.",
+        notice: "Login saved. Copy this temporary password now or email it. It is not shown again.",
         password,
+        email: parsed.value.email,
       }
     : { notice: "Login saved. The password you entered is active." };
 }

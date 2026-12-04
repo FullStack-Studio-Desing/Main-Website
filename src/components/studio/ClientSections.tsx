@@ -520,6 +520,7 @@ export function ClientSetupSection({
                   size="sm"
                 >
                   <AccessForm
+                    clientId={client.id}
                     action={savePortalLogin.bind(null, client.id)}
                     login={null}
                     defaultEmail={logins.length === 0 ? client.email : undefined}
@@ -551,7 +552,7 @@ export function ClientSetupSection({
                           size="sm"
                           showIcon={false}
                         >
-                          <AccessForm action={savePortalLogin.bind(null, client.id)} login={login} />
+                          <AccessForm clientId={client.id} action={savePortalLogin.bind(null, client.id)} login={login} />
                         </FormDialog>
                         <ConfirmForm
                           label="Remove"
