@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { CreditCard, FileText, FolderKanban, FolderPlus, LifeBuoy, Plus, Wallet } from "lucide-react";
 import { Blocked, PreviewNote, QueryError } from "@/components/studio/Blocked";
@@ -464,14 +465,15 @@ function Overview({
         view={calendarView}
       />
 
-      <div className="grid items-start gap-4 lg:grid-cols-2">
-        <ListCard title="Open tickets" href="/admin/tickets">
+      {/* Fixed 2×2: same height cards, long lists scroll inside. */}
+      <div className="grid gap-4 lg:grid-cols-2">
+        <DashCard title="Open tickets" count={ticketsPending ? undefined : openTickets.length} href="/admin/tickets">
           {ticketsPending ? (
             <p className="px-5 pb-5 text-sm text-muted-foreground">
               Run the support tickets migration in Supabase to enable the inbox.
             </p>
           ) : openTickets.length === 0 ? (
-            <ListEmpty>Inbox is clear.</ListEmpty>
+            <ListEmpty icon={<LifeBuoy />}>Inbox is clear.</ListEmpty>
           ) : (
             <ul className="pb-2">
               {openTickets.slice(0, 6).map((ticket) => {
@@ -505,11 +507,11 @@ function Overview({
               })}
             </ul>
           )}
-        </ListCard>
+        </DashCard>
 
-        <ListCard title="Recent payments" href="/admin/payments#history">
+        <DashCard title="Recent payments" href="/admin/payments#history">
           {recentPayments.length === 0 ? (
-            <ListEmpty>No payments yet.</ListEmpty>
+            <ListEmpty icon={<CreditCard />}>No payments yet.</ListEmpty>
           ) : (
             <ul className="pb-2">
               {recentPayments.map((payment) => (
@@ -530,15 +532,15 @@ function Overview({
               ))}
             </ul>
           )}
-        </ListCard>
+        </DashCard>
 
-        <ListCard title="Unpaid invoices" href="/admin/payments#invoices">
+        <DashCard title="Unpaid invoices" count={invoicesPending ? undefined : unpaid.length} href="/admin/payments#invoices">
           {invoicesPending ? (
             <p className="px-5 pb-5 text-sm text-muted-foreground">
               Run the billing migration in Supabase to enable invoices.
             </p>
           ) : unpaid.length === 0 ? (
-            <ListEmpty>Nothing outstanding.</ListEmpty>
+            <ListEmpty icon={<FileText />}>Nothing outstanding.</ListEmpty>
           ) : (
             <ul className="pb-2">
               {unpaid.slice(0, 6).map((invoice) => {
@@ -564,15 +566,15 @@ function Overview({
               })}
             </ul>
           )}
-        </ListCard>
+        </DashCard>
 
-        <ListCard title="Projects due soon" href="/admin/projects">
+        <DashCard title="Projects due soon" count={projectsPending ? undefined : dueSoon.length} href="/admin/projects">
           {projectsPending ? (
             <p className="px-5 pb-5 text-sm text-muted-foreground">
               Run the CRM projects migration in Supabase to enable projects.
             </p>
           ) : dueSoon.length === 0 ? (
-            <ListEmpty>Nothing due in the next two weeks.</ListEmpty>
+            <ListEmpty icon={<FolderKanban />}>Nothing due in the next two weeks.</ListEmpty>
           ) : (
             <ul className="pb-2">
               {dueSoon.slice(0, 6).map((project) => {
@@ -598,14 +600,29 @@ function Overview({
               })}
             </ul>
           )}
-        </ListCard>
+        </DashCard>
       </div>
     </div>
   );
 }
 
-function ListEmpty({ children }: { children: string }) {
-  return <p className="px-5 pb-5 pt-1 text-sm text-muted-foreground">{children}</p>;
+/** Dashboard list card: one fixed height on desktop so the 2×2 grid lines up; the list scrolls inside. */
+function DashCard({ title, count, href, children }: { title: string; count?: number; href: string; children: ReactNode }) {
+  return (
+    <ListCard title={count ? `${title} · ${count}` : title} href={href} className="flex flex-col lg:h-[22rem]">
+      <div className="flex min-h-0 flex-1 flex-col overflow-y-auto [scrollbar-width:thin]">{children}</div>
+    </ListCard>
+  );
+}
+
+/** Centered empty state that fills the card. */
+function ListEmpty({ icon, children }: { icon: ReactNode; children: string }) {
+  return (
+    <div className="flex min-h-36 flex-1 flex-col items-center justify-center gap-2 px-5 pb-6 text-center text-sm text-muted-foreground">
+      <span className="flex size-10 items-center justify-center rounded-full bg-muted [&>svg]:size-5">{icon}</span>
+      {children}
+    </div>
+  );
 }
 
 /** Paid totals for the last six months, oldest first, for the revenue bars. */
