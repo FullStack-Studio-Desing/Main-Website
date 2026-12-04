@@ -14,6 +14,8 @@ import type {
   TicketListItem,
 } from "@/lib/portal/types";
 import { HashTabs } from "@/components/studio/HashTabs";
+import { ContactAccessButton } from "@/components/studio/ContactAccess";
+import { accessCandidates, hasLoginFor } from "@/lib/portal/access";
 import { ReportForm } from "@/components/studio/ReportForm";
 import { BackLink, EmptyState, MiniStat, SectionCard, StatusBadge, ToneIcon, initials } from "@/components/studio/ui";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -69,6 +71,17 @@ export function ClientDetail({
   );
   const contacts = client.contacts ?? [];
   const people = client.people ?? [];
+  const candidates = accessCandidates(client, logins);
+  // The main contact gets its own row unless a person or contact already shows that email.
+  const showMainContact = Boolean(
+    client.email &&
+      !people.some((person) => person.email?.toLowerCase() === client.email.toLowerCase()) &&
+      !contacts.some((contact) => contact.value.toLowerCase() === client.email.toLowerCase()),
+  );
+  const accessFor = (email: string | null | undefined, name: string | null) =>
+    real && email ? (
+      <ContactAccessButton clientId={client.id} email={email} name={name} hasLogin={hasLoginFor(logins, email)} />
+    ) : null;
 
   const showInsights = Boolean(insights && real);
   // Fewer, broader tabs. Aliases keep old links (#payments, #access, …) landing on the right section.
@@ -82,7 +95,7 @@ export function ClientDetail({
     },
     { value: "support", label: "Support", count: ticketsPending ? undefined : tickets.length },
     ...(REPORTS_ENABLED ? [{ value: "reports", label: "Reports", count: reports.length }] : []),
-    { value: "setup", label: "Setup", aliases: ["access", "insights", "sources", "logins"] },
+    { value: "setup", label: "Setup", aliases: ["access", "insights", "sources", "logins", "give-access"] },
   ];
 
   return (
@@ -157,35 +170,48 @@ export function ClientDetail({
           <ClientProjectsSection client={client} projects={projects} real={real} />
 
           <div className="grid items-start gap-4 lg:grid-cols-2">
-            <SectionCard title="Contacts" description="Company emails, phones, and people.">
-              {contacts.length === 0 && people.length === 0 ? (
+            <SectionCard
+              title="Contacts"
+              description="Give anyone with an email a login to the app in one tap."
+              action={
+                real && candidates.some((candidate) => !candidate.hasLogin) ? (
+                  <Button asChild variant="ghost" size="sm">
+                    <a href="#give-access">Give everyone access</a>
+                  </Button>
+                ) : undefined
+              }
+            >
+              {contacts.length === 0 && people.length === 0 && !client.email ? (
                 <p className="text-sm text-muted-foreground">No contacts yet. Add them from Edit client.</p>
               ) : (
-                <ul className="space-y-3">
+                <ul className="divide-y">
+                  {showMainContact ? (
+                    <ContactRow
+                      icon={<UserRound />}
+                      title={client.contact_name || client.email}
+                      subtitle="Main contact"
+                      detail={[client.contact_name ? client.email : null, client.phone].filter(Boolean).join(" · ")}
+                      access={accessFor(client.email, client.contact_name || null)}
+                    />
+                  ) : null}
                   {people.map((person) => (
-                    <li key={person.id} className="flex items-start gap-3 text-sm">
-                      <ToneIcon icon={<UserRound />} tone="slate" size="sm" />
-                      <div className="min-w-0">
-                        <p className="font-medium">
-                          {person.name}
-                          <span className="ml-2 font-normal text-muted-foreground">{person.role}</span>
-                        </p>
-                        <p className="break-all text-muted-foreground">
-                          {[person.email, person.phone].filter(Boolean).join(" · ") || "No email or phone"}
-                        </p>
-                      </div>
-                    </li>
+                    <ContactRow
+                      key={person.id}
+                      icon={<UserRound />}
+                      title={person.name}
+                      subtitle={person.role}
+                      detail={[person.email, person.phone].filter(Boolean).join(" · ") || "No email or phone"}
+                      access={accessFor(person.email, person.name)}
+                    />
                   ))}
                   {contacts.map((contact) => (
-                    <li key={contact.id} className="flex items-start gap-3 text-sm">
-                      <ToneIcon icon={contact.kind === "email" ? <Mail /> : <Phone />} tone="slate" size="sm" />
-                      <div className="min-w-0">
-                        <p className="break-all font-medium">{contact.value}</p>
-                        <p className="text-muted-foreground">
-                          {[contact.kind === "email" ? "Email" : "Phone", contact.label].filter(Boolean).join(" · ")}
-                        </p>
-                      </div>
-                    </li>
+                    <ContactRow
+                      key={contact.id}
+                      icon={contact.kind === "email" ? <Mail /> : <Phone />}
+                      title={contact.value}
+                      detail={[contact.kind === "email" ? "Email" : "Phone", contact.label].filter(Boolean).join(" · ")}
+                      access={contact.kind === "email" ? accessFor(contact.value, null) : null}
+                    />
                   ))}
                 </ul>
               )}
@@ -276,6 +302,35 @@ export function ClientDetail({
         </TabsContent>
       </HashTabs>
     </div>
+  );
+}
+
+/** One person or contact line, with their app access on the right. */
+function ContactRow({
+  icon,
+  title,
+  subtitle,
+  detail,
+  access,
+}: {
+  icon: ReactNode;
+  title: string;
+  subtitle?: string;
+  detail?: string;
+  access?: ReactNode;
+}) {
+  return (
+    <li className="flex flex-wrap items-center gap-3 py-3 text-sm first:pt-0 last:pb-0">
+      <ToneIcon icon={icon} tone="slate" size="sm" />
+      <div className="min-w-0 flex-1">
+        <p className="truncate font-medium">
+          {title}
+          {subtitle ? <span className="ml-2 font-normal text-muted-foreground">{subtitle}</span> : null}
+        </p>
+        {detail ? <p className="break-all text-muted-foreground">{detail}</p> : null}
+      </div>
+      {access ? <div className="ml-auto shrink-0">{access}</div> : null}
+    </li>
   );
 }
 

@@ -30,6 +30,8 @@ import type {
 import { AccessForm } from "@/components/studio/AccessForm";
 import { ClientInsightsPanel, type InsightsPanelData } from "@/components/studio/ClientInsightsPanel";
 import { ConfirmForm } from "@/components/studio/ConfirmForm";
+import { BulkAccessForm } from "@/components/studio/ContactAccess";
+import { accessCandidates } from "@/lib/portal/access";
 import { FormDialog } from "@/components/studio/FormDialog";
 import { InvoiceActions, loadPayPaths } from "@/components/studio/InvoiceList";
 import { InvoiceForm } from "@/components/studio/InvoiceForm";
@@ -486,6 +488,7 @@ export function ClientSetupSection({
   insights: InsightsPanelData | null;
   real: boolean;
 }) {
+  const candidates = accessCandidates(client, logins);
   return (
     <div className="grid items-start gap-8 lg:grid-cols-2">
       <div className="space-y-8">
@@ -496,7 +499,25 @@ export function ClientSetupSection({
             detail="People who can sign in to this company's app."
             action={
               real ? (
-                <FormDialog trigger="Add login" title="Add login" description={`Someone at ${client.company_name} who can sign in.`} size="sm">
+                <>
+                {candidates.some((candidate) => !candidate.hasLogin) ? (
+                  <FormDialog
+                    trigger="Give everyone access"
+                    title="Give everyone access"
+                    description={`Create app logins for the people at ${client.company_name}. Each one gets a temporary password.`}
+                    hash="give-access"
+                    size="sm"
+                  >
+                    <BulkAccessForm clientId={client.id} candidates={candidates} />
+                  </FormDialog>
+                ) : null}
+                <FormDialog
+                  trigger="Add login"
+                  title="Add login"
+                  description={`Someone at ${client.company_name} who can sign in.`}
+                  variant="outline"
+                  size="sm"
+                >
                   <AccessForm
                     action={savePortalLogin.bind(null, client.id)}
                     login={null}
@@ -504,6 +525,7 @@ export function ClientSetupSection({
                     defaultName={logins.length === 0 ? client.contact_name : undefined}
                   />
                 </FormDialog>
+                </>
               ) : null
             }
           />
