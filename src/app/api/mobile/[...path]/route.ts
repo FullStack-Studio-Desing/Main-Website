@@ -11,7 +11,7 @@ import { listClientMeetingRequests } from "@/lib/portal/meeting-queries";
 import { getPortalNavCounts } from "@/lib/portal/portal-nav";
 import { listClientMeetings } from "@/server/google/client-meetings";
 import { listSavedCards } from "@/server/billing/saved-cards";
-import { loadClientInsights, refreshClientInsightsIfStale } from "@/server/insights/sync";
+import { listClientProjectInsights, refreshClientInsightsIfStale } from "@/server/insights/sync";
 import { GOOGLE_SCHEDULE_URL } from "@/lib/scheduling";
 import { isUuid } from "@/lib/portal/validators";
 import {
@@ -166,7 +166,9 @@ export async function GET(request: NextRequest, { params }: Ctx) {
     }
 
     case "overview": {
-      const [result, insights] = await Promise.all([getPortalOverview(clientId), loadClientInsights(clientId).catch(() => null)]);
+      const [result, sites] = await Promise.all([getPortalOverview(clientId), listClientProjectInsights(clientId).catch(() => [])]);
+      // `insights` stays one object for existing app builds: the main site's numbers.
+      const main = sites.find((site) => site.data.search || site.data.traffic || site.data.ads) ?? sites[0];
       // Stale snapshots refresh after this response, so the app's next load has current numbers.
       after(() => refreshClientInsightsIfStale(clientId));
       if (!result.ok) return fail("Your overview could not be loaded.", 500);
@@ -174,7 +176,12 @@ export async function GET(request: NextRequest, { params }: Ctx) {
       // Always an object, so the app stops showing its sample cards; empty until sources are connected.
       // The app loads tickets from its own endpoint.
       const { tickets: _tickets, ...overview } = result.data;
-      return json({ ...overview, insights: insights?.data ?? {} });
+      return json({
+        ...overview,
+        insights: main?.data ?? {},
+        // Every site's numbers, for clients with several projects.
+        projectInsights: sites.map((site) => ({ projectId: site.project_id, projectName: site.project_name, insights: site.data })),
+      });
     }
 
     case "projects": {

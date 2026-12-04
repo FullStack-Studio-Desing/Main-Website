@@ -9,7 +9,9 @@ import {
 } from "@/server/google/insights";
 import { fetchMetaAds } from "@/server/insights/meta";
 
-export type ClientIntegrations = {
+/** One project's data sources (a client can have several sites). */
+export type ProjectIntegrations = {
+  project_id: string;
   client_id: string;
   ga4_property_id: string | null;
   gsc_site_url: string | null;
@@ -69,8 +71,8 @@ function summarizeAds(days: AdDay[], platforms: string[]): InsightsSnapshot["ads
   };
 }
 
-/** Pulls every connected source for one client and stores the snapshot. One failing source doesn't block the rest. */
-export async function syncClientInsights(integrations: ClientIntegrations) {
+/** Pulls every connected source for one project and stores the snapshot. One failing source doesn't block the rest. */
+export async function syncProjectInsights(integrations: ProjectIntegrations) {
   const data: InsightsSnapshot = {};
   const errors: SyncErrors = {};
   const googleReady = (await getInsightsConnection()).status === "connected";
@@ -120,43 +122,78 @@ export async function syncClientInsights(integrations: ClientIntegrations) {
   if (platforms.length) data.ads = summarizeAds(adDays, platforms.sort());
 
   const saved = await createAdminClient()
-    .from("client_insights")
-    .upsert({ client_id: integrations.client_id, data, errors, synced_at: new Date().toISOString() }, { onConflict: "client_id" });
+    .from("project_insights")
+    .upsert(
+      { project_id: integrations.project_id, client_id: integrations.client_id, data, errors, synced_at: new Date().toISOString() },
+      { onConflict: "project_id" },
+    );
   if (saved.error) throw new Error(`Could not save insights: ${saved.error.message}`);
   return { data, errors };
 }
 
-const INTEGRATION_COLUMNS = "client_id, ga4_property_id, gsc_site_url, google_ads_customer_id, meta_ad_account_id";
+const INTEGRATION_COLUMNS =
+  "project_id, client_id, ga4_property_id, gsc_site_url, google_ads_customer_id, meta_ad_account_id, meta_access_token";
 
-/**
- * Reads client_integrations with the per-client Meta token when that column exists,
- * and without it before 20261203210000_client_meta_token.sql has been run.
- */
-export async function selectIntegrations(clientId?: string): Promise<ClientIntegrations[]> {
-  const db = createAdminClient();
-  const run = (columns: string) => {
-    const query = db.from("client_integrations").select(columns);
-    return clientId ? query.eq("client_id", clientId) : query;
-  };
-  let res = await run(`${INTEGRATION_COLUMNS}, meta_access_token`);
-  if (res.error?.code === "42703") res = await run(INTEGRATION_COLUMNS);
+const hasSource = (row: ProjectIntegrations) =>
+  Boolean(row.ga4_property_id || row.gsc_site_url || row.google_ads_customer_id || row.meta_ad_account_id);
+
+/** project_integrations rows: one project, one client's projects, or all. */
+export async function selectIntegrations(filter: { projectId?: string; clientId?: string } = {}): Promise<ProjectIntegrations[]> {
+  let query = createAdminClient().from("project_integrations").select(INTEGRATION_COLUMNS);
+  if (filter.projectId) query = query.eq("project_id", filter.projectId);
+  if (filter.clientId) query = query.eq("client_id", filter.clientId);
+  const res = await query;
   if (res.error) throw Object.assign(new Error(res.error.message), { code: res.error.code });
-  return (res.data ?? []) as unknown as ClientIntegrations[];
+  return (res.data ?? []) as unknown as ProjectIntegrations[];
 }
 
-export async function loadClientIntegrations(clientId: string): Promise<ClientIntegrations | null> {
-  return (await selectIntegrations(clientId))[0] ?? null;
+export async function loadProjectIntegrations(projectId: string): Promise<ProjectIntegrations | null> {
+  return (await selectIntegrations({ projectId }))[0] ?? null;
 }
 
-/** Latest snapshot for the app; empty when nothing is connected. */
-export async function loadClientInsights(clientId: string) {
+export type StoredInsights = { data: InsightsSnapshot; errors: SyncErrors; synced_at: string };
+
+/** Latest snapshot for one project; null when it was never synced. */
+export async function loadProjectInsights(projectId: string): Promise<StoredInsights | null> {
   const res = await createAdminClient()
-    .from("client_insights")
+    .from("project_insights")
     .select("data, errors, synced_at")
-    .eq("client_id", clientId)
+    .eq("project_id", projectId)
     .maybeSingle();
   if (res.error) return null;
-  return (res.data as { data: InsightsSnapshot; errors: SyncErrors; synced_at: string } | null) ?? null;
+  return (res.data as StoredInsights | null) ?? null;
+}
+
+export type ProjectInsightsItem = StoredInsights & { project_id: string; project_name: string };
+
+/** Every project snapshot for a client, active projects first. */
+export async function listClientProjectInsights(clientId: string): Promise<ProjectInsightsItem[]> {
+  const res = await createAdminClient()
+    .from("project_insights")
+    .select("project_id, data, errors, synced_at, projects(name, status, created_at)")
+    .eq("client_id", clientId);
+  if (res.error) return [];
+  type Row = StoredInsights & { project_id: string; projects: { name: string; status: string; created_at: string } | null };
+  const rank = (status?: string) => (status === "active" || status === "planning" ? 0 : 1);
+  return ((res.data ?? []) as unknown as Row[])
+    .filter((row) => row.projects)
+    .sort((a, b) => rank(a.projects?.status) - rank(b.projects?.status) || (a.projects!.created_at).localeCompare(b.projects!.created_at))
+    .map(({ projects, ...row }) => ({ ...row, project_name: projects!.name }));
+}
+
+/**
+ * The project a client-level request means (older app builds asked per client): the one
+ * with data sources, else the first active project, else the oldest. Null with no projects.
+ */
+export async function mainProjectIdForClient(clientId: string): Promise<string | null> {
+  const db = createAdminClient();
+  const [withSources, projects] = await Promise.all([
+    db.from("project_integrations").select("project_id").eq("client_id", clientId).limit(1),
+    db.from("projects").select("id, status, created_at").eq("client_id", clientId).order("created_at"),
+  ]);
+  if (withSources.data?.[0]) return withSources.data[0].project_id as string;
+  const rows = (projects.data ?? []) as { id: string; status: string }[];
+  return (rows.find((row) => row.status === "active" || row.status === "planning") ?? rows[0])?.id ?? null;
 }
 
 /** How old a snapshot can get before opening the app or the admin page refreshes it. */
@@ -167,46 +204,49 @@ export function isInsightsStale(syncedAt: string | null | undefined) {
 }
 
 /**
- * Re-syncs one client when its snapshot is older than INSIGHTS_STALE_MS. Meant for `after()`,
+ * Re-syncs one project when its snapshot is older than INSIGHTS_STALE_MS. Meant for `after()`,
  * so the page answers with the current snapshot and the next open shows the fresh one.
  */
-export async function refreshClientInsightsIfStale(clientId: string) {
+export async function refreshProjectInsightsIfStale(projectId: string, known?: ProjectIntegrations) {
   const db = createAdminClient();
   const cutoff = new Date(Date.now() - INSIGHTS_STALE_MS).toISOString();
   // Claim the refresh by bumping synced_at, so several opens at once start a single sync.
   const claimed = await db
-    .from("client_insights")
+    .from("project_insights")
     .update({ synced_at: new Date().toISOString() })
-    .eq("client_id", clientId)
+    .eq("project_id", projectId)
     .lt("synced_at", cutoff)
-    .select("client_id");
+    .select("project_id");
   if (claimed.error) return;
   if (!claimed.data?.length) {
     // Nothing claimed: either fresh, or no snapshot yet (then sync, if anything is connected).
-    const existing = await db.from("client_insights").select("client_id").eq("client_id", clientId).maybeSingle();
+    const existing = await db.from("project_insights").select("project_id").eq("project_id", projectId).maybeSingle();
     if (existing.error || existing.data) return;
   }
-  const integrations = await loadClientIntegrations(clientId).catch(() => null);
-  if (!integrations) return;
-  if (!integrations.ga4_property_id && !integrations.gsc_site_url && !integrations.google_ads_customer_id && !integrations.meta_ad_account_id) return;
-  await syncClientInsights(integrations).catch((error) => console.error("[insights] refresh failed", clientId, error));
+  const integrations = known ?? (await loadProjectIntegrations(projectId).catch(() => null));
+  if (!integrations || !hasSource(integrations)) return;
+  await syncProjectInsights(integrations).catch((error) => console.error("[insights] refresh failed", projectId, error));
 }
 
-/** Nightly: every client with at least one source connected. */
-export async function syncAllClientInsights() {
-  const rows = (await selectIntegrations()).filter(
-    (row) => row.ga4_property_id || row.gsc_site_url || row.google_ads_customer_id || row.meta_ad_account_id,
-  );
+/** Refreshes every stale project of one client (the client app's overview). */
+export async function refreshClientInsightsIfStale(clientId: string) {
+  const rows = await selectIntegrations({ clientId }).catch(() => []);
+  for (const row of rows.filter(hasSource)) await refreshProjectInsightsIfStale(row.project_id, row);
+}
+
+/** Nightly: every project with at least one source connected. */
+export async function syncAllProjectInsights() {
+  const rows = (await selectIntegrations()).filter(hasSource);
   let failed = 0;
   // Sequential keeps us well under Google's per-user rate limits.
   for (const row of rows) {
     try {
-      const { errors } = await syncClientInsights(row);
+      const { errors } = await syncProjectInsights(row);
       if (Object.keys(errors).length) failed++;
     } catch (error) {
       failed++;
-      console.error("[insights] sync failed", row.client_id, error);
+      console.error("[insights] sync failed", row.project_id, error);
     }
   }
-  return { clients: rows.length, withErrors: failed };
+  return { projects: rows.length, withErrors: failed };
 }

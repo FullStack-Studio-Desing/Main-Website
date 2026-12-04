@@ -5,15 +5,26 @@ import { BigNumber, Delta, HeroShell, HeroTitle, MiniMetric } from "@/components
 import { formatUsd } from "@/lib/portal/format";
 import type { InsightsSnapshot } from "@/server/insights/sync";
 
-type CardProps<T> = { data: T; className?: string; chartHeight?: number };
+type CardProps<T> = {
+  data: T;
+  className?: string;
+  chartHeight?: number;
+  /** Which site the numbers are for, when a client has several. */
+  label?: string;
+};
+
+function SiteLabel({ label }: { label?: string }) {
+  return label ? <p className="-mb-1 truncate text-xs font-medium text-muted-foreground">{label}</p> : null;
+}
 
 export function compact(value: number) {
   return value >= 1000 ? `${(value / 1000).toFixed(value >= 10000 ? 0 : 1)}k` : String(value);
 }
 
-export function SearchHero({ data, className, chartHeight }: CardProps<NonNullable<InsightsSnapshot["search"]>>) {
+export function SearchHero({ data, className, chartHeight, label }: CardProps<NonNullable<InsightsSnapshot["search"]>>) {
   return (
     <HeroShell className={className}>
+      <SiteLabel label={label} />
       <HeroTitle icon={Search} tone="sky" title="Google Search." right={<Delta value={data.clicksDelta} />} />
       <div className="flex items-end justify-between gap-2">
         <BigNumber value={data.clicks.toLocaleString("en-US")} unit="clicks" />
@@ -29,9 +40,10 @@ export function SearchHero({ data, className, chartHeight }: CardProps<NonNullab
   );
 }
 
-export function TrafficHero({ data, className, chartHeight }: CardProps<NonNullable<InsightsSnapshot["traffic"]>>) {
+export function TrafficHero({ data, className, chartHeight, label }: CardProps<NonNullable<InsightsSnapshot["traffic"]>>) {
   return (
     <HeroShell className={className}>
+      <SiteLabel label={label} />
       <HeroTitle icon={Users} tone="emerald" title="Website traffic." right={<Delta value={data.usersDelta} />} />
       <div className="flex items-end justify-between gap-2">
         <BigNumber value={data.users.toLocaleString("en-US")} unit="visitors" />
@@ -47,10 +59,11 @@ export function TrafficHero({ data, className, chartHeight }: CardProps<NonNulla
   );
 }
 
-export function AdsHero({ data, className, chartHeight }: CardProps<NonNullable<InsightsSnapshot["ads"]>>) {
+export function AdsHero({ data, className, chartHeight, label }: CardProps<NonNullable<InsightsSnapshot["ads"]>>) {
   const usd = (value: number) => formatUsd(value).replace(/\.00$/, "");
   return (
     <HeroShell className={className}>
+      <SiteLabel label={label} />
       <HeroTitle icon={Megaphone} tone="violet" title="Paid ads." right={<Delta value={data.leadsDelta} />} />
       <div className="flex items-end justify-between gap-2">
         <BigNumber value={String(data.leads)} unit="leads" />

@@ -6,7 +6,7 @@ import { getClientBundle } from "@/lib/portal/queries";
 import { listAdminTickets } from "@/lib/portal/ticket-queries";
 import { sampleBundle, showPreview } from "@/lib/portal/sample";
 import { requireAdmin } from "@/lib/portal/session";
-import { loadInsightsPanel } from "@/server/insights/admin-panel";
+import { listClientProjectInsights } from "@/server/insights/sync";
 import { listRecurringInvoices } from "@/server/billing/recurring";
 import { listTempPasswords } from "@/server/vault/temp-passwords";
 import { createClient } from "@/lib/supabase/server";
@@ -38,13 +38,10 @@ export default async function ClientPage({ params }: Props) {
     return <Blocked session={session} />;
   }
 
-  const [result, ticketsResult, insights, recurring, tempPasswords] = await Promise.all([
+  const [result, ticketsResult, projectInsights, recurring, tempPasswords] = await Promise.all([
     getClientBundle(id),
     listAdminTickets({ clientId: id, limit: 50 }),
-    loadInsightsPanel(id).catch((error) => {
-      console.error("[admin/client] insights panel failed", error);
-      return null;
-    }),
+    listClientProjectInsights(id).catch(() => []),
     createClient().then((db) => listRecurringInvoices(db, id)).catch(() => null),
     listTempPasswords(id).catch(() => null),
   ]);
@@ -52,5 +49,14 @@ export default async function ClientPage({ params }: Props) {
   if (!result.data) notFound();
   const tickets = ticketsResult.ok ? ticketsResult.data : [];
   const ticketsPending = !ticketsResult.ok && ticketsResult.reason === "schema";
-  return <ClientDetail {...result.data} tickets={tickets} ticketsPending={ticketsPending} insights={insights} recurring={recurring} tempPasswords={tempPasswords} />;
+  return (
+    <ClientDetail
+      {...result.data}
+      tickets={tickets}
+      ticketsPending={ticketsPending}
+      projectInsights={Object.fromEntries(projectInsights.map((item) => [item.project_id, item.data]))}
+      recurring={recurring}
+      tempPasswords={tempPasswords}
+    />
+  );
 }

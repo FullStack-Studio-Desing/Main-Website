@@ -13,7 +13,9 @@ import {
   updateReport,
 } from "@/lib/portal/actions";
 import { removePaymentMethod } from "@/lib/portal/billing-actions";
-import { saveClientIntegrations, syncClientInsightsNow } from "@/lib/portal/insights-actions";
+import { saveProjectIntegrations, syncProjectInsightsNow } from "@/lib/portal/insights-actions";
+import { mainProjectIdForClient } from "@/server/insights/sync";
+import { integrationsForm } from "../../projects/fields";
 import { REPORTS_ENABLED } from "@/lib/portal/features";
 import { portalPlans } from "@/lib/portal/plans";
 import { getClientBundle, getReport } from "@/lib/portal/queries";
@@ -33,7 +35,8 @@ const notFound = () => fail("That client could not be found.", 404);
  *   GET form-options               → { plans, personRoles } for Add client
  *   GET <id>                       → ClientDetail data: client, projects, invoices, payments, cards,
  *                                    reports, portal logins, support tickets
- *   GET <id>/insights              → loadInsightsPanel (Insights tab; slow Google pickers, so lazy)
+ *   GET <id>/insights              → loadInsightsPanel for the client's main project (insights are per project now;
+ *                                    new builds use /admin/projects/<id>/insights)
  *   GET reports/<reportId>         → getReport
  */
 export async function GET(_request: NextRequest, { params }: Ctx) {
@@ -58,7 +61,9 @@ export async function GET(_request: NextRequest, { params }: Ctx) {
 
   if (path.length === 2 && path[1] === "insights") {
     try {
-      return json(await loadInsightsPanel(id));
+      const projectId = await mainProjectIdForClient(id);
+      if (!projectId) return fail("Add a project for this client to connect its data sources.", 404);
+      return json(await loadInsightsPanel(projectId));
     } catch (error) {
       console.error("[mobile/admin/clients] insights panel failed", error);
       return fail("Insights could not be loaded.", 500);
@@ -90,8 +95,8 @@ export async function GET(_request: NextRequest, { params }: Ctx) {
  *   POST <id>/projects/<projectId>/delete       deleteProject
  *   POST <id>/payment-methods/<methodId>/remove removePaymentMethod
  *   POST <id>/reports <report form>             createReport
- *   POST <id>/insights <integrations form>      saveClientIntegrations
- *   POST <id>/insights/sync                     syncClientInsightsNow
+ *   POST <id>/insights <integrations form>      saveProjectIntegrations (main project)
+ *   POST <id>/insights/sync                     syncProjectInsightsNow (main project)
  *   POST reports/<reportId> <report form>       updateReport
  *   POST reports/<reportId>/delete              deleteReport
  */
@@ -159,18 +164,10 @@ export async function POST(request: NextRequest, { params }: Ctx) {
   }
 
   if (section === "insights") {
-    if (path.length === 2) {
-      const form = toFormData({
-        ga4_property_id: str(body.ga4_property_id),
-        gsc_site_url: str(body.gsc_site_url),
-        google_ads_customer_id: str(body.google_ads_customer_id),
-        meta_ad_account_id: str(body.meta_ad_account_id),
-        meta_access_token: str(body.meta_access_token),
-        meta_access_token_clear: body.meta_access_token_clear === true,
-      });
-      return run(() => saveClientIntegrations(id, null, form));
-    }
-    if (path.length === 3 && path[2] === "sync") return run(() => syncClientInsightsNow(id, null));
+    const projectId = await mainProjectIdForClient(id);
+    if (!projectId) return fail("Add a project for this client to connect its data sources.", 404);
+    if (path.length === 2) return run(() => saveProjectIntegrations(projectId, null, integrationsForm(body)));
+    if (path.length === 3 && path[2] === "sync") return run(() => syncProjectInsightsNow(projectId, null));
   }
 
   return fail("Not found.", 404);

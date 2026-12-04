@@ -3,8 +3,8 @@
 import { startTransition, useActionState, useEffect, useRef, useState, type ReactNode } from "react";
 import { BarChart3, Megaphone, RefreshCw, Search, Settings2, Users, type LucideIcon } from "lucide-react";
 import type { ActionState } from "@/lib/portal/types";
-import { syncClientInsightsNow } from "@/lib/portal/insights-actions";
-import type { InsightsPanelData } from "@/components/studio/ClientInsightsPanel";
+import { syncProjectInsightsNow } from "@/lib/portal/insights-actions";
+import type { InsightsPanelData } from "@/components/studio/project/ProjectDataSources";
 import { AdsHero, SearchHero, TrafficHero } from "@/components/studio/InsightsCards";
 import { relativeTime } from "@/components/studio/project/labels";
 import { Alert } from "@/components/studio/ui";
@@ -22,9 +22,9 @@ const sourceLabels: Record<string, string> = {
   metaAds: "Meta ads",
 };
 
-/** Top of the admin client page: this client's search, traffic, and ads numbers, kept fresh on open. */
-export function ClientPerformance({ clientId, data }: { clientId: string; data: InsightsPanelData }) {
-  const [syncState, syncAction, syncing] = useActionState<ActionState, FormData>(syncClientInsightsNow.bind(null, clientId), null);
+/** Top of the admin project page: this site's search, traffic, and ads numbers, kept fresh on open. */
+export function ProjectPerformance({ projectId, data }: { projectId: string; data: InsightsPanelData }) {
+  const [syncState, syncAction, syncing] = useActionState<ActionState, FormData>(syncProjectInsightsNow.bind(null, projectId), null);
   const integrations = data.integrations;
   const snapshot = data.snapshot;
   const syncedAt = snapshot?.synced_at;
@@ -100,13 +100,13 @@ export function ClientPerformance({ clientId, data }: { clientId: string; data: 
 
       {data.schemaMissing ? (
         <Alert tone="notice">
-          Run <code className="font-mono text-[13px]">supabase/migrations/20261203170000_client_insights.sql</code> in Supabase to turn on client numbers.
+          Run <code className="font-mono text-[13px]">supabase/migrations/20261204190000_project_insights.sql</code> in Supabase to turn on client numbers.
         </Alert>
       ) : !connected ? (
         <ConnectPrompt
           icon={BarChart3}
-          title="See this client's results here"
-          detail="Connect Search Console, Google Analytics, or an ad account and their clicks, visitors, and leads show up at the top of this page and in their app."
+          title="See this site's results here"
+          detail="Connect this site's Search Console, Google Analytics, or an ad account and its clicks, visitors, and leads show up here and in the client's app."
           cta="Connect data sources"
         />
       ) : (

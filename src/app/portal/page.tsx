@@ -9,7 +9,7 @@ import { buildAttention, buildFeed } from "@/lib/portal/portal-activity";
 import { sampleClientTickets, samplePortal, showPreview } from "@/lib/portal/sample";
 import { todayISO } from "@/lib/portal/format";
 import { requireClient } from "@/lib/portal/session";
-import { loadClientInsights, refreshClientInsightsIfStale } from "@/server/insights/sync";
+import { listClientProjectInsights, refreshClientInsightsIfStale } from "@/server/insights/sync";
 
 export const metadata: Metadata = {
   title: "Overview · FullStack Studio",
@@ -76,7 +76,7 @@ export default async function PortalPage() {
 
   const [result, insights] = await Promise.all([
     getPortalOverview(session.profile.client_id),
-    loadClientInsights(session.profile.client_id).catch(() => null),
+    listClientProjectInsights(session.profile.client_id).catch(() => []),
   ]);
   // Keeps the numbers current without anyone pressing Sync: stale snapshots refresh after this response.
   const clientId = session.profile.client_id;
@@ -92,5 +92,5 @@ export default async function PortalPage() {
     );
   }
 
-  return <PortalOverviewDashboard overview={result.data} insights={insights?.data} />;
+  return <PortalOverviewDashboard overview={result.data} insights={insights} />;
 }

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Fragment } from "react";
 import {
   BarChart3,
   Bell,
@@ -36,7 +37,7 @@ import type { AttentionItem, FeedItem, FeedKind } from "@/lib/portal/portal-acti
 import type { PortalOverview } from "@/lib/portal/portal-overview";
 import type { ProjectActivityItem } from "@/lib/portal/project-queries";
 import type { TicketListItem } from "@/lib/portal/types";
-import type { InsightsSnapshot } from "@/server/insights/sync";
+import type { ProjectInsightsItem } from "@/server/insights/sync";
 import { cn } from "@/lib/utils";
 
 const isBilling = (item: AttentionItem) =>
@@ -67,7 +68,8 @@ export function PortalOverviewDashboard({
   insights,
 }: {
   overview: PortalOverview;
-  insights?: InsightsSnapshot | null;
+  /** Each site's latest numbers (insights are per project). */
+  insights?: Pick<ProjectInsightsItem, "project_id" | "project_name" | "data">[];
 }) {
   const { client } = overview;
   const firstName = (client.contact_name || client.company_name).split(" ")[0];
@@ -78,9 +80,13 @@ export function PortalOverviewDashboard({
   const updates = overview.feed.filter((item) => item.kind !== "invoice" && item.kind !== "payment");
   const heroCount =
     overview.projectProgress.length +
-    Number(Boolean(insights?.search)) +
-    Number(Boolean(insights?.traffic)) +
-    Number(Boolean(insights?.ads));
+    (insights ?? []).reduce(
+      (count, item) => count + Number(Boolean(item.data.search)) + Number(Boolean(item.data.traffic)) + Number(Boolean(item.data.ads)),
+      0,
+    );
+  // Name the site on each card only when there is more than one.
+  const sites = (insights ?? []).filter((item) => item.data.search || item.data.traffic || item.data.ads);
+  const labelFor = (item: { project_name: string }) => (sites.length > 1 ? item.project_name : undefined);
 
   return (
     <div className="pb-4">
@@ -106,9 +112,13 @@ export function PortalOverviewDashboard({
         {overview.projectProgress.map((project) => (
           <ProjectHero key={project.id} project={project} />
         ))}
-        {insights?.search ? <SearchHero data={insights.search} /> : null}
-        {insights?.traffic ? <TrafficHero data={insights.traffic} /> : null}
-        {insights?.ads ? <AdsHero data={insights.ads} /> : null}
+        {sites.map((item) => (
+          <Fragment key={item.project_id}>
+            {item.data.search ? <SearchHero data={item.data.search} label={labelFor(item)} /> : null}
+            {item.data.traffic ? <TrafficHero data={item.data.traffic} label={labelFor(item)} /> : null}
+            {item.data.ads ? <AdsHero data={item.data.ads} label={labelFor(item)} /> : null}
+          </Fragment>
+        ))}
         {heroCount === 0 ? (
           <HeroCard
             className="w-full md:col-span-2 xl:col-span-3"

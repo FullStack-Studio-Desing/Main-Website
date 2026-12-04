@@ -3,7 +3,7 @@
 import { useActionState } from "react";
 import Link from "next/link";
 import type { ActionState } from "@/lib/portal/types";
-import { saveClientIntegrations } from "@/lib/portal/insights-actions";
+import { saveProjectIntegrations } from "@/lib/portal/insights-actions";
 import { SubmitButton } from "@/components/studio/SubmitButton";
 import { Alert, Field, SectionCard } from "@/components/studio/ui";
 import { Input } from "@/components/ui/input";
@@ -23,22 +23,22 @@ export type InsightsPanelData = {
     gsc_site_url: string | null;
     google_ads_customer_id: string | null;
     meta_ad_account_id: string | null;
-    /** Last 4 characters of this client's saved Meta token; the token never reaches the browser. */
+    /** Last 4 characters of this project's saved Meta token; the token never reaches the browser. */
     meta_token_last4: string | null;
   } | null;
   snapshot: { synced_at: string; errors: SyncErrors; data: InsightsSnapshot } | null;
   schemaMissing: boolean;
 };
 
-/** Admin → client → Setup: where this client's numbers come from. The numbers show in ClientPerformance. */
-export function ClientInsightsPanel({ clientId, data }: { clientId: string; data: InsightsPanelData }) {
-  const [saveState, saveAction] = useActionState<ActionState, FormData>(saveClientIntegrations.bind(null, clientId), null);
+/** Admin → project → Data sources: where this site's numbers come from. The numbers show in ProjectPerformance. */
+export function ProjectDataSources({ projectId, data }: { projectId: string; data: InsightsPanelData }) {
+  const [saveState, saveAction] = useActionState<ActionState, FormData>(saveProjectIntegrations.bind(null, projectId), null);
 
   if (data.schemaMissing) {
     return (
-      <SectionCard title="Data sources" description="Show this client their search, traffic, and ad results in the app.">
+      <SectionCard title="Data sources" description="Show this site's search, traffic, and ad results in the client app.">
         <p className="text-sm text-muted-foreground">
-          Run <code className="font-mono text-[13px]">supabase/migrations/20261203170000_client_insights.sql</code> in Supabase, then refresh.
+          Run <code className="font-mono text-[13px]">supabase/migrations/20261204190000_project_insights.sql</code> in Supabase, then refresh.
         </p>
       </SectionCard>
     );
@@ -47,7 +47,7 @@ export function ClientInsightsPanel({ clientId, data }: { clientId: string; data
   const current = data.integrations;
 
   return (
-    <SectionCard id="sources" title="Data sources" description="Pick where this client's numbers come from. Leave a field empty to hide that card in their app.">
+    <SectionCard id="sources" title="Data sources" description="Pick where this site's numbers come from. Leave a field empty to hide that card in the client app.">
       {!data.googleConnected ? (
         <Alert tone="notice">
           Google isn&apos;t connected yet.{" "}
@@ -116,8 +116,8 @@ export function ClientInsightsPanel({ clientId, data }: { clientId: string; data
             current?.meta_token_last4
               ? `Saved (••••${current.meta_token_last4}). Leave blank to keep it, or paste a new one to replace it.`
               : data.metaReady
-                ? "Optional: this client's own token. Without one, the studio token from Config is used."
-                : "This client's token (System User token with ads_read). It's checked with Meta and never shown again."
+                ? "Optional: this project's own token. Without one, the studio token from Config is used."
+                : "This project's token (System User token with ads_read). It's checked with Meta and never shown again."
           }
         >
           <Input name="meta_access_token" type="password" autoComplete="off" spellCheck={false} placeholder={current?.meta_token_last4 ? `••••${current.meta_token_last4}` : "EAA…"} />
@@ -125,7 +125,7 @@ export function ClientInsightsPanel({ clientId, data }: { clientId: string; data
         {current?.meta_token_last4 ? (
           <label className="flex items-center gap-2 text-sm text-muted-foreground">
             <input type="checkbox" name="meta_access_token_clear" className="size-4" />
-            Remove this client&apos;s Meta token
+            Remove this project&apos;s Meta token
           </label>
         ) : null}
 

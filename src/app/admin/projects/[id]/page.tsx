@@ -8,6 +8,9 @@ import { ProjectForm } from "@/components/studio/ProjectForm";
 import { ProjectWorkspace } from "@/components/studio/project/ProjectWorkspace";
 import { ProjectCredentials } from "@/components/studio/project/ProjectCredentials";
 import { listProjectCredentials } from "@/server/vault/credentials";
+import { ProjectDataSources } from "@/components/studio/project/ProjectDataSources";
+import { ProjectPerformance } from "@/components/studio/project/ProjectPerformance";
+import { loadInsightsPanel } from "@/server/insights/admin-panel";
 import { BackLink, PageIntro } from "@/components/studio/ui";
 import { Button } from "@/components/ui/button";
 import { deleteProjectAndLeave, updateProject } from "@/lib/portal/actions";
@@ -53,10 +56,14 @@ export default async function AdminProjectPage({ params }: Props) {
   }
 
   if (!isUuid(id)) notFound();
-  const [result, ticketsResult, credentials] = await Promise.all([
+  const [result, ticketsResult, credentials, insights] = await Promise.all([
     getProjectWorkspace(id),
     listAdminTickets({ projectId: id, limit: 50 }),
     listProjectCredentials(id),
+    loadInsightsPanel(id).catch((error) => {
+      console.error("[admin/project] insights panel failed", error);
+      return null;
+    }),
   ]);
   if (!result.ok) return <QueryError reason={result.reason} />;
   if (!result.data) notFound();
@@ -68,6 +75,8 @@ export default async function AdminProjectPage({ params }: Props) {
       tickets={tickets}
       ticketsPending={ticketsPending}
       credentials={<ProjectCredentials projectId={id} result={credentials} />}
+      performance={insights ? <ProjectPerformance projectId={id} data={insights} /> : null}
+      dataSources={insights ? <ProjectDataSources projectId={id} data={insights} /> : null}
     />
   );
 }
@@ -77,11 +86,15 @@ function ProjectView({
   tickets = [],
   ticketsPending = false,
   credentials,
+  performance,
+  dataSources,
 }: {
   workspace: Workspace;
   tickets?: TicketListItem[];
   ticketsPending?: boolean;
   credentials?: ReactNode;
+  performance?: ReactNode;
+  dataSources?: ReactNode;
 }) {
   const { project, client } = workspace;
 
@@ -112,6 +125,8 @@ function ProjectView({
         tickets={tickets}
         ticketsPending={ticketsPending}
         credentials={credentials}
+        performance={performance}
+        dataSources={dataSources}
         projectForm={
           <ProjectForm
             action={updateProject.bind(null, project.id, client.id)}
