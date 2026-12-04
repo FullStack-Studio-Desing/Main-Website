@@ -15,7 +15,7 @@ import type {
 } from "@/lib/portal/types";
 import { HashTabs } from "@/components/studio/HashTabs";
 import { ContactAccessButton } from "@/components/studio/ContactAccess";
-import { accessCandidates, hasLoginFor } from "@/lib/portal/access";
+import { accessCandidates, hasLoginFor, personNameFromLabel } from "@/lib/portal/access";
 import { ReportForm } from "@/components/studio/ReportForm";
 import { BackLink, EmptyState, MiniStat, SectionCard, StatusBadge, ToneIcon, initials } from "@/components/studio/ui";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -210,7 +210,7 @@ export function ClientDetail({
                       icon={contact.kind === "email" ? <Mail /> : <Phone />}
                       title={contact.value}
                       detail={[contact.kind === "email" ? "Email" : "Phone", contact.label].filter(Boolean).join(" · ")}
-                      access={contact.kind === "email" ? accessFor(contact.value, null) : null}
+                      access={contact.kind === "email" ? accessFor(contact.value, personNameFromLabel(contact.label)) : null}
                     />
                   ))}
                 </ul>

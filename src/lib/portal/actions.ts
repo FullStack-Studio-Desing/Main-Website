@@ -462,9 +462,10 @@ function temporaryPassword() {
 const GRANT_EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /**
- * Creates app logins for several people at once (contacts on the client page).
- * Each new login gets a temporary password the admin passes on; people change it with "Forgot password".
- * Form fields: one `account` per person, JSON `{ email, name }`.
+ * Creates app logins for several people at once (contacts on the client page), or gives existing
+ * logins a new temporary password (`reset`). People change it later with "Forgot password".
+ * Missing names on existing logins are filled in either way.
+ * Form fields: one `account` per person, JSON `{ email, name, reset? }`.
  */
 export async function grantPortalAccess(
   clientId: string,
@@ -476,13 +477,13 @@ export async function grantPortalAccess(
   if (!isUuid(clientId)) return { error: "That client could not be found." };
   if (!hasServiceRole()) return { error: "Add SUPABASE_SERVICE_ROLE_KEY before creating client logins." };
 
-  const accounts = new Map<string, string | null>();
+  const accounts = new Map<string, { name: string | null; reset: boolean }>();
   for (const entry of formData.getAll("account")) {
     try {
-      const parsed = JSON.parse(String(entry)) as { email?: unknown; name?: unknown };
+      const parsed = JSON.parse(String(entry)) as { email?: unknown; name?: unknown; reset?: unknown };
       const email = String(parsed.email ?? "").trim().toLowerCase();
       const name = typeof parsed.name === "string" && parsed.name.trim() ? parsed.name.trim().slice(0, 120) : null;
-      if (GRANT_EMAIL_RE.test(email) && !accounts.has(email)) accounts.set(email, name);
+      if (GRANT_EMAIL_RE.test(email) && !accounts.has(email)) accounts.set(email, { name, reset: parsed.reset === true });
     } catch {
       // Ignore malformed rows; the rest still go through.
     }
@@ -494,8 +495,8 @@ export async function grantPortalAccess(
   const created: { email: string; name: string | null; password: string }[] = [];
   const skipped: { email: string; reason: string }[] = [];
 
-  for (const [email, name] of accounts) {
-    const existing = await admin.from("profiles").select("id, role, client_id").eq("email", email).maybeSingle();
+  for (const [email, { name, reset }] of accounts) {
+    const existing = await admin.from("profiles").select("id, role, client_id, full_name").eq("email", email).maybeSingle();
     if (existing.error) {
       skipped.push({ email, reason: "Could not be checked." });
       continue;
@@ -505,7 +506,23 @@ export async function grantPortalAccess(
       continue;
     }
     if (existing.data?.client_id === clientId) {
-      skipped.push({ email, reason: "Already has access." });
+      const fillName = Boolean(name && !existing.data.full_name);
+      if (fillName) await admin.from("profiles").update({ full_name: name }).eq("id", existing.data.id);
+      if (!reset) {
+        skipped.push({ email, reason: fillName ? "Already has access. Name added." : "Already has access." });
+        continue;
+      }
+      const password = temporaryPassword();
+      const updated = await admin.auth.admin.updateUserById(existing.data.id, {
+        password,
+        ...(fillName ? { user_metadata: { full_name: name } } : {}),
+      });
+      if (updated.error) {
+        logFailure("grant access reset", updated.error.message);
+        skipped.push({ email, reason: "New password could not be set." });
+        continue;
+      }
+      created.push({ email, name: name ?? existing.data.full_name ?? null, password });
       continue;
     }
     if (existing.data?.client_id) {

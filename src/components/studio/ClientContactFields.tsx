@@ -8,6 +8,7 @@ import type {
   ClientPerson,
   ClientRecord,
 } from "@/lib/portal/types";
+import { personNameFromLabel } from "@/lib/portal/access";
 import { clientPersonRoles } from "@/lib/portal/validators";
 import { roleChip } from "@/components/studio/portal/tones";
 import { initials } from "@/components/studio/ui";
@@ -108,12 +109,8 @@ function seedPeople(client?: ClientRecord): PersonDraft[] {
   }));
 }
 
-// Labels that name a shared line rather than a person ("Main Email", "Office").
-const SHARED_LABEL = /\b(main|general|office|info|billing|support|sales|inbox|front|desk|team|company|email|phone|line|whatsapp)\b/i;
-
 /** A contact row with a label that reads like someone's name belongs in People. */
-const looksLikePerson = (contact: ContactDraft) =>
-  contact.value.trim() !== "" && contact.label.trim().split(/\s+/).length >= 2 && !SHARED_LABEL.test(contact.label);
+const looksLikePerson = (contact: ContactDraft) => contact.value.trim() !== "" && personNameFromLabel(contact.label) !== null;
 
 /**
  * People (name, email, phone, role) and shared emails/phones, edited together so a contact row

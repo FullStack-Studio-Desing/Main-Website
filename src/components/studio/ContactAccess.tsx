@@ -7,9 +7,8 @@ import type { AccessCandidate } from "@/lib/portal/access";
 import type { GrantAccessState } from "@/lib/portal/types";
 import { Alert } from "@/components/studio/ui";
 import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
 
-const account = (email: string, name: string | null) => JSON.stringify({ email, name });
+const account = (email: string, name: string | null, reset = false) => JSON.stringify({ email, name, reset });
 
 function CopyButton({ text, label = "Copy" }: { text: string; label?: string }) {
   const [copied, setCopied] = useState(false);
@@ -79,12 +78,23 @@ export function ContactAccessButton({
   );
 }
 
-/** Pick everyone who should sign in and create their logins in one go. */
+/** Pick everyone who should sign in and create their logins in one go; existing logins can get a new password. */
 export function BulkAccessForm({ clientId, candidates }: { clientId: string; candidates: AccessCandidate[] }) {
   const [state, action, pending] = useActionState<GrantAccessState, FormData>(grantPortalAccess.bind(null, clientId), null);
   const open = candidates.filter((candidate) => !candidate.hasLogin);
   const [picked, setPicked] = useState<Set<string>>(() => new Set(open.map((candidate) => candidate.email)));
-  const count = open.filter((candidate) => picked.has(candidate.email)).length;
+  const creating = open.filter((candidate) => picked.has(candidate.email)).length;
+  const resetting = candidates.filter((candidate) => candidate.hasLogin && picked.has(candidate.email)).length;
+  const count = creating + resetting;
+  const submitLabel =
+    count === 0
+      ? "Choose people"
+      : [
+          creating ? `Create ${creating} login${creating === 1 ? "" : "s"}` : null,
+          resetting ? `${creating ? "reset" : "Reset"} ${resetting} password${resetting === 1 ? "" : "s"}` : null,
+        ]
+          .filter(Boolean)
+          .join(", ");
 
   if (state?.created || state?.skipped) {
     const created = state.created ?? [];
@@ -95,8 +105,7 @@ export function BulkAccessForm({ clientId, candidates }: { clientId: string; can
         {created.length ? (
           <>
             <Alert tone="notice">
-              {created.length === 1 ? "1 login created." : `${created.length} logins created.`} Copy the passwords now; they are not shown
-              again. People sign in at {loginUrl} and can change their password with “Forgot password”.
+              {created.length === 1 ? "1 password ready." : `${created.length} passwords ready.`} Copy them now; they are not shown again. People sign in at {loginUrl} and can change their password with “Forgot password”.
             </Alert>
             <ul className="divide-y rounded-2xl border">
               {created.map((row) => (
@@ -136,15 +145,14 @@ export function BulkAccessForm({ clientId, candidates }: { clientId: string; can
       {state?.error ? <Alert tone="error">{state.error}</Alert> : null}
       <ul className="divide-y rounded-2xl border">
         {candidates.map((candidate) => {
-          const checked = candidate.hasLogin || picked.has(candidate.email);
+          const checked = picked.has(candidate.email);
           return (
             <li key={candidate.email}>
-              <label className={cn("flex items-center gap-3 px-4 py-3 text-sm", candidate.hasLogin ? "opacity-60" : "cursor-pointer")}>
+              <label className="flex cursor-pointer items-center gap-3 px-4 py-3 text-sm">
                 <input
                   type="checkbox"
                   className="size-4"
                   checked={checked}
-                  disabled={candidate.hasLogin}
                   onChange={(event) => {
                     const next = new Set(picked);
                     if (event.target.checked) next.add(candidate.email);
@@ -152,8 +160,8 @@ export function BulkAccessForm({ clientId, candidates }: { clientId: string; can
                     setPicked(next);
                   }}
                 />
-                {!candidate.hasLogin && picked.has(candidate.email) ? (
-                  <input type="hidden" name="account" value={account(candidate.email, candidate.name)} />
+                {checked ? (
+                  <input type="hidden" name="account" value={account(candidate.email, candidate.name, candidate.hasLogin)} />
                 ) : null}
                 <span className="min-w-0 flex-1">
                   <span className="block truncate font-medium">{candidate.name ?? candidate.email}</span>
@@ -162,19 +170,24 @@ export function BulkAccessForm({ clientId, candidates }: { clientId: string; can
                     {candidate.detail}
                   </span>
                 </span>
-                {candidate.hasLogin ? <span className="text-xs font-medium text-emerald-600 dark:text-emerald-400">Has access</span> : null}
+                {candidate.hasLogin ? (
+                  <span className="shrink-0 text-right text-xs">
+                    <span className="block font-medium text-emerald-600 dark:text-emerald-400">Has access</span>
+                    {checked ? <span className="block text-muted-foreground">New password</span> : null}
+                  </span>
+                ) : null}
               </label>
             </li>
           );
         })}
       </ul>
       <p className="text-xs text-muted-foreground">
-        Each new login gets a random temporary password. You&apos;ll see them once after saving to pass on; people can change theirs with
-        “Forgot password”.
+        New logins get a random temporary password. Tick someone who already has access to give them a new one (their old password
+        stops working). You&apos;ll see the passwords once after saving; people can change theirs with “Forgot password”.
       </p>
       <Button type="submit" disabled={pending || count === 0}>
         {pending ? <LoaderCircle className="animate-spin" /> : <KeyRound />}
-        {count === 0 ? "Choose people" : count === 1 ? "Create 1 login" : `Create ${count} logins`}
+        {submitLabel}
       </Button>
     </form>
   );

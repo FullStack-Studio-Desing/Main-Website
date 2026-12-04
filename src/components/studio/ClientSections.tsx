@@ -500,11 +500,12 @@ export function ClientSetupSection({
             action={
               real ? (
                 <>
-                {candidates.some((candidate) => !candidate.hasLogin) ? (
+                {/* Always mounted: the passwords it shows must survive the refresh after saving. */}
+                {candidates.length ? (
                   <FormDialog
-                    trigger="Give everyone access"
-                    title="Give everyone access"
-                    description={`Create app logins for the people at ${client.company_name}. Each one gets a temporary password.`}
+                    trigger={candidates.some((candidate) => !candidate.hasLogin) ? "Give everyone access" : "New passwords"}
+                    title="Logins and passwords"
+                    description={`Create app logins for the people at ${client.company_name}, or give existing ones a new temporary password.`}
                     hash="give-access"
                     size="sm"
                   >
