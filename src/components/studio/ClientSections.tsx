@@ -483,17 +483,22 @@ export function ClientSetupSection({
   logins,
   insights,
   tempPasswords = null,
+  contacts,
   real,
 }: {
   client: ClientRecord;
   logins: PortalLogin[];
   insights: InsightsPanelData | null;
   tempPasswords?: Record<string, TempPasswordStatus> | null;
+  /** The client's contacts card, with each person's app access. */
+  contacts?: ReactNode;
   real: boolean;
 }) {
   const candidates = accessCandidates(client, logins);
   return (
     <div className="space-y-10">
+      {contacts ? <div id="contacts" className="scroll-mt-8">{contacts}</div> : null}
+
       {/* Full width: each login row carries its password and send tools. */}
       <section className="space-y-4">
           <SectionHead
