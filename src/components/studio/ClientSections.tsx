@@ -30,7 +30,8 @@ import type {
 import { AccessForm } from "@/components/studio/AccessForm";
 import { ClientInsightsPanel, type InsightsPanelData } from "@/components/studio/ClientInsightsPanel";
 import { ConfirmForm } from "@/components/studio/ConfirmForm";
-import { BulkAccessForm } from "@/components/studio/ContactAccess";
+import { BulkAccessForm, LoginTools } from "@/components/studio/ContactAccess";
+import type { TempPasswordStatus } from "@/server/vault/temp-passwords";
 import { accessCandidates } from "@/lib/portal/access";
 import { FormDialog } from "@/components/studio/FormDialog";
 import { InvoiceActions, loadPayPaths } from "@/components/studio/InvoiceList";
@@ -481,18 +482,20 @@ export function ClientSetupSection({
   client,
   logins,
   insights,
+  tempPasswords = null,
   real,
 }: {
   client: ClientRecord;
   logins: PortalLogin[];
   insights: InsightsPanelData | null;
+  tempPasswords?: Record<string, TempPasswordStatus> | null;
   real: boolean;
 }) {
   const candidates = accessCandidates(client, logins);
   return (
-    <div className="grid items-start gap-8 lg:grid-cols-2">
-      <div className="space-y-8">
-        <section className="space-y-4">
+    <div className="space-y-10">
+      {/* Full width: each login row carries its password and send tools. */}
+      <section className="space-y-4">
           <SectionHead
             id="logins"
             title="App access"
@@ -544,9 +547,10 @@ export function ClientSetupSection({
                   actions={
                     real ? (
                       <>
+                        <LoginTools clientId={client.id} email={login.email} saved={tempPasswords?.[login.email.toLowerCase()] ?? null} />
                         <FormDialog
-                          trigger="Reset password"
-                          title="Reset password"
+                          trigger="Set password"
+                          title="Set password"
                           description={`Set a new password for ${login.email}.`}
                           variant="ghost"
                           size="sm"
@@ -566,8 +570,9 @@ export function ClientSetupSection({
               ))}
             </Rows>
           )}
-        </section>
+      </section>
 
+      <div className="grid items-start gap-8 lg:grid-cols-2">
         <section className="space-y-4">
           <SectionHead
             title="Client details"
@@ -589,9 +594,9 @@ export function ClientSetupSection({
             <DetailRow label="Status" value={<StatusBadge status={client.status} />} />
           </Rows>
         </section>
-      </div>
 
-      {insights && real ? <ClientInsightsPanel clientId={client.id} data={insights} /> : null}
+        {insights && real ? <ClientInsightsPanel clientId={client.id} data={insights} /> : null}
+      </div>
     </div>
   );
 }

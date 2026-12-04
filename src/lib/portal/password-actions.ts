@@ -6,6 +6,7 @@ import type { ActionState } from "@/lib/portal/types";
 import { getSession } from "@/lib/portal/session";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
+import { clearTempPassword } from "@/server/vault/temp-passwords";
 
 async function siteOrigin() {
   const fromEnv = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "");
@@ -52,6 +53,8 @@ export async function updatePassword(_prev: ActionState, formData: FormData): Pr
     if (/weak|pwned|leaked/i.test(error.message)) return { error: "That password is too easy to guess. Try a longer one." };
     return { error: "The password could not be saved. Try again." };
   }
+  // Their own password now: the studio's saved temporary one is no longer valid.
+  await clearTempPassword(data.user.id).catch(() => undefined);
 
   // Same landing as signIn.
   const session = await getSession();

@@ -1,10 +1,11 @@
 "use client";
 
 import { useActionState, useState, useTransition } from "react";
-import { Check, Copy, KeyRound, LoaderCircle, Mail } from "lucide-react";
-import { emailLoginDetails, grantPortalAccess } from "@/lib/portal/actions";
+import { Check, Copy, Eye, EyeOff, KeyRound, LoaderCircle, Mail } from "lucide-react";
+import { grantPortalAccess, revealPortalPassword, sendPortalLogin } from "@/lib/portal/actions";
 import type { AccessCandidate } from "@/lib/portal/access";
 import type { GrantAccessState } from "@/lib/portal/types";
+import type { TempPasswordStatus } from "@/server/vault/temp-passwords";
 import { Alert } from "@/components/studio/ui";
 import { Button } from "@/components/ui/button";
 
@@ -65,7 +66,7 @@ export function EmailLoginButton({
         onClick={() =>
           startTransition(async () => {
             setStatus("sending");
-            const result = await emailLoginDetails(clientId, email, password);
+            const result = await sendPortalLogin(clientId, email, { password });
             setStatus("ok" in result ? "sent" : { error: result.error });
           })
         }
@@ -78,17 +79,145 @@ export function EmailLoginButton({
   );
 }
 
-/** "Has access" for people who can sign in; otherwise a one-tap "Give access" that shows the new password. */
+const shortDate = (iso: string) => new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric" });
+
+/**
+ * For someone who already has a login: their saved temporary password (show / copy) and
+ * Send login. With no saved password (they set their own), Send login offers a new one.
+ */
+export function LoginTools({
+  clientId,
+  email,
+  saved,
+}: {
+  clientId: string;
+  email: string;
+  /** Saved temporary password info; null when they set their own or saving isn't set up. */
+  saved: TempPasswordStatus | null;
+}) {
+  const [password, setPassword] = useState<string | null>(null);
+  const [status, setStatus] = useState<"idle" | "confirm" | "sending" | "sent">("idle");
+  const [error, setError] = useState<string | null>(null);
+  const [revealing, startReveal] = useTransition();
+  const [, startSend] = useTransition();
+
+  const reveal = () =>
+    startReveal(async () => {
+      const result = await revealPortalPassword(clientId, email);
+      if ("error" in result) setError(result.error);
+      else {
+        setError(null);
+        setPassword(result.password);
+      }
+    });
+  const send = (reset: boolean) =>
+    startSend(async () => {
+      setStatus("sending");
+      const result = await sendPortalLogin(clientId, email, { reset });
+      if ("ok" in result) {
+        setStatus("sent");
+        setError(null);
+      } else if (result.needsReset) {
+        setStatus("confirm");
+      } else {
+        setStatus("idle");
+        setError(result.error);
+      }
+    });
+
+  return (
+    <span className="flex flex-col items-end gap-1">
+      <span className="flex flex-wrap items-center justify-end gap-1">
+        {saved ? (
+          <span className="inline-flex items-center rounded-md bg-muted pl-2 text-xs">
+            <code className="select-all font-mono">{password ?? "••••••••"}</code>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              className="size-7 text-muted-foreground"
+              aria-label={password ? "Hide password" : "Show password"}
+              title={password ? "Hide password" : "Show temporary password"}
+              disabled={revealing}
+              onClick={() => (password ? setPassword(null) : reveal())}
+            >
+              {revealing ? <LoaderCircle className="animate-spin" /> : password ? <EyeOff /> : <Eye />}
+            </Button>
+            {password ? <CopyIconButton text={`${email}\n${password}`} /> : null}
+          </span>
+        ) : null}
+        {status === "confirm" ? (
+          <>
+            <Button type="button" size="sm" onClick={() => send(true)}>
+              Send a new password
+            </Button>
+            <Button type="button" variant="ghost" size="sm" onClick={() => setStatus("idle")}>
+              Cancel
+            </Button>
+          </>
+        ) : (
+          <Button
+            type="button"
+            variant={status === "sent" ? "ghost" : "outline"}
+            size="sm"
+            disabled={status === "sending" || status === "sent"}
+            onClick={() => (saved ? send(false) : setStatus("confirm"))}
+          >
+            {status === "sending" ? <LoaderCircle className="animate-spin" /> : status === "sent" ? <Check /> : <Mail />}
+            {status === "sent" ? "Sent" : status === "sending" ? "Sending" : "Send login"}
+          </Button>
+        )}
+      </span>
+      <span className="text-right text-xs text-muted-foreground">
+        {status === "confirm"
+          ? "They chose their own password. Sending replaces it with a new temporary one."
+          : saved
+            ? `Temporary password${saved.emailedAt ? ` · emailed ${shortDate(saved.emailedAt)}` : " · not emailed yet"}`
+            : "Has access · uses their own password"}
+      </span>
+      {error ? <span className="max-w-[18rem] text-right text-xs text-destructive">{error}</span> : null}
+    </span>
+  );
+}
+
+function CopyIconButton({ text }: { text: string }) {
+  const [copied, setCopied] = useState(false);
+  return (
+    <Button
+      type="button"
+      variant="ghost"
+      size="icon"
+      className="size-7 text-muted-foreground"
+      aria-label="Copy email and password"
+      title="Copy email and password"
+      onClick={async () => {
+        try {
+          await navigator.clipboard.writeText(text);
+          setCopied(true);
+          window.setTimeout(() => setCopied(false), 1500);
+        } catch {
+          // Clipboard blocked: the password is on screen to select.
+        }
+      }}
+    >
+      {copied ? <Check /> : <Copy />}
+    </Button>
+  );
+}
+
+/** Login tools for people who can sign in; otherwise a one-tap "Give access" that shows the new password. */
 export function ContactAccessButton({
   clientId,
   email,
   name,
   hasLogin,
+  saved = null,
 }: {
   clientId: string;
   email: string;
   name: string | null;
   hasLogin: boolean;
+  saved?: TempPasswordStatus | null;
 }) {
   const [state, action, pending] = useActionState<GrantAccessState, FormData>(grantPortalAccess.bind(null, clientId), null);
   const created = state?.created?.[0];
@@ -104,14 +233,7 @@ export function ContactAccessButton({
       </span>
     );
   }
-  if (hasLogin) {
-    return (
-      <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2 py-0.5 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
-        <Check className="size-3" />
-        Has access
-      </span>
-    );
-  }
+  if (hasLogin) return <LoginTools clientId={clientId} email={email} saved={saved} />;
   return (
     <form action={action} className="flex flex-col items-end gap-1">
       <input type="hidden" name="account" value={account(email, name)} />
@@ -153,7 +275,8 @@ export function BulkAccessForm({ clientId, candidates }: { clientId: string; can
         {created.length ? (
           <>
             <Alert tone="notice">
-              {created.length === 1 ? "1 password ready." : `${created.length} passwords ready.`} Email or copy them now; they are not shown again. People sign in at {loginUrl} and can change their password with “Forgot password”.
+              {created.length === 1 ? "1 password ready." : `${created.length} passwords ready.`} Email or copy them now. Until someone sets their
+              own, their temporary password stays on the client page to show or send again. People sign in at {loginUrl} and can change their password with “Forgot password”.
             </Alert>
             <ul className="divide-y rounded-2xl border">
               {created.map((row) => (
@@ -185,7 +308,7 @@ export function BulkAccessForm({ clientId, candidates }: { clientId: string; can
                       for (const row of created) {
                         if (sends[row.email] === "sent") continue;
                         setSends((current) => ({ ...current, [row.email]: "sending" }));
-                        const result = await emailLoginDetails(clientId, row.email, row.password);
+                        const result = await sendPortalLogin(clientId, row.email, { password: row.password });
                         setSends((current) => ({ ...current, [row.email]: "ok" in result ? "sent" : { error: result.error } }));
                       }
                     })
@@ -260,7 +383,7 @@ export function BulkAccessForm({ clientId, candidates }: { clientId: string; can
       </ul>
       <p className="text-xs text-muted-foreground">
         New logins get a random temporary password. Tick someone who already has access to give them a new one (their old password
-        stops working). You&apos;ll see the passwords once after saving; people can change theirs with “Forgot password”.
+        stops working). Temporary passwords stay on the client page until people set their own with “Forgot password”.
       </p>
       <Button type="submit" disabled={pending || count === 0}>
         {pending ? <LoaderCircle className="animate-spin" /> : <KeyRound />}
