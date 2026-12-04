@@ -20,12 +20,15 @@ export function ProjectWorkspace({
   projectForm,
   tickets = [],
   ticketsPending = false,
+  credentials,
 }: {
   workspace: Workspace;
   // The edit form is passed in so the page keeps ownership of the bound action.
   projectForm: ReactNode;
   tickets?: TicketListItem[];
   ticketsPending?: boolean;
+  /** Saved website logins (admin only), rendered by the page. */
+  credentials?: ReactNode;
 }) {
   const { project, tasks, updates, invoices, payments, contracts, tasksReady, contractsReady } =
     workspace;
@@ -36,7 +39,7 @@ export function ProjectWorkspace({
 
   return (
     <Tabs defaultValue="overview" className="mt-8">
-      <TabsList className="grid h-auto w-full grid-cols-3 gap-1 sm:grid-cols-5 sm:inline-flex sm:w-auto sm:gap-0">
+      <TabsList className="grid h-auto w-full grid-cols-3 gap-1 sm:inline-flex sm:w-auto sm:gap-0">
         <TabsTrigger value="overview" className="px-2 sm:px-3">Overview</TabsTrigger>
         <TabsTrigger value="tasks" className="px-2 sm:px-3">
           Tasks
@@ -63,6 +66,11 @@ export function ProjectWorkspace({
           ) : null}
         </TabsTrigger>
         <TabsTrigger value="billing" className="px-2 sm:px-3">Billing</TabsTrigger>
+        {credentials ? (
+          <TabsTrigger value="logins" className="px-2 sm:px-3">
+            Logins
+          </TabsTrigger>
+        ) : null}
       </TabsList>
 
       <TabsContent value="overview" className="mt-6 space-y-6">
@@ -164,6 +172,12 @@ export function ProjectWorkspace({
       <TabsContent value="billing" className="mt-6">
         <BillingPanel project={project} invoices={invoices} payments={payments} />
       </TabsContent>
+
+      {credentials ? (
+        <TabsContent value="logins" className="mt-6">
+          {credentials}
+        </TabsContent>
+      ) : null}
 
     </Tabs>
   );
