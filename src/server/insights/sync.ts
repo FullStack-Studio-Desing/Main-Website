@@ -159,6 +159,39 @@ export async function loadClientInsights(clientId: string) {
   return (res.data as { data: InsightsSnapshot; errors: SyncErrors; synced_at: string } | null) ?? null;
 }
 
+/** How old a snapshot can get before opening the app or the admin page refreshes it. */
+export const INSIGHTS_STALE_MS = 30 * 60_000;
+
+export function isInsightsStale(syncedAt: string | null | undefined) {
+  return !syncedAt || Date.now() - new Date(syncedAt).getTime() > INSIGHTS_STALE_MS;
+}
+
+/**
+ * Re-syncs one client when its snapshot is older than INSIGHTS_STALE_MS. Meant for `after()`,
+ * so the page answers with the current snapshot and the next open shows the fresh one.
+ */
+export async function refreshClientInsightsIfStale(clientId: string) {
+  const db = createAdminClient();
+  const cutoff = new Date(Date.now() - INSIGHTS_STALE_MS).toISOString();
+  // Claim the refresh by bumping synced_at, so several opens at once start a single sync.
+  const claimed = await db
+    .from("client_insights")
+    .update({ synced_at: new Date().toISOString() })
+    .eq("client_id", clientId)
+    .lt("synced_at", cutoff)
+    .select("client_id");
+  if (claimed.error) return;
+  if (!claimed.data?.length) {
+    // Nothing claimed: either fresh, or no snapshot yet (then sync, if anything is connected).
+    const existing = await db.from("client_insights").select("client_id").eq("client_id", clientId).maybeSingle();
+    if (existing.error || existing.data) return;
+  }
+  const integrations = await loadClientIntegrations(clientId).catch(() => null);
+  if (!integrations) return;
+  if (!integrations.ga4_property_id && !integrations.gsc_site_url && !integrations.google_ads_customer_id && !integrations.meta_ad_account_id) return;
+  await syncClientInsights(integrations).catch((error) => console.error("[insights] refresh failed", clientId, error));
+}
+
 /** Nightly: every client with at least one source connected. */
 export async function syncAllClientInsights() {
   const rows = (await selectIntegrations()).filter(

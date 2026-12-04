@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { after } from "next/server";
 import { Blocked, PreviewNote, QueryError } from "@/components/studio/Blocked";
 import { PortalOverviewDashboard } from "@/components/studio/portal/PortalOverview";
 import { PageIntro } from "@/components/studio/ui";
@@ -8,7 +9,7 @@ import { buildAttention, buildFeed } from "@/lib/portal/portal-activity";
 import { sampleClientTickets, samplePortal, showPreview } from "@/lib/portal/sample";
 import { todayISO } from "@/lib/portal/format";
 import { requireClient } from "@/lib/portal/session";
-import { loadClientInsights } from "@/server/insights/sync";
+import { loadClientInsights, refreshClientInsightsIfStale } from "@/server/insights/sync";
 
 export const metadata: Metadata = {
   title: "Overview · FullStack Studio",
@@ -77,6 +78,9 @@ export default async function PortalPage() {
     getPortalOverview(session.profile.client_id),
     loadClientInsights(session.profile.client_id).catch(() => null),
   ]);
+  // Keeps the numbers current without anyone pressing Sync: stale snapshots refresh after this response.
+  const clientId = session.profile.client_id;
+  after(() => refreshClientInsightsIfStale(clientId));
   if (!result.ok) return <QueryError reason={result.reason} />;
   if (!result.data) {
     return (

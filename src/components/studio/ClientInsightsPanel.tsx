@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { startTransition, useActionState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { RefreshCw } from "lucide-react";
 import type { ActionState } from "@/lib/portal/types";
@@ -41,12 +41,26 @@ export type InsightsPanelData = {
 };
 
 const usd = (value: number) => value.toLocaleString("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
+/** Matches INSIGHTS_STALE_MS in src/server/insights/sync.ts. */
+const STALE_MS = 30 * 60_000;
+
 const delta = (value: number) => `${value >= 0 ? "+" : ""}${value}%`;
 
 /** Admin → client → Insights: where this client's numbers come from, and what was last synced. */
 export function ClientInsightsPanel({ clientId, data }: { clientId: string; data: InsightsPanelData }) {
   const [saveState, saveAction] = useActionState<ActionState, FormData>(saveClientIntegrations.bind(null, clientId), null);
-  const [syncState, syncAction] = useActionState<ActionState, FormData>(syncClientInsightsNow.bind(null, clientId), null);
+  const [syncState, syncAction, syncing] = useActionState<ActionState, FormData>(syncClientInsightsNow.bind(null, clientId), null);
+
+  // Opening a client with old numbers refreshes them, once per visit, so nobody has to press Sync now.
+  const autoSynced = useRef(false);
+  const syncedAt = data.snapshot?.synced_at;
+  const canSync = Boolean(data.integrations) && !data.schemaMissing;
+  useEffect(() => {
+    if (autoSynced.current || !canSync) return;
+    if (syncedAt && Date.now() - new Date(syncedAt).getTime() < STALE_MS) return;
+    autoSynced.current = true;
+    startTransition(() => syncAction(new FormData()));
+  }, [canSync, syncedAt, syncAction]);
 
   if (data.schemaMissing) {
     return (
@@ -151,13 +165,19 @@ export function ClientInsightsPanel({ clientId, data }: { clientId: string; data
 
       <SectionCard
         title="What the client sees"
-        description={snapshot ? `Last synced ${new Date(snapshot.synced_at).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" })}` : "Not synced yet."}
+        description={
+          syncing
+            ? "Updating…"
+            : snapshot
+              ? `Updates automatically. Last synced ${new Date(snapshot.synced_at).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" })}`
+              : "Not synced yet."
+        }
         action={
           current ? (
             <form action={syncAction}>
-              <Button type="submit" variant="outline" size="sm">
-                <RefreshCw />
-                Sync now
+              <Button type="submit" variant="outline" size="sm" disabled={syncing}>
+                <RefreshCw className={syncing ? "animate-spin" : undefined} />
+                {syncing ? "Syncing" : "Sync now"}
               </Button>
             </form>
           ) : undefined
