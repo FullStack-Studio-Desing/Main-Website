@@ -15,7 +15,7 @@ import type {
 } from "@/lib/portal/types";
 import { HashTabs } from "@/components/studio/HashTabs";
 import { ContactAccessButton } from "@/components/studio/ContactAccess";
-import { accessCandidates, hasLoginFor, personNameFromLabel } from "@/lib/portal/access";
+import { hasLoginFor, personNameFromLabel } from "@/lib/portal/access";
 import { ReportForm } from "@/components/studio/ReportForm";
 import { BackLink, EmptyState, MiniStat, SectionCard, StatusBadge, ToneIcon, initials } from "@/components/studio/ui";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -75,7 +75,6 @@ export function ClientDetail({
   );
   const contacts = client.contacts ?? [];
   const people = client.people ?? [];
-  const candidates = accessCandidates(client, logins);
   // The main contact gets its own row unless a person or contact already shows that email.
   const showMainContact = Boolean(
     client.email &&
@@ -105,8 +104,59 @@ export function ClientDetail({
     },
     { value: "support", label: "Support", count: ticketsPending ? undefined : tickets.length },
     ...(REPORTS_ENABLED ? [{ value: "reports", label: "Reports", count: reports.length }] : []),
-    { value: "setup", label: "Setup", aliases: ["access", "insights", "sources", "logins", "give-access"] },
+    { value: "setup", label: "Setup", aliases: ["access", "insights", "sources", "logins", "give-access", "contacts"] },
   ];
+
+  // Lives on the Setup tab, next to the logins it creates.
+  const contactsCard = (
+    <SectionCard
+      title="Contacts"
+      description="Everyone at the company. Anyone with an email can get an app login."
+      action={
+        <Button asChild variant="outline" size="sm">
+          <Link href={`/admin/clients/${client.id}/edit`}>
+            <Pencil />
+            Edit contacts
+          </Link>
+        </Button>
+      }
+    >
+      {contacts.length === 0 && people.length === 0 && !client.email ? (
+        <p className="text-sm text-muted-foreground">No contacts yet. Add them from Edit client.</p>
+      ) : (
+        <ul className="divide-y">
+          {showMainContact ? (
+            <ContactRow
+              icon={<UserRound />}
+              title={client.contact_name || client.email}
+              subtitle="Main contact"
+              detail={[client.contact_name ? client.email : null, client.phone].filter(Boolean).join(" · ")}
+              access={accessFor(client.email, client.contact_name || null)}
+            />
+          ) : null}
+          {people.map((person) => (
+            <ContactRow
+              key={person.id}
+              icon={<UserRound />}
+              title={person.name}
+              subtitle={person.role}
+              detail={[person.email, person.phone].filter(Boolean).join(" · ") || "No email or phone"}
+              access={accessFor(person.email, person.name)}
+            />
+          ))}
+          {contacts.map((contact) => (
+            <ContactRow
+              key={contact.id}
+              icon={contact.kind === "email" ? <Mail /> : <Phone />}
+              title={contact.value}
+              detail={[contact.kind === "email" ? "Email" : "Phone", contact.label].filter(Boolean).join(" · ")}
+              access={contact.kind === "email" ? accessFor(contact.value, personNameFromLabel(contact.label)) : null}
+            />
+          ))}
+        </ul>
+      )}
+    </SectionCard>
+  );
 
   return (
     <div className="space-y-6">
@@ -179,65 +229,15 @@ export function ClientDetail({
 
           <ClientProjectsSection client={client} projects={projects} real={real} />
 
-          <div className="grid items-start gap-4 lg:grid-cols-3">
-            <SectionCard
-              className="lg:col-span-2"
-              title="Contacts"
-              description="Give anyone with an email a login to the app in one tap."
-              action={
-                real && candidates.some((candidate) => !candidate.hasLogin) ? (
-                  <Button asChild variant="ghost" size="sm">
-                    <a href="#give-access">Give everyone access</a>
-                  </Button>
-                ) : undefined
-              }
-            >
-              {contacts.length === 0 && people.length === 0 && !client.email ? (
-                <p className="text-sm text-muted-foreground">No contacts yet. Add them from Edit client.</p>
-              ) : (
-                <ul className="divide-y">
-                  {showMainContact ? (
-                    <ContactRow
-                      icon={<UserRound />}
-                      title={client.contact_name || client.email}
-                      subtitle="Main contact"
-                      detail={[client.contact_name ? client.email : null, client.phone].filter(Boolean).join(" · ")}
-                      access={accessFor(client.email, client.contact_name || null)}
-                    />
-                  ) : null}
-                  {people.map((person) => (
-                    <ContactRow
-                      key={person.id}
-                      icon={<UserRound />}
-                      title={person.name}
-                      subtitle={person.role}
-                      detail={[person.email, person.phone].filter(Boolean).join(" · ") || "No email or phone"}
-                      access={accessFor(person.email, person.name)}
-                    />
-                  ))}
-                  {contacts.map((contact) => (
-                    <ContactRow
-                      key={contact.id}
-                      icon={contact.kind === "email" ? <Mail /> : <Phone />}
-                      title={contact.value}
-                      detail={[contact.kind === "email" ? "Email" : "Phone", contact.label].filter(Boolean).join(" · ")}
-                      access={contact.kind === "email" ? accessFor(contact.value, personNameFromLabel(contact.label)) : null}
-                    />
-                  ))}
-                </ul>
-              )}
-            </SectionCard>
-
-            <SectionCard title="Notes" description="Only the studio sees this.">
-              {client.billing_notes ? (
-                <p className="max-w-[68ch] whitespace-pre-wrap text-sm leading-relaxed text-muted-foreground">
-                  {client.billing_notes}
-                </p>
-              ) : (
-                <p className="text-sm text-muted-foreground">No notes yet.</p>
-              )}
-            </SectionCard>
-          </div>
+          <SectionCard title="Notes" description="Only the studio sees this.">
+            {client.billing_notes ? (
+              <p className="max-w-[68ch] whitespace-pre-wrap text-sm leading-relaxed text-muted-foreground">
+                {client.billing_notes}
+              </p>
+            ) : (
+              <p className="text-sm text-muted-foreground">No notes yet.</p>
+            )}
+          </SectionCard>
         </TabsContent>
 
         <TabsContent value="billing" className="mt-6">
@@ -309,7 +309,14 @@ export function ClientDetail({
         ) : null}
 
         <TabsContent value="setup" className="mt-6">
-          <ClientSetupSection client={client} logins={logins} insights={insights} tempPasswords={tempPasswords} real={real} />
+          <ClientSetupSection
+            client={client}
+            logins={logins}
+            insights={insights}
+            tempPasswords={tempPasswords}
+            contacts={contactsCard}
+            real={real}
+          />
         </TabsContent>
       </HashTabs>
     </div>
