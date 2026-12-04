@@ -28,12 +28,14 @@ import {
   updateTask,
   updateUpdate,
 } from "@/lib/portal/project-actions";
+import { saveProjectIntegrations, syncProjectInsightsNow } from "@/lib/portal/insights-actions";
 import { getProjectWorkspace } from "@/lib/portal/project-queries";
+import { loadInsightsPanel } from "@/server/insights/admin-panel";
 import { getProject, listClientOptions } from "@/lib/portal/queries";
 import { listAdminTickets } from "@/lib/portal/ticket-queries";
 import type { TaskStatus } from "@/lib/portal/types";
 import { isUuid } from "@/lib/portal/validators";
-import { projectFields } from "../fields";
+import { integrationsForm, projectFields } from "../fields";
 
 /**
  * Studio CRM projects for the native app: the /admin/projects/[id] workspace (overview, tasks,
@@ -54,6 +56,16 @@ export async function GET(_request: NextRequest, { params }: Ctx) {
     const result = await listClientOptions();
     if (!result.ok) return fail("Clients could not be loaded.", 500);
     return json({ clients: result.data });
+  }
+
+  // Insights tab: numbers + data sources (slow Google pickers, so lazy like the client one was).
+  if (isUuid(id) && rest.length === 1 && rest[0] === "insights") {
+    try {
+      return json(await loadInsightsPanel(id));
+    } catch (error) {
+      console.error("[mobile/admin/projects] insights panel failed", error);
+      return fail("Insights could not be loaded.", 500);
+    }
   }
 
   if (!isUuid(id) || rest.length) return fail("Project not found.", 404);
@@ -164,6 +176,12 @@ export async function POST(request: NextRequest, { params }: Ctx) {
     }
     if (second === "updates" && path.length === 2) {
       return run(() => createUpdate(projectId, null, toFormData(updateFields(body))));
+    }
+    if (second === "insights" && path.length === 2) {
+      return run(() => saveProjectIntegrations(projectId, null, integrationsForm(body)));
+    }
+    if (second === "insights" && third === "sync" && path.length === 3) {
+      return run(() => syncProjectInsightsNow(projectId, null));
     }
     if (second === "contracts" && third === "uploads" && path.length === 3) {
       return run(() =>

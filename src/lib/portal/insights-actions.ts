@@ -8,9 +8,9 @@ import { isUuid } from "@/lib/portal/validators";
 import { createAdminClient, hasServiceRole } from "@/lib/supabase/admin";
 import { disconnectGoogleInsights } from "@/server/google/insights";
 import { checkMetaAdAccount, removeMetaToken, saveMetaToken } from "@/server/insights/meta";
-import { loadClientIntegrations, syncClientInsights, type ClientIntegrations } from "@/server/insights/sync";
+import { loadProjectIntegrations, syncProjectInsights, type ProjectIntegrations } from "@/server/insights/sync";
 
-const MIGRATION = "supabase/migrations/20261203170000_client_insights.sql";
+const MIGRATION = "supabase/migrations/20261204190000_project_insights.sql";
 
 async function adminReady(): Promise<string | null> {
   const session = await requireAdmin();
@@ -34,10 +34,24 @@ function cleanMetaId(value: string) {
   return value.replace(/^act_/, "").replace(/\D/g, "");
 }
 
-export async function saveClientIntegrations(clientId: string, _prev: ActionState, formData: FormData): Promise<ActionState> {
+/** The project and its client, or null. */
+async function projectOf(projectId: string) {
+  if (!isUuid(projectId)) return null;
+  const res = await createAdminClient().from("projects").select("id, client_id").eq("id", projectId).maybeSingle();
+  return res.data ? { id: res.data.id as string, clientId: res.data.client_id as string } : null;
+}
+
+function revalidateProject(project: { id: string; clientId: string }) {
+  revalidatePath(`/admin/projects/${project.id}`);
+  revalidatePath(`/admin/clients/${project.clientId}`);
+}
+
+/** Where one project's numbers come from (GA4, Search Console, Google Ads, Meta), then a first sync. */
+export async function saveProjectIntegrations(projectId: string, _prev: ActionState, formData: FormData): Promise<ActionState> {
   const blocked = await adminReady();
   if (blocked) return { error: blocked };
-  if (!isUuid(clientId)) return { error: "That client could not be found." };
+  const project = await projectOf(projectId);
+  if (!project) return { error: "That project could not be found." };
 
   const ga4 = cleanGa4(String(formData.get("ga4_property_id") ?? ""));
   const gsc = String(formData.get("gsc_site_url") ?? "").trim();
@@ -63,53 +77,51 @@ export async function saveClientIntegrations(clientId: string, _prev: ActionStat
   }
 
   const db = createAdminClient();
-  const existing = await db.from("client_integrations").select("meta_access_token").eq("client_id", clientId).maybeSingle();
-  const tokenColumn = existing.error?.code !== "42703";
-  if (!tokenColumn && (newToken || clearToken)) {
-    return { error: "Run supabase/migrations/20261203210000_client_meta_token.sql in Supabase to save per-client Meta tokens." };
-  }
-  if (existing.error && tokenColumn && isSchemaError(existing.error)) return { error: `Run ${MIGRATION} in Supabase first.` };
-  const row = {
-    client_id: clientId,
+  const existing = await db.from("project_integrations").select("meta_access_token").eq("project_id", project.id).maybeSingle();
+  if (existing.error && isSchemaError(existing.error)) return { error: `Run ${MIGRATION} in Supabase first.` };
+  const row: ProjectIntegrations = {
+    project_id: project.id,
+    client_id: project.clientId,
     ga4_property_id: ga4 || null,
     gsc_site_url: gsc || null,
     google_ads_customer_id: ads || null,
     meta_ad_account_id: meta || null,
-    ...(tokenColumn ? { meta_access_token: clearToken ? null : newToken || (existing.data?.meta_access_token as string | null) || null } : {}),
+    meta_access_token: clearToken ? null : newToken || (existing.data?.meta_access_token as string | null) || null,
   };
-  const saved = await db.from("client_integrations").upsert(row, { onConflict: "client_id" });
+  const saved = await db.from("project_integrations").upsert(row, { onConflict: "project_id" });
   if (saved.error) {
-    if (isSchemaError(saved.error)) return { error: `Run ${MIGRATION} and 20261203210000_client_meta_token.sql in Supabase first.` };
+    if (isSchemaError(saved.error)) return { error: `Run ${MIGRATION} in Supabase first.` };
     return { error: "Could not save the data sources." };
   }
 
   // Sync right away so the admin sees whether each source works.
   try {
-    const { errors } = await syncClientInsights(row);
-    revalidatePath(`/admin/clients/${clientId}`);
+    const { errors } = await syncProjectInsights(row);
+    revalidateProject(project);
     const failed = Object.entries(errors);
     if (failed.length) return { error: `Saved, but some sources failed: ${failed.map(([key, message]) => `${key}: ${message}`).join(" · ")}` };
     return { notice: "Saved and synced. The client app shows the new numbers on its next refresh." };
   } catch (error) {
-    revalidatePath(`/admin/clients/${clientId}`);
+    revalidateProject(project);
     return { error: `Saved, but the sync failed: ${(error as Error).message}` };
   }
 }
 
-export async function syncClientInsightsNow(clientId: string, _prev: ActionState): Promise<ActionState> {
+export async function syncProjectInsightsNow(projectId: string, _prev: ActionState): Promise<ActionState> {
   const blocked = await adminReady();
   if (blocked) return { error: blocked };
-  if (!isUuid(clientId)) return { error: "That client could not be found." };
-  let integrations: ClientIntegrations | null;
+  const project = await projectOf(projectId);
+  if (!project) return { error: "That project could not be found." };
+  let integrations: ProjectIntegrations | null;
   try {
-    integrations = await loadClientIntegrations(clientId);
+    integrations = await loadProjectIntegrations(project.id);
   } catch (error) {
     return { error: isSchemaError(error as { code?: string }) ? `Run ${MIGRATION} in Supabase first.` : (error as Error).message };
   }
   if (!integrations) return { error: "Connect at least one data source first." };
   try {
-    const { errors } = await syncClientInsights(integrations);
-    revalidatePath(`/admin/clients/${clientId}`);
+    const { errors } = await syncProjectInsights(integrations);
+    revalidateProject(project);
     const failed = Object.entries(errors);
     return failed.length
       ? { error: failed.map(([key, message]) => `${key}: ${message}`).join(" · ") }

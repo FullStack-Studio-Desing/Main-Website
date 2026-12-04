@@ -28,7 +28,8 @@ import type {
   TicketListItem,
 } from "@/lib/portal/types";
 import { AccessForm } from "@/components/studio/AccessForm";
-import { ClientInsightsPanel, type InsightsPanelData } from "@/components/studio/ClientInsightsPanel";
+import { compact } from "@/components/studio/InsightsCards";
+import type { InsightsSnapshot } from "@/server/insights/sync";
 import { ConfirmForm } from "@/components/studio/ConfirmForm";
 import { BulkAccessForm, LoginTools } from "@/components/studio/ContactAccess";
 import type { TempPasswordStatus } from "@/server/vault/temp-passwords";
@@ -126,7 +127,29 @@ const toneOf = (status: string): Tone => statusTone[status] ?? "slate";
 
 // ---------------------------------------------------------------- Overview: projects
 
-export function ClientProjectsSection({ client, projects, real }: { client: ClientRecord; projects: ProjectRecord[]; real: boolean }) {
+/** "1.3k clicks · 3.9k visitors · 46 leads" from a project's latest numbers, or null. */
+function insightsLine(data: InsightsSnapshot | undefined) {
+  if (!data) return null;
+  const parts = [
+    data.search ? `${compact(data.search.clicks)} clicks` : null,
+    data.traffic ? `${compact(data.traffic.users)} visitors` : null,
+    data.ads ? `${data.ads.leads} leads` : null,
+  ].filter(Boolean);
+  return parts.length ? `${parts.join(" · ")} · last 28 days` : null;
+}
+
+export function ClientProjectsSection({
+  client,
+  projects,
+  insights = {},
+  real,
+}: {
+  client: ClientRecord;
+  projects: ProjectRecord[];
+  /** Latest numbers by project id. */
+  insights?: Record<string, InsightsSnapshot>;
+  real: boolean;
+}) {
   const today = todayISO();
   const order = ["active", "planning", "paused", "completed", "cancelled"];
   const sorted = [...projects].sort((a, b) => order.indexOf(a.status) - order.indexOf(b.status));
@@ -164,7 +187,10 @@ export function ClientProjectsSection({ client, projects, real }: { client: Clie
                 href={`/admin/projects/${project.id}`}
                 leading={<ToneIcon icon={<FolderKanban />} tone={overdue ? "rose" : toneOf(project.status)} />}
                 title={project.name}
-                detail={project.description || (project.started_on ? `Started ${formatDate(project.started_on)}` : "No description")}
+                detail={
+                  insightsLine(insights[project.id]) ??
+                  (project.description || (project.started_on ? `Started ${formatDate(project.started_on)}` : "No description"))
+                }
                 side={
                   <>
                     <StatusBadge status={project.status} />
@@ -481,14 +507,12 @@ export function ClientSupportSection({ clientId, tickets, pending }: { clientId:
 export function ClientSetupSection({
   client,
   logins,
-  insights,
   tempPasswords = null,
   contacts,
   real,
 }: {
   client: ClientRecord;
   logins: PortalLogin[];
-  insights: InsightsPanelData | null;
   tempPasswords?: Record<string, TempPasswordStatus> | null;
   /** The client's contacts card, with each person's app access. */
   contacts?: ReactNode;
@@ -577,7 +601,7 @@ export function ClientSetupSection({
           )}
       </section>
 
-      <div className="grid items-start gap-8 lg:grid-cols-2">
+      <div className="max-w-3xl">
         <section className="space-y-4">
           <SectionHead
             title="Client details"
@@ -599,8 +623,6 @@ export function ClientSetupSection({
             <DetailRow label="Status" value={<StatusBadge status={client.status} />} />
           </Rows>
         </section>
-
-        {insights && real ? <ClientInsightsPanel clientId={client.id} data={insights} /> : null}
       </div>
     </div>
   );

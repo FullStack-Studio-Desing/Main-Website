@@ -27,8 +27,7 @@ import { REPORTS_ENABLED } from "@/lib/portal/features";
 import type { ReactNode } from "react";
 import type { RecurringInvoiceRecord } from "@/server/billing/recurring";
 import type { TempPasswordStatus } from "@/server/vault/temp-passwords";
-import type { InsightsPanelData } from "@/components/studio/ClientInsightsPanel";
-import { ClientPerformance } from "@/components/studio/ClientPerformance";
+import type { InsightsSnapshot } from "@/server/insights/sync";
 import {
   ClientBillingSection,
   ClientProjectsSection,
@@ -46,7 +45,7 @@ export function ClientDetail({
   logins,
   tickets = [],
   ticketsPending = false,
-  insights = null,
+  projectInsights = {},
   recurring = null,
   tempPasswords = null,
 }: {
@@ -59,8 +58,8 @@ export function ClientDetail({
   logins: PortalLogin[];
   tickets?: TicketListItem[];
   ticketsPending?: boolean;
-  /** Performance numbers (Overview) and data sources (Setup); null in previews. */
-  insights?: InsightsPanelData | null;
+  /** Each project's latest numbers, by project id (insights live on projects). */
+  projectInsights?: Record<string, InsightsSnapshot>;
   /** Recurring invoice schedules; null when the table isn't installed. */
   recurring?: RecurringInvoiceRecord[] | null;
   /** Saved temporary app passwords by email; null when saving isn't set up. */
@@ -92,7 +91,6 @@ export function ClientDetail({
       />
     ) : null;
 
-  const showInsights = Boolean(insights && real);
   // Fewer, broader tabs. Aliases keep old links (#payments, #access, …) landing on the right section.
   const tabs = [
     { value: "overview", label: "Overview", aliases: ["projects"] },
@@ -104,7 +102,7 @@ export function ClientDetail({
     },
     { value: "support", label: "Support", count: ticketsPending ? undefined : tickets.length },
     ...(REPORTS_ENABLED ? [{ value: "reports", label: "Reports", count: reports.length }] : []),
-    { value: "setup", label: "Setup", aliases: ["access", "insights", "sources", "logins", "give-access", "contacts"] },
+    { value: "setup", label: "Setup", aliases: ["access", "logins", "give-access", "contacts"] },
   ];
 
   // Lives on the Setup tab, next to the logins it creates.
@@ -189,8 +187,6 @@ export function ClientDetail({
 
       <HashTabs tabs={tabs} defaultValue="overview">
         <TabsContent value="overview" className="mt-6 space-y-8">
-          {showInsights && insights ? <ClientPerformance clientId={client.id} data={insights} /> : null}
-
           <section aria-labelledby="account-title" className="space-y-4">
             <h2 id="account-title" className="text-lg font-semibold tracking-tight">
               Account
@@ -227,7 +223,7 @@ export function ClientDetail({
             </div>
           </section>
 
-          <ClientProjectsSection client={client} projects={projects} real={real} />
+          <ClientProjectsSection client={client} projects={projects} insights={projectInsights} real={real} />
 
           <SectionCard title="Notes" description="Only the studio sees this.">
             {client.billing_notes ? (
@@ -312,7 +308,6 @@ export function ClientDetail({
           <ClientSetupSection
             client={client}
             logins={logins}
-            insights={insights}
             tempPasswords={tempPasswords}
             contacts={contactsCard}
             real={real}

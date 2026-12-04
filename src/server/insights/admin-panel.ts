@@ -1,5 +1,5 @@
 import "server-only";
-import type { InsightsPanelData } from "@/components/studio/ClientInsightsPanel";
+import type { InsightsPanelData } from "@/components/studio/project/ProjectDataSources";
 import { hasServiceRole } from "@/lib/supabase/admin";
 import {
   getInsightsConnection,
@@ -8,10 +8,10 @@ import {
   listSearchConsoleSites,
 } from "@/server/google/insights";
 import { isMetaAdsConfigured } from "@/server/insights/meta";
-import { loadClientInsights, loadClientIntegrations } from "@/server/insights/sync";
+import { loadProjectInsights, loadProjectIntegrations } from "@/server/insights/sync";
 
-/** Everything the admin Insights tab needs for one client. */
-export async function loadInsightsPanel(clientId: string): Promise<InsightsPanelData> {
+/** Everything the admin needs for one project's numbers and data sources. */
+export async function loadInsightsPanel(projectId: string): Promise<InsightsPanelData> {
   const base: InsightsPanelData = {
     googleConnected: false,
     adsReady: isGoogleAdsConfigured(),
@@ -29,8 +29,8 @@ export async function loadInsightsPanel(clientId: string): Promise<InsightsPanel
   if (connection.status === "schema") return { ...base, schemaMissing: true };
 
   const [integrations, snapshot] = await Promise.all([
-    loadClientIntegrations(clientId).catch(() => null),
-    loadClientInsights(clientId),
+    loadProjectIntegrations(projectId).catch(() => null),
+    loadProjectInsights(projectId),
   ]);
   const panel: InsightsPanelData = {
     ...base,
