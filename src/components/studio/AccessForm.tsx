@@ -2,16 +2,20 @@
 
 import { useActionState } from "react";
 import type { ActionState, PortalLogin } from "@/lib/portal/types";
+import { EmailLoginButton } from "@/components/studio/ContactAccess";
 import { SubmitButton } from "@/components/studio/SubmitButton";
 import { Alert, Field } from "@/components/studio/ui";
 import { Input } from "@/components/ui/input";
 
 export function AccessForm({
+  clientId,
   action,
   login,
   defaultEmail,
   defaultName,
 }: {
+  /** Enables "Email login" next to a generated password. */
+  clientId?: string;
   action: (prev: ActionState, formData: FormData) => Promise<ActionState>;
   login: PortalLogin | null;
   defaultEmail?: string;
@@ -24,9 +28,14 @@ export function AccessForm({
       {state?.error ? <Alert tone="error">{state.error}</Alert> : null}
       {state?.notice ? <Alert tone="notice">{state.notice}</Alert> : null}
       {state?.password ? (
-        <p className="select-all break-all rounded-md border border-border bg-muted px-3 py-3 font-mono text-sm text-foreground">
-          {state.password}
-        </p>
+        <div className="flex flex-wrap items-center gap-2">
+          <p className="min-w-0 flex-1 select-all break-all rounded-md border border-border bg-muted px-3 py-2.5 font-mono text-sm text-foreground">
+            {state.password}
+          </p>
+          {clientId && state.email ? (
+            <EmailLoginButton key={state.password} clientId={clientId} email={state.email} password={state.password} />
+          ) : null}
+        </div>
       ) : null}
       {!login ? (
         <Field label="Name" hint="Optional. Shown in the portal as this person’s display name.">

@@ -1,8 +1,8 @@
 "use client";
 
-import { useActionState, useState } from "react";
-import { Check, Copy, KeyRound, LoaderCircle } from "lucide-react";
-import { grantPortalAccess } from "@/lib/portal/actions";
+import { useActionState, useState, useTransition } from "react";
+import { Check, Copy, KeyRound, LoaderCircle, Mail } from "lucide-react";
+import { emailLoginDetails, grantPortalAccess } from "@/lib/portal/actions";
 import type { AccessCandidate } from "@/lib/portal/access";
 import type { GrantAccessState } from "@/lib/portal/types";
 import { Alert } from "@/components/studio/ui";
@@ -33,6 +33,51 @@ function CopyButton({ text, label = "Copy" }: { text: string; label?: string }) 
   );
 }
 
+type SendStatus = "idle" | "sending" | "sent" | { error: string };
+
+/** Sends one person their sign-in link, email, and temporary password. */
+export function EmailLoginButton({
+  clientId,
+  email,
+  password,
+  status: controlled,
+  onStatus,
+}: {
+  clientId: string;
+  email: string;
+  password: string;
+  /** Lets "Email all" drive each row's state. */
+  status?: SendStatus;
+  onStatus?: (status: SendStatus) => void;
+}) {
+  const [own, setOwn] = useState<SendStatus>("idle");
+  const status = controlled ?? own;
+  const setStatus = onStatus ?? setOwn;
+  const [, startTransition] = useTransition();
+  const sent = status === "sent";
+  return (
+    <span className="inline-flex flex-col items-end">
+      <Button
+        type="button"
+        variant={sent ? "ghost" : "outline"}
+        size="sm"
+        disabled={status === "sending" || sent}
+        onClick={() =>
+          startTransition(async () => {
+            setStatus("sending");
+            const result = await emailLoginDetails(clientId, email, password);
+            setStatus("ok" in result ? "sent" : { error: result.error });
+          })
+        }
+      >
+        {status === "sending" ? <LoaderCircle className="animate-spin" /> : sent ? <Check /> : <Mail />}
+        {sent ? "Emailed" : status === "sending" ? "Sending" : "Email login"}
+      </Button>
+      {typeof status === "object" ? <span className="text-xs text-destructive">{status.error}</span> : null}
+    </span>
+  );
+}
+
 /** "Has access" for people who can sign in; otherwise a one-tap "Give access" that shows the new password. */
 export function ContactAccessButton({
   clientId,
@@ -55,6 +100,7 @@ export function ContactAccessButton({
       <span className="flex flex-wrap items-center justify-end gap-1">
         <code className="select-all rounded-md bg-muted px-2 py-1 font-mono text-xs">{created.password}</code>
         <CopyButton text={`${created.email}\n${created.password}`} />
+        <EmailLoginButton clientId={clientId} email={created.email} password={created.password} />
       </span>
     );
   }
@@ -81,6 +127,8 @@ export function ContactAccessButton({
 /** Pick everyone who should sign in and create their logins in one go; existing logins can get a new password. */
 export function BulkAccessForm({ clientId, candidates }: { clientId: string; candidates: AccessCandidate[] }) {
   const [state, action, pending] = useActionState<GrantAccessState, FormData>(grantPortalAccess.bind(null, clientId), null);
+  const [sends, setSends] = useState<Record<string, SendStatus>>({});
+  const [sendingAll, startSendingAll] = useTransition();
   const open = candidates.filter((candidate) => !candidate.hasLogin);
   const [picked, setPicked] = useState<Set<string>>(() => new Set(open.map((candidate) => candidate.email)));
   const creating = open.filter((candidate) => picked.has(candidate.email)).length;
@@ -105,7 +153,7 @@ export function BulkAccessForm({ clientId, candidates }: { clientId: string; can
         {created.length ? (
           <>
             <Alert tone="notice">
-              {created.length === 1 ? "1 password ready." : `${created.length} passwords ready.`} Copy them now; they are not shown again. People sign in at {loginUrl} and can change their password with “Forgot password”.
+              {created.length === 1 ? "1 password ready." : `${created.length} passwords ready.`} Email or copy them now; they are not shown again. People sign in at {loginUrl} and can change their password with “Forgot password”.
             </Alert>
             <ul className="divide-y rounded-2xl border">
               {created.map((row) => (
@@ -116,10 +164,39 @@ export function BulkAccessForm({ clientId, candidates }: { clientId: string; can
                   </span>
                   <code className="select-all rounded-md bg-muted px-2 py-1 font-mono text-xs">{row.password}</code>
                   <CopyButton text={`${row.email}\n${row.password}`} />
+                  <EmailLoginButton
+                    clientId={clientId}
+                    email={row.email}
+                    password={row.password}
+                    status={sends[row.email] ?? "idle"}
+                    onStatus={(status) => setSends((current) => ({ ...current, [row.email]: status }))}
+                  />
                 </li>
               ))}
             </ul>
-            <CopyButton text={`Sign in at ${loginUrl}\n\n${all}`} label="Copy all" />
+            <div className="flex flex-wrap gap-2">
+              {created.length > 1 ? (
+                <Button
+                  type="button"
+                  disabled={sendingAll || created.every((row) => sends[row.email] === "sent")}
+                  onClick={() =>
+                    startSendingAll(async () => {
+                      // One at a time: keeps within the email provider's rate limit.
+                      for (const row of created) {
+                        if (sends[row.email] === "sent") continue;
+                        setSends((current) => ({ ...current, [row.email]: "sending" }));
+                        const result = await emailLoginDetails(clientId, row.email, row.password);
+                        setSends((current) => ({ ...current, [row.email]: "ok" in result ? "sent" : { error: result.error } }));
+                      }
+                    })
+                  }
+                >
+                  {sendingAll ? <LoaderCircle className="animate-spin" /> : <Mail />}
+                  {created.every((row) => sends[row.email] === "sent") ? "All emailed" : `Email all ${created.length}`}
+                </Button>
+              ) : null}
+              <CopyButton text={`Sign in at ${loginUrl}\n\n${all}`} label="Copy all" />
+            </div>
           </>
         ) : null}
         {state.skipped?.length ? (
