@@ -31,8 +31,11 @@ export function escapeHtml(value: string) {
     .replace(/'/g, "&#39;");
 }
 
+/** Every email the site sends through Resend comes from this one address. */
+export const SYSTEM_SENDER = "FullStack Studio <system@fullstackstudiodesign.com>";
+
 export function emailFrom() {
-  return process.env.RESEND_FROM?.trim() || "FullStack Studio Design <onboarding@resend.dev>";
+  return SYSTEM_SENDER;
 }
 
 /** A plain paragraph. Pass escaped HTML. */
