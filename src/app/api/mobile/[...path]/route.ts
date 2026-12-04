@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from "next/server";
+import { after, NextRequest, NextResponse } from "next/server";
 import { getSession } from "@/lib/portal/session";
 import { createClient } from "@/lib/supabase/server";
 import { getPortalOverview } from "@/lib/portal/portal-overview";
@@ -11,7 +11,7 @@ import { listClientMeetingRequests } from "@/lib/portal/meeting-queries";
 import { getPortalNavCounts } from "@/lib/portal/portal-nav";
 import { listClientMeetings } from "@/server/google/client-meetings";
 import { listSavedCards } from "@/server/billing/saved-cards";
-import { loadClientInsights } from "@/server/insights/sync";
+import { loadClientInsights, refreshClientInsightsIfStale } from "@/server/insights/sync";
 import { GOOGLE_SCHEDULE_URL } from "@/lib/scheduling";
 import { isUuid } from "@/lib/portal/validators";
 import {
@@ -167,6 +167,8 @@ export async function GET(request: NextRequest, { params }: Ctx) {
 
     case "overview": {
       const [result, insights] = await Promise.all([getPortalOverview(clientId), loadClientInsights(clientId).catch(() => null)]);
+      // Stale snapshots refresh after this response, so the app's next load has current numbers.
+      after(() => refreshClientInsightsIfStale(clientId));
       if (!result.ok) return fail("Your overview could not be loaded.", 500);
       if (!result.data) return fail("We could not find a company for this login.", 404);
       // Always an object, so the app stops showing its sample cards; empty until sources are connected.
