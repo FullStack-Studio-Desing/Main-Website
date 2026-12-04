@@ -184,97 +184,106 @@ export function ContactsEditor({
           </div>
           {people.map((person, index) => {
             const primary = index === 0;
+            const email = person.email.trim().toLowerCase();
+            const sameAs = email ? people.slice(0, index).find((other) => other.email.trim().toLowerCase() === email) : undefined;
             return (
-              <div
-                key={person.key}
-                className={cn(
-                  "grid items-center gap-2 rounded-xl border p-2 lg:grid-cols-[2.25rem_minmax(0,1.1fr)_minmax(0,1.3fr)_minmax(0,1fr)_minmax(0,0.8fr)_4.5rem]",
-                  primary ? "border-emerald-500/40 bg-emerald-500/[0.04]" : "bg-muted/20",
-                )}
-              >
-                <div className="flex items-center gap-2 lg:contents">
-                  <span
-                    aria-hidden
-                    title={primary ? "Primary contact" : undefined}
-                    className={cn(
-                      "relative flex size-9 shrink-0 items-center justify-center rounded-full text-xs font-semibold",
-                      roleChip(person.role),
-                    )}
-                  >
-                    {person.name.trim() ? initials(person.name) : <AtSign className="size-4" />}
-                    {primary ? (
-                      <Star className="absolute -right-1 -top-1 size-3.5 fill-emerald-500 text-emerald-500" />
+              <div key={person.key} className="space-y-1">
+                <div
+                  className={cn(
+                    "grid items-center gap-2 rounded-xl border p-2 lg:grid-cols-[2.25rem_minmax(0,1.1fr)_minmax(0,1.3fr)_minmax(0,1fr)_minmax(0,0.8fr)_4.5rem]",
+                    sameAs ? "border-destructive/60" : primary ? "border-emerald-500/40 bg-emerald-500/[0.04]" : "bg-muted/20",
+                  )}
+                >
+                  <div className="flex items-center gap-2 lg:contents">
+                    <span
+                      aria-hidden
+                      title={primary ? "Primary contact" : undefined}
+                      className={cn(
+                        "relative flex size-9 shrink-0 items-center justify-center rounded-full text-xs font-semibold",
+                        roleChip(person.role),
+                      )}
+                    >
+                      {person.name.trim() ? initials(person.name) : <AtSign className="size-4" />}
+                      {primary ? (
+                        <Star className="absolute -right-1 -top-1 size-3.5 fill-emerald-500 text-emerald-500" />
+                      ) : null}
+                    </span>
+                    <span className="text-sm font-medium lg:hidden">
+                      {person.name.trim() || "New person"}
+                      {primary ? <span className="ml-2 text-xs font-normal text-emerald-600 dark:text-emerald-400">Primary</span> : null}
+                    </span>
+                  </div>
+                  <Input
+                    name="person_name"
+                    required={primary}
+                    maxLength={120}
+                    value={person.name}
+                    placeholder="Full name"
+                    aria-label="Full name"
+                    onChange={(event) => updatePerson(index, { name: event.target.value })}
+                  />
+                  <Input
+                    name="person_email"
+                    type="email"
+                    maxLength={120}
+                    value={person.email}
+                    placeholder="Email"
+                    aria-label="Email"
+                    autoComplete="off"
+                    onChange={(event) => updatePerson(index, { email: event.target.value })}
+                  />
+                  <Input
+                    name="person_phone"
+                    type="tel"
+                    maxLength={40}
+                    value={person.phone}
+                    placeholder="Phone"
+                    aria-label="Phone"
+                    autoComplete="off"
+                    onChange={(event) => updatePerson(index, { phone: event.target.value })}
+                  />
+                  <Input
+                    name="person_role"
+                    list="person-roles"
+                    maxLength={80}
+                    value={person.role}
+                    placeholder="Role (optional)"
+                    aria-label="Role"
+                    onChange={(event) => updatePerson(index, { role: event.target.value })}
+                  />
+                  <div className="flex justify-end gap-0.5">
+                    {!primary ? (
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        className="text-muted-foreground"
+                        title="Make primary contact"
+                        aria-label={`Make ${person.name || "this person"} the primary contact`}
+                        onClick={() => setPeople((rows) => [rows[index], ...rows.filter((_, i) => i !== index)])}
+                      >
+                        <ArrowUpToLine />
+                      </Button>
                     ) : null}
-                  </span>
-                  <span className="text-sm font-medium lg:hidden">
-                    {person.name.trim() || "New person"}
-                    {primary ? <span className="ml-2 text-xs font-normal text-emerald-600 dark:text-emerald-400">Primary</span> : null}
-                  </span>
-                </div>
-                <Input
-                  name="person_name"
-                  required={primary}
-                  maxLength={120}
-                  value={person.name}
-                  placeholder="Full name"
-                  aria-label="Full name"
-                  onChange={(event) => updatePerson(index, { name: event.target.value })}
-                />
-                <Input
-                  name="person_email"
-                  type="email"
-                  maxLength={120}
-                  value={person.email}
-                  placeholder="Email"
-                  aria-label="Email"
-                  autoComplete="off"
-                  onChange={(event) => updatePerson(index, { email: event.target.value })}
-                />
-                <Input
-                  name="person_phone"
-                  type="tel"
-                  maxLength={40}
-                  value={person.phone}
-                  placeholder="Phone"
-                  aria-label="Phone"
-                  autoComplete="off"
-                  onChange={(event) => updatePerson(index, { phone: event.target.value })}
-                />
-                <Input
-                  name="person_role"
-                  list="person-roles"
-                  maxLength={80}
-                  value={person.role}
-                  placeholder="Role (optional)"
-                  aria-label="Role"
-                  onChange={(event) => updatePerson(index, { role: event.target.value })}
-                />
-                <div className="flex justify-end gap-0.5">
-                  {!primary ? (
                     <Button
                       type="button"
                       variant="ghost"
                       size="icon"
-                      className="text-muted-foreground"
-                      title="Make primary contact"
-                      aria-label={`Make ${person.name || "this person"} the primary contact`}
-                      onClick={() => setPeople((rows) => [rows[index], ...rows.filter((_, i) => i !== index)])}
+                      className="text-muted-foreground hover:text-destructive"
+                      disabled={people.length <= 1}
+                      aria-label={`Remove ${person.name || "person"}`}
+                      onClick={() => setPeople((rows) => rows.filter((_, i) => i !== index))}
                     >
-                      <ArrowUpToLine />
+                      <Trash2 />
                     </Button>
-                  ) : null}
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon"
-                    className="text-muted-foreground hover:text-destructive"
-                    disabled={people.length <= 1}
-                    aria-label={`Remove ${person.name || "person"}`}
-                    onClick={() => setPeople((rows) => rows.filter((_, i) => i !== index))}
-                  >
-                    <Trash2 />
-                  </Button>
+                  </div>
                 </div>
+                {sameAs ? (
+                  <p className="px-2 text-xs text-destructive">
+                    Same email as {sameAs.name.trim() || "another person"}. Each person needs their own email to sign in; leave this one blank if
+                    they share an inbox.
+                  </p>
+                ) : null}
               </div>
             );
           })}

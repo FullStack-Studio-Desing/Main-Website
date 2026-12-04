@@ -119,6 +119,13 @@ export function parseClientPeople(formData: FormData) {
     if (emailRaw && !EMAIL_RE.test(emailRaw)) {
       return { error: "Enter a valid email for each person." };
     }
+    // Each email is one app login, so two people can't share one.
+    const sameEmail = emailRaw ? people.find((person) => person.email === emailRaw) : undefined;
+    if (sameEmail) {
+      return {
+        error: `${name} and ${sameEmail.name} have the same email. Each person needs their own email to sign in to the app; leave it blank for one of them.`,
+      };
+    }
     people.push({
       name,
       email: emailRaw || null,

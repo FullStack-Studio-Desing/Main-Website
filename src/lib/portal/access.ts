@@ -1,10 +1,10 @@
 import type { ClientRecord, PortalLogin } from "@/lib/portal/types";
 
-/** Someone at the client who could sign in to the app: an email from the main contact, people, or contacts. */
+/** A person at the client who could sign in to the app. Only people get logins, not shared emails. */
 export type AccessCandidate = {
   email: string;
   name: string | null;
-  /** Where the email came from: "Main contact", a person's role, or the contact label. */
+  /** The person's role. */
   detail: string;
   hasLogin: boolean;
 };
@@ -19,21 +19,33 @@ export function personNameFromLabel(label: string | null | undefined) {
   return value;
 }
 
-/** Every distinct email on the client record, marked with whether it already has an app login. */
+/**
+ * People with an email, marked with whether they already have an app login. A login belongs to
+ * one email, so a repeated email counts once (the first person listed).
+ */
 export function accessCandidates(client: ClientRecord, logins: PortalLogin[]): AccessCandidate[] {
   const withLogin = new Set(logins.map((login) => login.email.toLowerCase()));
   const seen = new Map<string, AccessCandidate>();
-  const add = (email: string | null | undefined, name: string | null, detail: string) => {
-    const key = email?.trim().toLowerCase();
-    if (!key || seen.has(key)) return;
-    seen.set(key, { email: key, name, detail, hasLogin: withLogin.has(key) });
-  };
-  add(client.email, client.contact_name || null, "Main contact");
-  for (const person of client.people ?? []) add(person.email, person.name, person.role || "Person");
-  for (const contact of client.contacts ?? []) {
-    if (contact.kind === "email") add(contact.value, personNameFromLabel(contact.label), contact.label || "Company email");
+  for (const person of client.people ?? []) {
+    const key = person.email?.trim().toLowerCase();
+    if (!key || seen.has(key)) continue;
+    seen.set(key, { email: key, name: person.name, detail: person.role || "Person", hasLogin: withLogin.has(key) });
   }
   return [...seen.values()];
+}
+
+/** For each person whose email an earlier person already uses: that earlier person's name, by person id. */
+export function sharedEmailOwners(people: { id: string; name: string; email: string | null }[]) {
+  const first = new Map<string, string>();
+  const shared: Record<string, string> = {};
+  for (const person of people) {
+    const key = person.email?.trim().toLowerCase();
+    if (!key) continue;
+    const owner = first.get(key);
+    if (owner) shared[person.id] = owner;
+    else first.set(key, person.name);
+  }
+  return shared;
 }
 
 export const hasLoginFor = (logins: PortalLogin[], email: string | null | undefined) =>
