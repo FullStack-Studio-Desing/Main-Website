@@ -15,7 +15,7 @@ import type {
 } from "@/lib/portal/types";
 import { HashTabs } from "@/components/studio/HashTabs";
 import { ContactAccessButton } from "@/components/studio/ContactAccess";
-import { hasLoginFor, personNameFromLabel } from "@/lib/portal/access";
+import { hasLoginFor, sharedEmailOwners } from "@/lib/portal/access";
 import { ReportForm } from "@/components/studio/ReportForm";
 import { BackLink, EmptyState, MiniStat, SectionCard, StatusBadge, ToneIcon, initials } from "@/components/studio/ui";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -80,6 +80,8 @@ export function ClientDetail({
       !people.some((person) => person.email?.toLowerCase() === client.email.toLowerCase()) &&
       !contacts.some((contact) => contact.value.toLowerCase() === client.email.toLowerCase()),
   );
+  // A login is one email: a second person with the same email can't get their own.
+  const sharedWith = sharedEmailOwners(people);
   const accessFor = (email: string | null | undefined, name: string | null) =>
     real && email ? (
       <ContactAccessButton
@@ -109,7 +111,7 @@ export function ClientDetail({
   const contactsCard = (
     <SectionCard
       title="Contacts"
-      description="Everyone at the company. Anyone with an email can get an app login."
+      description="People can each get their own app login. Shared company emails and phones are listed for reference."
       action={
         <Button asChild variant="outline" size="sm">
           <Link href={`/admin/clients/${client.id}/edit`}>
@@ -129,7 +131,6 @@ export function ClientDetail({
               title={client.contact_name || client.email}
               subtitle="Main contact"
               detail={[client.contact_name ? client.email : null, client.phone].filter(Boolean).join(" · ")}
-              access={accessFor(client.email, client.contact_name || null)}
             />
           ) : null}
           {people.map((person) => (
@@ -139,7 +140,13 @@ export function ClientDetail({
               title={person.name}
               subtitle={person.role}
               detail={[person.email, person.phone].filter(Boolean).join(" · ") || "No email or phone"}
-              access={accessFor(person.email, person.name)}
+              access={
+                sharedWith[person.id] ? (
+                  <span className="text-xs text-amber-600 dark:text-amber-400">Same email as {sharedWith[person.id]}</span>
+                ) : (
+                  accessFor(person.email, person.name)
+                )
+              }
             />
           ))}
           {contacts.map((contact) => (
@@ -148,7 +155,6 @@ export function ClientDetail({
               icon={contact.kind === "email" ? <Mail /> : <Phone />}
               title={contact.value}
               detail={[contact.kind === "email" ? "Email" : "Phone", contact.label].filter(Boolean).join(" · ")}
-              access={contact.kind === "email" ? accessFor(contact.value, personNameFromLabel(contact.label)) : null}
             />
           ))}
         </ul>
