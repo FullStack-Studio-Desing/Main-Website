@@ -7,6 +7,7 @@ import { requireAdmin } from "@/lib/portal/session";
 import { countPendingMeetingRequests } from "@/lib/portal/meeting-queries";
 import { loadAdminInbox } from "@/lib/portal/notification-queries";
 import { AdminNotificationsProvider } from "@/components/studio/NotificationBell";
+import { unreadEmailCount } from "@/server/email/store";
 
 export const metadata: Metadata = {
   title: "CRM · FullStack Studio",
@@ -20,6 +21,7 @@ const nav: StudioNavItem[] = [
   { href: "/admin/clients", label: "Clients", icon: "clients", tab: true },
   { href: "/admin/projects", label: "Projects", icon: "projects" },
   { href: "/admin/tickets", label: "Support", icon: "support", tab: true },
+  { href: "/admin/email", label: "Email", icon: "mail" },
   {
     href: "/admin/payments",
     label: "Payments",
@@ -42,13 +44,16 @@ export default async function AdminLayout({
 
   let supportBadge: number | undefined;
   let meetingBadge = 0;
+  let emailBadge = 0;
   let inbox: Awaited<ReturnType<typeof loadAdminInbox>> = { items: [], unread: 0 };
   if (session.kind === "ready") {
-    const [counts, meetings, notifications] = await Promise.all([
+    const [counts, meetings, notifications, unreadEmail] = await Promise.all([
       ticketCounts({}),
       countPendingMeetingRequests(),
       loadAdminInbox(session.userId),
+      unreadEmailCount().catch(() => 0),
     ]);
+    emailBadge = unreadEmail;
     if (counts.ok) supportBadge = counts.data.adminInbox;
     meetingBadge = meetings;
     inbox = notifications;
@@ -59,6 +64,7 @@ export default async function AdminLayout({
     // Pending meeting requests wait on the dashboard.
     if (item.href === "/admin" && meetingBadge > 0) return { ...item, badge: meetingBadge };
     if (item.href === "/admin/notifications" && inbox.unread > 0) return { ...item, badge: inbox.unread };
+    if (item.href === "/admin/email" && emailBadge > 0) return { ...item, badge: emailBadge };
     return item;
   });
 
