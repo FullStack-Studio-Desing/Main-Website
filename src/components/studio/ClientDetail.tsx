@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { FileText, Mail, Pencil, Phone, UserRound, Wallet } from "lucide-react";
+import { CalendarDays, FileText, Mail, Pencil, Phone, Repeat, UserRound, Wallet } from "lucide-react";
 import {
   createPayment,
   createProject,
@@ -37,9 +37,10 @@ import { ReportForm } from "@/components/studio/ReportForm";
 import {
   BackLink,
   EmptyState,
+  MiniStat,
   SectionCard,
-  StatCard,
   StatusBadge,
+  ToneIcon,
   initials,
 } from "@/components/studio/ui";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -57,6 +58,7 @@ import { TabsContent } from "@/components/ui/tabs";
 import { REPORTS_ENABLED } from "@/lib/portal/features";
 import type { ReactNode } from "react";
 import { ClientInsightsPanel, type InsightsPanelData } from "@/components/studio/ClientInsightsPanel";
+import { ClientPerformance } from "@/components/studio/ClientPerformance";
 
 export function ClientDetail({
   client,
@@ -79,7 +81,7 @@ export function ClientDetail({
   logins: PortalLogin[];
   tickets?: TicketListItem[];
   ticketsPending?: boolean;
-  /** Admin Insights tab (data sources + last sync); null in previews. */
+  /** Performance numbers (Overview) and data sources (Setup); null in previews. */
   insights?: InsightsPanelData | null;
 }) {
   const real = isUuid(client.id);
@@ -92,16 +94,20 @@ export function ClientDetail({
   const contacts = client.contacts ?? [];
   const people = client.people ?? [];
 
+  const showInsights = Boolean(insights && real);
+  // Fewer, broader tabs. Aliases keep old links (#payments, #access, …) landing on the right section.
   const tabs = [
     { value: "overview", label: "Overview" },
     { value: "projects", label: "Projects", count: projects.length },
-    { value: "invoices", label: "Invoices", count: invoices.length },
-    { value: "payments", label: "Payments", count: payments.length },
-    { value: "billing", label: "Cards", count: paymentMethods.length },
-    ...(REPORTS_ENABLED ? [{ value: "reports", label: "Reports", count: reports.length }] : []),
+    {
+      value: "billing",
+      label: "Billing",
+      count: openInvoices.length || undefined,
+      aliases: ["invoices", "payments", "cards"],
+    },
     { value: "support", label: "Support", count: ticketsPending ? undefined : tickets.length },
-    ...(insights && real ? [{ value: "insights", label: "Insights" }] : []),
-    { value: "access", label: "Portal access", count: logins.length },
+    ...(REPORTS_ENABLED ? [{ value: "reports", label: "Reports", count: reports.length }] : []),
+    { value: "setup", label: "Setup", aliases: ["access", "insights", "sources", "logins"] },
   ];
 
   return (
@@ -134,75 +140,72 @@ export function ClientDetail({
       </div>
 
       <HashTabs tabs={tabs} defaultValue="overview">
-        <TabsContent value="overview" className="mt-4 space-y-4">
-          <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-            <StatCard
-              label="Plan"
-              value={client.plan_name}
-              hint={
-                client.started_on ? `Started ${formatDate(client.started_on)}` : "Start date not set"
-              }
-            />
-            <StatCard label="Monthly" value={formatUsd(client.monthly_amount)} hint="Per month" />
-            <StatCard
-              label="Collected"
-              value={formatUsd(collected)}
-              hint="All paid payments"
-              icon={<Wallet />}
-            />
-            <StatCard
-              label="Open invoices"
-              value={openInvoices.length}
-              hint={formatUsd(openInvoices.reduce((sum, invoice) => sum + invoice.amount, 0))}
-              icon={<FileText />}
-            />
-          </div>
+        <TabsContent value="overview" className="mt-6 space-y-8">
+          {showInsights && insights ? <ClientPerformance clientId={client.id} data={insights} /> : null}
+
+          <section aria-labelledby="account-title" className="space-y-4">
+            <h2 id="account-title" className="text-lg font-semibold tracking-tight">
+              Account
+            </h2>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+              <MiniStat
+                label="Plan"
+                value={client.plan_name}
+                hint={client.started_on ? `Since ${formatDate(client.started_on)}` : "Start date not set"}
+                icon={<CalendarDays />}
+                tone="sky"
+              />
+              <MiniStat
+                label="Monthly"
+                value={formatUsd(client.monthly_amount)}
+                hint="Per month"
+                icon={<Repeat />}
+                tone="violet"
+              />
+              <MiniStat
+                label="Collected"
+                value={formatUsd(collected)}
+                hint="All paid payments"
+                icon={<Wallet />}
+                tone="emerald"
+              />
+              <MiniStat
+                label="Open invoices"
+                value={openInvoices.length}
+                hint={formatUsd(openInvoices.reduce((sum, invoice) => sum + invoice.amount, 0))}
+                icon={<FileText />}
+                tone={openInvoices.length ? "amber" : "slate"}
+              />
+            </div>
+          </section>
 
           <div className="grid items-start gap-4 lg:grid-cols-2">
-            <SectionCard title="Contact methods" description="Company emails and phones.">
-              {contacts.length === 0 ? (
-                <p className="text-sm text-muted-foreground">No contact methods yet.</p>
-              ) : (
-                <ul className="space-y-3">
-                  {contacts.map((contact) => (
-                    <li key={contact.id} className="flex items-start gap-3 text-sm">
-                      {contact.kind === "email" ? (
-                        <Mail className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
-                      ) : (
-                        <Phone className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
-                      )}
-                      <div className="min-w-0">
-                        <p className="break-all font-medium">{contact.value}</p>
-                        <p className="text-muted-foreground">
-                          {[contact.kind === "email" ? "Email" : "Phone", contact.label]
-                            .filter(Boolean)
-                            .join(" · ")}
-                        </p>
-                      </div>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </SectionCard>
-
-            <SectionCard title="People" description="Named contacts at this company.">
-              {people.length === 0 ? (
-                <p className="text-sm text-muted-foreground">No people yet.</p>
+            <SectionCard title="Contacts" description="Company emails, phones, and people.">
+              {contacts.length === 0 && people.length === 0 ? (
+                <p className="text-sm text-muted-foreground">No contacts yet. Add them from Edit client.</p>
               ) : (
                 <ul className="space-y-3">
                   {people.map((person) => (
                     <li key={person.id} className="flex items-start gap-3 text-sm">
-                      <UserRound className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
+                      <ToneIcon icon={<UserRound />} tone="slate" size="sm" />
                       <div className="min-w-0">
                         <p className="font-medium">
                           {person.name}
-                          <span className="ml-2 font-normal text-muted-foreground">
-                            {person.role}
-                          </span>
+                          <span className="ml-2 font-normal text-muted-foreground">{person.role}</span>
                         </p>
                         <p className="break-all text-muted-foreground">
-                          {[person.email, person.phone].filter(Boolean).join(" · ") ||
-                            "No email or phone"}
+                          {[person.email, person.phone].filter(Boolean).join(" · ") || "No email or phone"}
+                        </p>
+                      </div>
+                    </li>
+                  ))}
+                  {contacts.map((contact) => (
+                    <li key={contact.id} className="flex items-start gap-3 text-sm">
+                      <ToneIcon icon={contact.kind === "email" ? <Mail /> : <Phone />} tone="slate" size="sm" />
+                      <div className="min-w-0">
+                        <p className="break-all font-medium">{contact.value}</p>
+                        <p className="text-muted-foreground">
+                          {[contact.kind === "email" ? "Email" : "Phone", contact.label].filter(Boolean).join(" · ")}
                         </p>
                       </div>
                     </li>
@@ -210,18 +213,20 @@ export function ClientDetail({
                 </ul>
               )}
             </SectionCard>
-          </div>
 
-          {client.billing_notes ? (
             <SectionCard title="Notes" description="Only the studio sees this.">
-              <p className="max-w-[68ch] whitespace-pre-wrap text-sm leading-relaxed text-muted-foreground">
-                {client.billing_notes}
-              </p>
+              {client.billing_notes ? (
+                <p className="max-w-[68ch] whitespace-pre-wrap text-sm leading-relaxed text-muted-foreground">
+                  {client.billing_notes}
+                </p>
+              ) : (
+                <p className="text-sm text-muted-foreground">No notes yet.</p>
+              )}
             </SectionCard>
-          ) : null}
+          </div>
         </TabsContent>
 
-        <TabsContent value="projects" className="mt-4">
+        <TabsContent value="projects" className="mt-6">
           <TabSection
             id="projects"
             title="Projects"
@@ -244,7 +249,7 @@ export function ClientDetail({
           </TabSection>
         </TabsContent>
 
-        <TabsContent value="invoices" className="mt-4">
+        <TabsContent value="billing" className="mt-6 space-y-10">
           <TabSection
             id="invoices"
             title="Invoices"
@@ -261,9 +266,6 @@ export function ClientDetail({
               />
             ) : null}
           </TabSection>
-        </TabsContent>
-
-        <TabsContent value="payments" className="mt-4">
           <TabSection
             id="payments"
             title="Payments"
@@ -282,11 +284,8 @@ export function ClientDetail({
           >
             <ClientPayments clientId={client.id} payments={payments} real={real} />
           </TabSection>
-        </TabsContent>
-
-        <TabsContent value="billing" className="mt-4">
           <TabSection
-            id="billing"
+            id="cards"
             title="Cards on file"
             description="Clients add Mercado Pago cards in their portal. Charge them from invoices."
           >
@@ -294,8 +293,29 @@ export function ClientDetail({
           </TabSection>
         </TabsContent>
 
+        <TabsContent value="support" className="mt-6">
+          <TabSection
+            id="support"
+            title="Support tickets"
+            description="Conversations this client opened with the studio."
+            action={
+              <Button asChild variant="outline" size="sm">
+                <Link href={`/admin/tickets?client=${client.id}`}>View inbox</Link>
+              </Button>
+            }
+          >
+            {ticketsPending ? (
+              <p className="text-sm text-muted-foreground">
+                Run the support tickets migration in Supabase to enable tickets.
+              </p>
+            ) : (
+              <AdminTicketList tickets={tickets} showClient={false} />
+            )}
+          </TabSection>
+        </TabsContent>
+
         {REPORTS_ENABLED ? (
-        <TabsContent value="reports" className="mt-4 space-y-4">
+        <TabsContent value="reports" className="mt-6 space-y-4">
           <TabSection
             id="reports"
             title="Reports"
@@ -346,35 +366,14 @@ export function ClientDetail({
         </TabsContent>
         ) : null}
 
-        <TabsContent value="support" className="mt-4">
-          <TabSection
-            id="support"
-            title="Support tickets"
-            description="Conversations this client opened with the studio."
-            action={
-              <Button asChild variant="outline" size="sm">
-                <Link href={`/admin/tickets?client=${client.id}`}>View inbox</Link>
-              </Button>
-            }
-          >
-            {ticketsPending ? (
-              <p className="text-sm text-muted-foreground">
-                Run the support tickets migration in Supabase to enable tickets.
-              </p>
-            ) : (
-              <AdminTicketList tickets={tickets} showClient={false} />
-            )}
-          </TabSection>
-        </TabsContent>
-
-        {insights && real ? (
-          <TabsContent value="insights" className="mt-4">
-            <ClientInsightsPanel clientId={client.id} data={insights} />
-          </TabsContent>
-        ) : null}
-
-        <TabsContent value="access" className="mt-4 space-y-4">
+        <TabsContent value="setup" className="mt-6 space-y-8">
+          {showInsights && insights ? (
+            <div className="max-w-3xl">
+              <ClientInsightsPanel clientId={client.id} data={insights} />
+            </div>
+          ) : null}
           <SectionCard
+            id="logins"
             title="Portal logins"
             description="Each person can sign in and see this company’s plan, projects, and payments."
             contentClassName={logins.length > 0 ? "p-0" : undefined}
@@ -445,7 +444,7 @@ export function ClientDetail({
             <SectionCard
               title="Add login"
               description="Create another person who can sign in to this company’s portal."
-              className="max-w-xl"
+              className="max-w-3xl"
             >
               <AccessForm
                 action={savePortalLogin.bind(null, client.id)}

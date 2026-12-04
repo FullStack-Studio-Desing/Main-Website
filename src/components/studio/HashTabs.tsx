@@ -1,27 +1,37 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 /**
  * Tabs whose active value follows the URL hash, so server actions that redirect to
- * `/admin/clients/<id>#payments` land on the right tab.
+ * `/admin/clients/<id>#payments` land on the right tab. A tab can claim extra hashes
+ * (`aliases`), e.g. the sections inside it; landing on one scrolls to that section.
  */
 export function HashTabs({
   tabs,
   defaultValue,
   children,
 }: {
-  tabs: { value: string; label: string; count?: number }[];
+  tabs: { value: string; label: string; count?: number; aliases?: string[] }[];
   defaultValue: string;
   children: ReactNode;
 }) {
   const [value, setValue] = useState(defaultValue);
+  // Server refreshes hand in new `tabs` and rerun the effect; scroll only once per hash.
+  const scrolledTo = useRef("");
 
   useEffect(() => {
     const sync = () => {
       const hash = window.location.hash.slice(1);
-      if (tabs.some((tab) => tab.value === hash)) setValue(hash);
+      const tab = tabs.find((item) => item.value === hash || item.aliases?.includes(hash));
+      if (!tab) return;
+      setValue(tab.value);
+      if (tab.value !== hash && scrolledTo.current !== hash) {
+        scrolledTo.current = hash;
+        // Wait for the tab's content to mount, then bring the section into view.
+        requestAnimationFrame(() => document.getElementById(hash)?.scrollIntoView({ behavior: "smooth", block: "start" }));
+      }
     };
     sync();
     window.addEventListener("hashchange", sync);
@@ -33,6 +43,7 @@ export function HashTabs({
       value={value}
       onValueChange={(next) => {
         setValue(next);
+        scrolledTo.current = "";
         window.history.replaceState(null, "", `#${next}`);
       }}
     >
