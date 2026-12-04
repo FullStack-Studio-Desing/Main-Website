@@ -12,6 +12,7 @@ import { requireAdmin, getSession } from "@/lib/portal/session";
 import type { ActionState, GrantAccessState } from "@/lib/portal/types";
 import { siteOrigin } from "@/server/billing/issue-invoice";
 import { sendLoginEmail } from "@/server/email/login-mail";
+import { markTempPasswordEmailed, readTempPassword, storeTempPassword } from "@/server/vault/temp-passwords";
 import {
   isUuid,
   parseClient,
@@ -524,6 +525,7 @@ export async function grantPortalAccess(
         skipped.push({ email, reason: "New password could not be set." });
         continue;
       }
+      await storeTempPassword({ userId: existing.data.id, clientId, email, password });
       created.push({ email, name: name ?? existing.data.full_name ?? null, password });
       continue;
     }
@@ -565,6 +567,7 @@ export async function grantPortalAccess(
       skipped.push({ email, reason: "Created, but could not be linked to this client." });
       continue;
     }
+    await storeTempPassword({ userId, clientId, email, password });
     created.push({ email, name, password });
   }
 
@@ -572,39 +575,87 @@ export async function grantPortalAccess(
   return { created, skipped };
 }
 
-/**
- * Emails one client login its sign-in link and temporary password. The admin just saw the
- * password on screen and passes it back; the email must belong to a login of this client.
- */
-export async function emailLoginDetails(
+/** The client's login for `email`, or an error when it belongs to someone else. */
+async function clientLogin(
   clientId: string,
   email: string,
-  password: string,
-): Promise<{ ok: true } | { error: string }> {
-  const gate = await adminContext();
-  if ("error" in gate) return { error: gate.error };
-  if (!isUuid(clientId) || !hasServiceRole()) return { error: "That client could not be found." };
+): Promise<{ error: string } | { email: string; userId: string; name: string | null; companyName: string }> {
   const address = email.trim().toLowerCase();
-  if (!GRANT_EMAIL_RE.test(address) || !password || password.length > 200) return { error: "Nothing to send." };
-
+  if (!isUuid(clientId) || !GRANT_EMAIL_RE.test(address)) return { error: "That login could not be found." };
   const admin = createAdminClient();
   const [profile, client] = await Promise.all([
-    admin.from("profiles").select("full_name, client_id").eq("email", address).maybeSingle(),
+    admin.from("profiles").select("id, full_name, client_id").eq("email", address).maybeSingle(),
     admin.from("clients").select("company_name").eq("id", clientId).maybeSingle(),
   ]);
   if (!profile.data || profile.data.client_id !== clientId || !client.data) {
     return { error: "That login doesn't belong to this client." };
   }
-  const origin = siteOrigin();
-  const sent = await sendLoginEmail({
-    to: address,
+  return {
+    email: address,
+    userId: profile.data.id as string,
     name: (profile.data.full_name as string | null) ?? null,
     companyName: client.data.company_name as string,
+  };
+}
+
+/** Shows the saved temporary password for one of the client's logins. */
+export async function revealPortalPassword(
+  clientId: string,
+  email: string,
+): Promise<{ password: string; createdAt: string } | { error: string }> {
+  const gate = await adminContext();
+  if ("error" in gate) return { error: gate.error };
+  if (!hasServiceRole()) return { error: "Add SUPABASE_SERVICE_ROLE_KEY first." };
+  const login = await clientLogin(clientId, email);
+  if ("error" in login) return { error: login.error };
+  const saved = await readTempPassword(login.userId);
+  return saved ?? { error: "No temporary password saved. They may have set their own; send a new one instead." };
+}
+
+/**
+ * Emails a client login its sign-in link and password: the one passed in, else the saved
+ * temporary one. With nothing saved, `reset` issues a new temporary password first;
+ * without it the caller is told a reset is needed.
+ */
+export async function sendPortalLogin(
+  clientId: string,
+  email: string,
+  options: { password?: string; reset?: boolean } = {},
+): Promise<{ ok: true; reset: boolean } | { error: string; needsReset?: boolean }> {
+  const gate = await adminContext();
+  if ("error" in gate) return { error: gate.error };
+  if (!hasServiceRole()) return { error: "Add SUPABASE_SERVICE_ROLE_KEY first." };
+  const login = await clientLogin(clientId, email);
+  if ("error" in login) return { error: login.error };
+
+  let password = options.password && options.password.length <= 200 ? options.password : null;
+  password ??= (await readTempPassword(login.userId))?.password ?? null;
+  let reset = false;
+  if (!password) {
+    if (!options.reset) return { error: "No saved password to send.", needsReset: true };
+    password = temporaryPassword();
+    const updated = await createAdminClient().auth.admin.updateUserById(login.userId, { password });
+    if (updated.error) {
+      logFailure("send login reset", updated.error.message);
+      return { error: "A new password could not be set." };
+    }
+    await storeTempPassword({ userId: login.userId, clientId, email: login.email, password });
+    reset = true;
+  }
+
+  const origin = siteOrigin();
+  const sent = await sendLoginEmail({
+    to: login.email,
+    name: login.name,
+    companyName: login.companyName,
     password,
     loginUrl: `${origin}/login`,
     resetUrl: `${origin}/forgot-password`,
   });
-  return sent.ok ? { ok: true } : { error: sent.message };
+  if (!sent.ok) return { error: sent.message };
+  await markTempPasswordEmailed(login.userId);
+  revalidatePath(`/admin/clients/${clientId}`);
+  return { ok: true, reset };
 }
 
 export async function savePortalLogin(
@@ -697,11 +748,13 @@ export async function savePortalLogin(
 
   const saved = await admin.from("profiles").upsert(profilePayload, { onConflict: "id" });
   if (saved.error) return safeDbError(saved.error, "The login was created, but it could not be linked.");
+  // Kept so the admin can see or re-send it until the person sets their own.
+  await storeTempPassword({ userId, clientId, email: parsed.value.email, password });
 
   revalidatePath(`/admin/clients/${clientId}`);
   return generated
     ? {
-        notice: "Login saved. Copy this temporary password now or email it. It is not shown again.",
+        notice: "Login saved. Copy this temporary password or email it.",
         password,
         email: parsed.value.email,
       }

@@ -26,6 +26,7 @@ import { TabsContent } from "@/components/ui/tabs";
 import { REPORTS_ENABLED } from "@/lib/portal/features";
 import type { ReactNode } from "react";
 import type { RecurringInvoiceRecord } from "@/server/billing/recurring";
+import type { TempPasswordStatus } from "@/server/vault/temp-passwords";
 import type { InsightsPanelData } from "@/components/studio/ClientInsightsPanel";
 import { ClientPerformance } from "@/components/studio/ClientPerformance";
 import {
@@ -47,6 +48,7 @@ export function ClientDetail({
   ticketsPending = false,
   insights = null,
   recurring = null,
+  tempPasswords = null,
 }: {
   client: ClientRecord;
   payments: PaymentRecord[];
@@ -61,6 +63,8 @@ export function ClientDetail({
   insights?: InsightsPanelData | null;
   /** Recurring invoice schedules; null when the table isn't installed. */
   recurring?: RecurringInvoiceRecord[] | null;
+  /** Saved temporary app passwords by email; null when saving isn't set up. */
+  tempPasswords?: Record<string, TempPasswordStatus> | null;
 }) {
   const real = isUuid(client.id);
   const collected = payments
@@ -80,7 +84,13 @@ export function ClientDetail({
   );
   const accessFor = (email: string | null | undefined, name: string | null) =>
     real && email ? (
-      <ContactAccessButton clientId={client.id} email={email} name={name} hasLogin={hasLoginFor(logins, email)} />
+      <ContactAccessButton
+        clientId={client.id}
+        email={email}
+        name={name}
+        hasLogin={hasLoginFor(logins, email)}
+        saved={tempPasswords?.[email.trim().toLowerCase()] ?? null}
+      />
     ) : null;
 
   const showInsights = Boolean(insights && real);
@@ -169,8 +179,9 @@ export function ClientDetail({
 
           <ClientProjectsSection client={client} projects={projects} real={real} />
 
-          <div className="grid items-start gap-4 lg:grid-cols-2">
+          <div className="grid items-start gap-4 lg:grid-cols-3">
             <SectionCard
+              className="lg:col-span-2"
               title="Contacts"
               description="Give anyone with an email a login to the app in one tap."
               action={
@@ -298,7 +309,7 @@ export function ClientDetail({
         ) : null}
 
         <TabsContent value="setup" className="mt-6">
-          <ClientSetupSection client={client} logins={logins} insights={insights} real={real} />
+          <ClientSetupSection client={client} logins={logins} insights={insights} tempPasswords={tempPasswords} real={real} />
         </TabsContent>
       </HashTabs>
     </div>
@@ -327,7 +338,7 @@ function ContactRow({
           {title}
           {subtitle ? <span className="ml-2 font-normal text-muted-foreground">{subtitle}</span> : null}
         </p>
-        {detail ? <p className="break-all text-muted-foreground">{detail}</p> : null}
+        {detail ? <p className="break-words text-muted-foreground">{detail}</p> : null}
       </div>
       {access ? <div className="ml-auto shrink-0">{access}</div> : null}
     </li>
