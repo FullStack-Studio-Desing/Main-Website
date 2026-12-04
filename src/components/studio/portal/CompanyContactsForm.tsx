@@ -3,7 +3,7 @@
 import { useActionState } from "react";
 import Link from "next/link";
 import { Info } from "lucide-react";
-import { ContactMethodsCard, PeopleCard } from "@/components/studio/ClientContactFields";
+import { ContactsEditor } from "@/components/studio/ClientContactFields";
 import { SubmitButton } from "@/components/studio/SubmitButton";
 import { Alert } from "@/components/studio/ui";
 import { Button } from "@/components/ui/button";
@@ -15,13 +15,10 @@ export function CompanyContactsForm({ client }: { client: ClientRecord }) {
   return (
     <form action={formAction} className="space-y-6 pb-4">
       {state?.error ? <Alert tone="error">{state.error}</Alert> : null}
-      <PeopleCard
+      <ContactsEditor
         client={client}
-        description="Who the studio works with. The primary contact gets project updates and is who we call first."
-      />
-      <ContactMethodsCard
-        client={client}
-        description="Shared inboxes and office lines. Calendar invites sent to these emails show up under Meetings."
+        peopleDescription="Who the studio works with. The primary contact gets project updates and is who we call first."
+        contactsDescription="Shared inboxes and office lines. Calendar invites sent to these emails show up under Meetings."
       />
 
       <div className="flex items-start gap-3 rounded-lg border border-sky-500/30 bg-sky-500/5 p-4 text-sm text-muted-foreground">

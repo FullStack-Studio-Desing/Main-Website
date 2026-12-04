@@ -112,10 +112,10 @@ export function parseClientPeople(formData: FormData) {
     const name = text(names[i] ?? "", 120);
     const emailRaw = (emails[i] ?? "").toLowerCase();
     const phone = text(phones[i] ?? "", 40);
-    const role = text(roles[i] ?? "", 80);
-    if (!name && !emailRaw && !phone && !role) continue;
+    // Role is optional in the form; the table needs one.
+    const role = text(roles[i] ?? "", 80) || "Team";
+    if (!name && !emailRaw && !phone) continue;
     if (!name) return { error: "Enter a name for each person." };
-    if (!role) return { error: "Enter a role for each person." };
     if (emailRaw && !EMAIL_RE.test(emailRaw)) {
       return { error: "Enter a valid email for each person." };
     }

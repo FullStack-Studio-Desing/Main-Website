@@ -8,7 +8,7 @@ import type {
   PlanId,
 } from "@/lib/portal/types";
 import { portalPlans } from "@/lib/portal/plans";
-import { ContactMethodsCard, PeopleCard } from "@/components/studio/ClientContactFields";
+import { ContactsEditor } from "@/components/studio/ClientContactFields";
 import { SubmitButton } from "@/components/studio/SubmitButton";
 import { Alert, Field } from "@/components/studio/ui";
 import {
@@ -139,8 +139,7 @@ export function ClientForm({
         </CardContent>
       </Card>
 
-      <ContactMethodsCard client={client} />
-      <PeopleCard client={client} />
+      <ContactsEditor client={client} />
 
       <div className="flex justify-end">
         <SubmitButton pendingLabel="Saving">{submitLabel}</SubmitButton>
