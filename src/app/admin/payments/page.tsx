@@ -7,6 +7,9 @@ import { HashTabs } from "@/components/studio/HashTabs";
 import { InvoiceForm } from "@/components/studio/InvoiceForm";
 import { InvoiceList } from "@/components/studio/InvoiceList";
 import { PaymentList } from "@/components/studio/PaymentList";
+import { RecurringInvoiceList } from "@/components/studio/RecurringInvoiceList";
+import { listRecurringInvoices, type RecurringInvoiceRecord } from "@/server/billing/recurring";
+import { createClient } from "@/lib/supabase/server";
 import { PageIntro, StatCard } from "@/components/studio/ui";
 import { TabsContent } from "@/components/ui/tabs";
 import { createPaymentGlobal } from "@/lib/portal/actions";
@@ -52,11 +55,12 @@ export default async function AdminPaymentsPage() {
     return <Blocked session={session} />;
   }
 
-  const [invoicesResult, paymentsResult, clientsResult, projects] = await Promise.all([
+  const [invoicesResult, paymentsResult, clientsResult, projects, recurring] = await Promise.all([
     listInvoices(),
     listPayments(),
     listClientOptions(),
     listProjectOptions(),
+    createClient().then((db) => listRecurringInvoices(db)).catch(() => null),
   ]);
   if (!paymentsResult.ok) return <QueryError reason={paymentsResult.reason} />;
   if (!clientsResult.ok) return <QueryError reason={clientsResult.reason} />;
@@ -68,6 +72,7 @@ export default async function AdminPaymentsPage() {
       payments={paymentsResult.data}
       clients={clientsResult.data.length ? clientsResult.data : sampleClientOptions()}
       projects={projects}
+      recurring={recurring}
     />
   );
 }
@@ -78,12 +83,14 @@ function PaymentsView({
   payments,
   clients,
   projects,
+  recurring = [],
 }: {
   invoices: InvoiceListItem[];
   invoicesPending?: boolean;
   payments: PaymentListItem[];
   clients: ClientOption[];
   projects: ProjectOption[];
+  recurring?: RecurringInvoiceRecord[] | null;
 }) {
   const unpaid = invoices.filter((invoice) => invoice.status === "sent" || invoice.status === "failed");
   const outstanding = unpaid.reduce((sum, invoice) => sum + invoice.amount, 0);
@@ -110,6 +117,7 @@ function PaymentsView({
 
   const tabs = [
     { value: "invoices", label: "Invoices", count: invoices.length || undefined },
+    { value: "recurring", label: "Recurring", count: recurring?.filter((schedule) => schedule.active).length || undefined },
     { value: "history", label: "Payments", count: payments.length || undefined },
   ];
 
@@ -179,6 +187,12 @@ function PaymentsView({
           ) : (
             <InvoiceList invoices={invoices} showCompany />
           )}
+        </TabsContent>
+        <TabsContent value="recurring" className="mt-6">
+          <RecurringInvoiceList
+            schedules={recurring}
+            companies={Object.fromEntries(clients.map((client) => [client.id, client.company_name]))}
+          />
         </TabsContent>
         <TabsContent value="history" className="mt-6">
           <PaymentList payments={payments} />
