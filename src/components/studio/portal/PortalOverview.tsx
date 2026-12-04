@@ -10,20 +10,16 @@ import {
   FolderKanban,
   LifeBuoy,
   ListChecks,
-  Megaphone,
   MessageSquareReply,
-  Search,
   Sparkles,
-  Users,
   type LucideIcon,
 } from "lucide-react";
-import { MiniBars, Sparkline } from "@/components/studio/Charts";
+import { AdsHero, SearchHero, TrafficHero } from "@/components/studio/InsightsCards";
 import {
   ActionCard,
   BAND,
   BandPill,
   BigNumber,
-  Delta,
   HeroRow,
   HeroShell,
   HeroTitle,
@@ -64,10 +60,6 @@ function dueLabel(iso: string | null) {
 function percentDone(project: ProjectActivityItem) {
   if (project.tasks_total === 0) return project.status === "completed" ? 100 : 0;
   return Math.round((project.tasks_done / project.tasks_total) * 100);
-}
-
-function compact(value: number) {
-  return value >= 1000 ? `${(value / 1000).toFixed(value >= 10000 ? 0 : 1)}k` : String(value);
 }
 
 export function PortalOverviewDashboard({
@@ -182,61 +174,6 @@ function ProjectHero({ project }: { project: ProjectActivityItem }) {
         <MiniMetric label="Done" value={String(project.tasks_done)} />
         <MiniMetric label="Open" value={String(project.tasks_open)} />
         <MiniMetric label="Due date" value={project.due_on ? formatDate(project.due_on) : "—"} />
-      </div>
-    </HeroShell>
-  );
-}
-
-function SearchHero({ data }: { data: NonNullable<InsightsSnapshot["search"]> }) {
-  return (
-    <HeroShell>
-      <HeroTitle icon={Search} tone="sky" title="Google Search." right={<Delta value={data.clicksDelta} />} />
-      <div className="flex items-end justify-between gap-2">
-        <BigNumber value={data.clicks.toLocaleString("en-US")} unit="clicks" />
-        <p className="mb-1 text-xs text-muted-foreground">{data.period}</p>
-      </div>
-      <Sparkline data={data.trend} color="#0ea5e9" />
-      <div className="flex justify-between gap-3">
-        <MiniMetric label="Impressions" value={compact(data.impressions)} />
-        <MiniMetric label="CTR" value={`${(data.ctr * 100).toFixed(1)}%`} />
-        <MiniMetric label="Avg. position" value={data.position.toFixed(1)} />
-      </div>
-    </HeroShell>
-  );
-}
-
-function TrafficHero({ data }: { data: NonNullable<InsightsSnapshot["traffic"]> }) {
-  return (
-    <HeroShell>
-      <HeroTitle icon={Users} tone="emerald" title="Website traffic." right={<Delta value={data.usersDelta} />} />
-      <div className="flex items-end justify-between gap-2">
-        <BigNumber value={data.users.toLocaleString("en-US")} unit="visitors" />
-        <p className="mb-1 text-xs text-muted-foreground">{data.period}</p>
-      </div>
-      <Sparkline data={data.trend} color="#10b981" />
-      <div className="flex justify-between gap-3">
-        <MiniMetric label="Sessions" value={compact(data.sessions)} />
-        <MiniMetric label="Key events" value={String(data.keyEvents)} />
-        <MiniMetric label="Top source" value={data.topSource ?? "—"} />
-      </div>
-    </HeroShell>
-  );
-}
-
-function AdsHero({ data }: { data: NonNullable<InsightsSnapshot["ads"]> }) {
-  const usd = (value: number) => formatUsd(value).replace(/\.00$/, "");
-  return (
-    <HeroShell>
-      <HeroTitle icon={Megaphone} tone="violet" title="Paid ads." right={<Delta value={data.leadsDelta} />} />
-      <div className="flex items-end justify-between gap-2">
-        <BigNumber value={String(data.leads)} unit="leads" />
-        <p className="mb-1 text-xs text-muted-foreground">{data.period}</p>
-      </div>
-      <MiniBars data={data.trend} color="#8b5cf6" />
-      <div className="flex justify-between gap-3">
-        <MiniMetric label="Spend" value={usd(data.spend)} />
-        <MiniMetric label="Cost / lead" value={usd(data.costPerLead)} />
-        <MiniMetric label="Channels" value={data.platform} />
       </div>
     </HeroShell>
   );
