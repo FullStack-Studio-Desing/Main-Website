@@ -20,6 +20,7 @@ import {
   LayoutDashboard,
   LifeBuoy,
   LogOut,
+  Mail,
   Menu,
   Moon,
   Settings,
@@ -63,6 +64,7 @@ const navIcons = {
   config: Settings,
   meetings: CalendarDays,
   documents: FolderOpen,
+  mail: Mail,
 } satisfies Record<string, LucideIcon>;
 
 export type StudioNavIcon = keyof typeof navIcons;
