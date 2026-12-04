@@ -138,6 +138,13 @@ export type ActionState = {
   password?: string;
 } | null;
 
+/** Result of creating several app logins at once: one row per person, with their temporary password. */
+export type GrantAccessState = {
+  error?: string;
+  created?: { email: string; name: string | null; password: string }[];
+  skipped?: { email: string; reason: string }[];
+} | null;
+
 /** Dashboard quick-add task result; `projectId` is where the task landed. */
 export type ClientTaskState = { error?: string; notice?: string; projectId?: string } | null;
 

@@ -9,7 +9,7 @@ import { createClient } from "@/lib/supabase/server";
 import { isSchemaError } from "@/lib/portal/errors";
 import { todayISO } from "@/lib/portal/format";
 import { requireAdmin, getSession } from "@/lib/portal/session";
-import type { ActionState } from "@/lib/portal/types";
+import type { ActionState, GrantAccessState } from "@/lib/portal/types";
 import {
   isUuid,
   parseClient,
@@ -457,6 +457,100 @@ function temporaryPassword() {
   const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789";
   const bytes = randomBytes(14);
   return Array.from(bytes, (byte) => alphabet[byte % alphabet.length]).join("");
+}
+
+const GRANT_EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+/**
+ * Creates app logins for several people at once (contacts on the client page).
+ * Each new login gets a temporary password the admin passes on; people change it with "Forgot password".
+ * Form fields: one `account` per person, JSON `{ email, name }`.
+ */
+export async function grantPortalAccess(
+  clientId: string,
+  _prev: GrantAccessState,
+  formData: FormData,
+): Promise<GrantAccessState> {
+  const gate = await adminContext();
+  if ("error" in gate) return { error: gate.error };
+  if (!isUuid(clientId)) return { error: "That client could not be found." };
+  if (!hasServiceRole()) return { error: "Add SUPABASE_SERVICE_ROLE_KEY before creating client logins." };
+
+  const accounts = new Map<string, string | null>();
+  for (const entry of formData.getAll("account")) {
+    try {
+      const parsed = JSON.parse(String(entry)) as { email?: unknown; name?: unknown };
+      const email = String(parsed.email ?? "").trim().toLowerCase();
+      const name = typeof parsed.name === "string" && parsed.name.trim() ? parsed.name.trim().slice(0, 120) : null;
+      if (GRANT_EMAIL_RE.test(email) && !accounts.has(email)) accounts.set(email, name);
+    } catch {
+      // Ignore malformed rows; the rest still go through.
+    }
+  }
+  if (accounts.size === 0) return { error: "Choose at least one person with an email." };
+  if (accounts.size > 50) return { error: "Create up to 50 logins at a time." };
+
+  const admin = createAdminClient();
+  const created: { email: string; name: string | null; password: string }[] = [];
+  const skipped: { email: string; reason: string }[] = [];
+
+  for (const [email, name] of accounts) {
+    const existing = await admin.from("profiles").select("id, role, client_id").eq("email", email).maybeSingle();
+    if (existing.error) {
+      skipped.push({ email, reason: "Could not be checked." });
+      continue;
+    }
+    if (existing.data?.role === "admin") {
+      skipped.push({ email, reason: "Belongs to a studio admin." });
+      continue;
+    }
+    if (existing.data?.client_id === clientId) {
+      skipped.push({ email, reason: "Already has access." });
+      continue;
+    }
+    if (existing.data?.client_id) {
+      skipped.push({ email, reason: "Linked to another client." });
+      continue;
+    }
+
+    const password = temporaryPassword();
+    let userId = existing.data?.id ?? null;
+    if (userId) {
+      // A profile without a company (e.g. signed up on their own): link it and give it a fresh password.
+      const updated = await admin.auth.admin.updateUserById(userId, { password, email_confirm: true });
+      if (updated.error) {
+        logFailure("grant access update", updated.error.message);
+        skipped.push({ email, reason: "Password could not be set." });
+        continue;
+      }
+    } else {
+      const user = await admin.auth.admin.createUser({
+        email,
+        password,
+        email_confirm: true,
+        user_metadata: name ? { full_name: name } : undefined,
+      });
+      if (user.error || !user.data.user) {
+        logFailure("grant access create", user.error?.message);
+        skipped.push({ email, reason: /already/i.test(user.error?.message ?? "") ? "A login already exists." : "Login could not be created." });
+        continue;
+      }
+      userId = user.data.user.id;
+    }
+
+    const linked = await admin
+      .from("profiles")
+      .upsert({ id: userId, email, role: "client", client_id: clientId, ...(name ? { full_name: name } : {}) }, { onConflict: "id" });
+    if (linked.error) {
+      logFailure("grant access link", linked.error.message);
+      skipped.push({ email, reason: "Created, but could not be linked to this client." });
+      continue;
+    }
+    created.push({ email, name, password });
+  }
+
+  revalidatePath(`/admin/clients/${clientId}`);
+  return { created, skipped };
 }
 
 export async function savePortalLogin(
