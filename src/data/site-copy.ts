@@ -38,10 +38,10 @@ export const hero = {
     "We design, build, and run the websites, ads, and automations that bring you customers.",
   /** Brighter closing line of the subheadline */
   subheadlineEmphasis: "One team, one monthly plan.",
-  primaryCta: "See services",
+  primaryCta: "Services",
   primaryHref: "/services",
-  secondaryCta: "Client results",
-  secondaryHref: "/#testimonials",
+  secondaryCta: "Contact",
+  secondaryHref: "/contact",
   lead: {
     eyebrow: "Live chat",
     title: "Want an agent to reach out?",
