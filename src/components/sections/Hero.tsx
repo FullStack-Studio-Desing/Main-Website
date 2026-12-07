@@ -28,7 +28,7 @@ export function Hero() {
 
   return (
     <section className="relative min-h-[100dvh] overflow-hidden bg-white text-ink lg:landscape:h-[100dvh]">
-      <div className="relative z-10 mx-auto flex min-h-[100dvh] max-w-[980px] flex-col items-center justify-center px-6 pb-[80vw] pt-28 text-center sm:px-10 sm:pb-[42vw] sm:pt-32 sm:landscape:pb-[34vh] lg:landscape:h-full lg:landscape:justify-end lg:landscape:pb-[54vh] lg:landscape:pt-28">
+      <div className="relative z-10 mx-auto flex min-h-[100dvh] max-w-[980px] flex-col items-center justify-center px-6 pb-[80vw] pt-28 text-center sm:px-10 sm:pb-[42vw] sm:pt-32 sm:landscape:pb-[34vh] lg:landscape:h-full lg:landscape:justify-end lg:landscape:pb-[min(calc(min(38.4vw,584px)_-_4rem),calc(100dvh_-_440px))] lg:landscape:pt-28">
         <motion.h1
           {...enter(0)}
           className="w-full shrink-0 font-display text-[11.3vw] uppercase leading-[0.88] tracking-[-0.03em] text-forest sm:text-[10vw] sm:landscape:w-max sm:landscape:max-w-[calc(100vw-1.5rem)] sm:landscape:text-[clamp(1.45rem,6.45vw,5.85rem)]"
@@ -83,6 +83,11 @@ export function Hero() {
         </motion.div>
       </div>
 
+      {/*
+        Landscape: the crew's visible height is ~38.4vw (capped at 584px) minus
+        the 4rem nudge. On short screens the clip slides further down so the
+        copy keeps ~440px above it, with ~30px of air before the ears.
+      */}
       <div
         aria-hidden
         className="pointer-events-none absolute inset-x-0 bottom-0 z-0 flex justify-center"
@@ -96,7 +101,7 @@ export function Hero() {
           autoPlay={!reduce}
           preload={reduce ? "metadata" : "auto"}
           disablePictureInPicture
-          className="block h-auto w-[285vw] max-w-none select-none sm:w-[128vw] lg:landscape:w-[min(138vw,2100px)] lg:landscape:shrink-0 lg:landscape:translate-y-16"
+          className="block h-auto w-[285vw] max-w-none select-none sm:w-[128vw] lg:landscape:w-[min(138vw,2100px)] lg:landscape:shrink-0 lg:landscape:translate-y-[max(4rem,calc(min(38.4vw,584px)_-_100dvh_+_470px))]"
         />
       </div>
     </section>
