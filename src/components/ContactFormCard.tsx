@@ -83,7 +83,7 @@ export function ContactFormCard({
         style={status === "sent" && sentHeight ? { minHeight: sentHeight } : undefined}
         className={cn(
           "relative flex flex-col justify-center rounded-[28px] bg-white text-ink shadow-[0_30px_80px_-30px_rgba(18,35,20,0.35)] ring-1 ring-ink/[0.08] sm:rounded-[32px]",
-          compact ? "p-6 sm:p-8" : "p-6 sm:p-9 xl:p-10",
+          compact ? "p-6 sm:p-8" : "p-6 sm:p-9 xl:p-10 [@media(min-width:1024px)_and_(orientation:landscape)_and_(max-height:760px)]:p-7",
         )}
       >
         {status === "sent" ? (
@@ -118,7 +118,7 @@ export function ContactFormCard({
               </div>
             )}
 
-            <form onSubmit={handleSubmit} className="flex flex-col gap-4 sm:gap-5">
+            <form onSubmit={handleSubmit} className="flex flex-col gap-4 sm:gap-5 [@media(min-width:1024px)_and_(orientation:landscape)_and_(max-height:760px)]:gap-3.5">
               <h2 className="font-display text-[28px] uppercase leading-none tracking-[-0.01em] text-ink sm:text-[34px]">
                 {eyeline}
               </h2>
@@ -198,7 +198,7 @@ export function ContactFormCard({
                   required
                   rows={compact ? 3 : 4}
                   placeholder="Tell us about your business and goals"
-                  className={cn(field, "resize-y py-3 [@media(min-width:1024px)_and_(orientation:landscape)_and_(max-height:860px)]:h-24")}
+                  className={cn(field, "resize-y py-3 [@media(min-width:1024px)_and_(orientation:landscape)_and_(max-height:860px)]:h-24 [@media(min-width:1024px)_and_(orientation:landscape)_and_(max-height:760px)]:h-[76px]")}
                 />
               </div>
 

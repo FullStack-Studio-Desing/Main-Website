@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { useReducedMotion } from "framer-motion";
 import { mediaUrl } from "@/lib/media";
 
 type Brand = {
@@ -41,7 +40,7 @@ function BrandIcon({ name, src, width, height }: Brand) {
           unoptimized
         />
       </span>
-      <span className="max-w-full truncate text-center text-[10px] font-medium leading-none tracking-wide text-sage/80 md:text-[11px]">
+      <span className="max-w-full truncate text-center text-[11px] font-semibold leading-none tracking-[0.04em] text-ink/60 md:text-xs">
         {name}
       </span>
     </span>
@@ -61,7 +60,6 @@ export function TechMarquee({
   /** Accessible name for the logo strip. */
   label?: string;
 }) {
-  const reduce = useReducedMotion();
   const row = [...brands, ...brands];
   const ref = useRef<HTMLDivElement>(null);
   const [onScreen, setOnScreen] = useState(true);
@@ -86,8 +84,10 @@ export function TechMarquee({
         className={`pointer-events-none absolute inset-y-0 right-0 z-10 w-10 bg-gradient-to-l ${fades[fade]} to-transparent`}
       />
       <div
-        className={`flex w-max items-end gap-6 md:gap-8 ${reduce ? "" : "animate-marquee"}`}
-        style={reduce ? undefined : { animationDuration: "28s", animationPlayState: onScreen ? "running" : "paused" }}
+        // Always render the animation class and style so server and client markup match;
+        // globals.css switches the animation off under prefers-reduced-motion.
+        className="flex w-max animate-marquee items-end gap-6 md:gap-8"
+        style={{ animationDuration: "28s", animationPlayState: onScreen ? "running" : "paused" }}
       >
         {row.map((brand, i) => (
           <BrandIcon key={`${brand.name}-${i}`} {...brand} />

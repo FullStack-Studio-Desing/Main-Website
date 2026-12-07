@@ -74,7 +74,7 @@ function ContactHero() {
     <section
       data-hero
       id="contact"
-      className="relative flex items-center overflow-hidden bg-white pb-16 pt-28 text-ink sm:pb-20 sm:pt-36 lg:landscape:min-h-[100dvh] lg:landscape:pb-12 lg:landscape:pt-28"
+      className="relative flex items-center overflow-hidden bg-white pb-16 pt-28 text-ink sm:pb-20 sm:pt-36 lg:landscape:min-h-[100dvh] lg:landscape:pb-12 lg:landscape:pt-28 [@media(min-width:1024px)_and_(orientation:landscape)_and_(max-height:760px)]:pb-6 [@media(min-width:1024px)_and_(orientation:landscape)_and_(max-height:760px)]:pt-24"
     >
       <GridTexture tone="light" />
       <div className="relative mx-auto w-full max-w-[1280px] px-6 sm:px-10">
@@ -92,17 +92,17 @@ function ContactHero() {
               entrance="enter"
               delay={0.05}
               emphasis={copy.emphasis}
-              className="mt-6 text-[17vw] leading-[0.86] tracking-[-0.03em] sm:text-[112px] lg:text-[112px] lg:landscape:text-[clamp(72px,7vw,108px)]"
+              className="mt-6 text-[17vw] leading-[0.86] tracking-[-0.03em] sm:text-[112px] lg:text-[112px] lg:landscape:text-[clamp(72px,7vw,108px)] [@media(min-width:1024px)_and_(orientation:landscape)_and_(max-height:760px)]:mt-4 [@media(min-width:1024px)_and_(orientation:landscape)_and_(max-height:760px)]:text-[68px]"
             >
               {copy.headline}
             </DisplayHeading>
             <motion.p
               {...enter(reduce, 0.1)}
-              className="mt-6 max-w-[30rem] text-lg font-medium leading-snug text-body sm:text-2xl"
+              className="mt-6 max-w-[30rem] text-lg font-medium leading-snug text-body sm:text-2xl [@media(min-width:1024px)_and_(orientation:landscape)_and_(max-height:760px)]:mt-4 [@media(min-width:1024px)_and_(orientation:landscape)_and_(max-height:760px)]:text-xl"
             >
               {copy.line}
             </motion.p>
-            <motion.div {...enter(reduce, 0.16)} className="mt-6 flex flex-wrap gap-3">
+            <motion.div {...enter(reduce, 0.16)} className="mt-6 flex flex-wrap gap-3 [@media(min-width:1024px)_and_(orientation:landscape)_and_(max-height:760px)]:mt-5">
               {copy.chips.map(({ label, icon: Icon }) => (
                 <Chip key={label} icon={<Icon size={16} weight="bold" aria-hidden />}>
                   {label}
@@ -115,7 +115,7 @@ function ContactHero() {
           <motion.div
             {...enter(reduce, 0.14, { y: 24 })}
             id="contact-form"
-            className="relative mx-auto w-full max-w-[600px] scroll-mt-24 pt-[92px] sm:pt-[116px] lg:landscape:col-start-2 lg:landscape:row-span-2 lg:landscape:row-start-1 lg:landscape:max-w-none lg:landscape:self-center [@media(min-width:1024px)_and_(orientation:landscape)_and_(max-height:860px)]:pt-[92px]"
+            className="relative w-full scroll-mt-24 pt-[92px] sm:pt-[116px] lg:landscape:col-start-2 lg:landscape:row-span-2 lg:landscape:row-start-1 lg:landscape:max-w-none lg:landscape:self-center [@media(min-width:1024px)_and_(orientation:landscape)_and_(max-height:860px)]:pt-[92px] [@media(min-width:1024px)_and_(orientation:landscape)_and_(max-height:760px)]:pt-[76px]"
           >
             <GlowBlob color="bg-neon/30" className="top-28 sm:top-32" />
             <CrewMascot
@@ -128,7 +128,7 @@ function ContactHero() {
               priority
               alt=""
               sizes="(min-width: 640px) 342px, 270px"
-              className="absolute left-6 top-0 z-0 w-[150px] mix-blend-multiply sm:left-10 sm:w-[190px] [@media(min-width:1024px)_and_(orientation:landscape)_and_(max-height:860px)]:w-[150px]"
+              className="absolute left-6 top-0 z-0 w-[150px] mix-blend-multiply sm:left-10 sm:w-[190px] [@media(min-width:1024px)_and_(orientation:landscape)_and_(max-height:860px)]:w-[150px] [@media(min-width:1024px)_and_(orientation:landscape)_and_(max-height:760px)]:w-[124px]"
             />
             <ContactFormCard
               showSchedule={false}
@@ -141,7 +141,7 @@ function ContactHero() {
           {/* B: booking and details */}
           <motion.div
             {...enter(reduce, 0.22)}
-            className="flex flex-col gap-7 lg:landscape:self-start"
+            className="flex flex-col gap-7 lg:landscape:self-start [@media(min-width:1024px)_and_(orientation:landscape)_and_(max-height:760px)]:gap-5"
           >
             <GoogleSchedulingButton
               label={copy.booking}
@@ -153,13 +153,14 @@ function ContactHero() {
               <Detail icon={<EnvelopeSimple size={20} weight="duotone" aria-hidden />}>
                 <a
                   href={`mailto:${brand.email}`}
-                  className="break-all text-ink underline-offset-4 transition-colors hover:text-leaf hover:underline sm:break-normal"
+                  className="break-all rounded text-ink underline-offset-4 outline-none transition-colors hover:text-leaf hover:underline focus-visible:ring-2 focus-visible:ring-neon sm:break-normal"
                 >
                   {brand.email}
                 </a>
               </Detail>
               <Detail icon={<Clock size={20} weight="duotone" aria-hidden />}>
-                {brand.hours}
+                {/* Keep "6:00 PM EST" together so the time never orphans onto its own line. */}
+                {brand.hours.replace(/ (\S+) (\S+)$/, "\u00a0$1\u00a0$2")}
               </Detail>
             </div>
           </motion.div>

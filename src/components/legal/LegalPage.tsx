@@ -83,7 +83,7 @@ function TocLinks({
               onClick={onPick}
               aria-current={on ? "location" : undefined}
               className={cn(
-                "group relative flex gap-3 pl-4 text-[15px] leading-snug transition-colors duration-200",
+                "group relative flex gap-3 rounded-lg pl-4 text-[15px] leading-snug outline-none transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-neon",
                 roomy ? "min-h-11 items-center py-2.5" : "py-2",
                 on ? "font-semibold text-ink" : "text-body hover:text-ink",
               )}
@@ -129,20 +129,25 @@ export function LegalPage({
   const [ids] = useState(() => items.map((i) => i.id));
   const active = useActiveSection(ids);
   const detailsRef = useRef<HTMLDetailsElement>(null);
+  /** Short titles ("Privacy Policy") can run larger on tablets; long ones must fit beside the owl. */
+  const short = (title + (emphasis ?? "")).length <= 14;
 
   return (
     <main>
       <section
         data-hero
-        className="relative overflow-hidden border-b border-rule bg-paper pb-12 pt-32 sm:min-h-[40vh] sm:pb-14 sm:pt-40 lg:pt-44"
+        className="relative overflow-hidden border-b border-rule bg-paper pb-12 pt-32 sm:flex sm:min-h-[40vh] sm:flex-col sm:justify-end sm:pb-14 sm:pt-40 lg:pt-44"
       >
         <GridTexture tone="light" />
-        <div className="relative mx-auto flex h-full max-w-[1180px] flex-col justify-end px-6 sm:px-10 sm:pr-[260px] lg:pr-[340px]">
+        <div className="relative mx-auto flex w-full max-w-[1180px] flex-col justify-end px-6 sm:px-10 sm:pr-[260px] md:pr-[300px] lg:pr-[340px]">
           <DisplayHeading
             as="h1"
             entrance="enter"
             emphasis={emphasis}
-            className="text-[14vw] leading-[0.88] tracking-[-0.03em] sm:text-[76px] lg:text-[96px]"
+            className={cn(
+              "text-[14vw] leading-[0.88] tracking-[-0.03em] sm:text-[76px] lg:text-[96px]",
+              short && "md:text-[clamp(80px,11vw,96px)]",
+            )}
           >
             {title}
           </DisplayHeading>
@@ -159,8 +164,8 @@ export function LegalPage({
         <CrewMascot
           character="owl"
           alt=""
-          sizes="(min-width: 1024px) 300px, 230px"
-          className="pointer-events-none absolute bottom-0 right-[max(1.5rem,calc((100vw-1180px)/2+1.5rem))] hidden w-[230px] translate-y-[4%] mix-blend-multiply sm:block lg:w-[300px]"
+          sizes="(min-width: 1024px) 300px, (min-width: 768px) 280px, 230px"
+          className="pointer-events-none absolute bottom-0 right-[max(1.5rem,calc((100vw-1180px)/2+1.5rem))] hidden w-[230px] translate-y-[4%] mix-blend-multiply sm:block md:w-[280px] lg:w-[300px]"
         />
       </section>
 
@@ -180,7 +185,7 @@ export function LegalPage({
               ref={detailsRef}
               className="group mb-10 rounded-2xl bg-paper ring-1 ring-rule lg:hidden"
             >
-              <summary className="flex h-14 cursor-pointer list-none items-center justify-between px-5 text-base font-semibold text-ink [&::-webkit-details-marker]:hidden">
+              <summary className="flex h-14 cursor-pointer list-none items-center justify-between rounded-2xl px-5 text-base font-semibold text-ink outline-none focus-visible:ring-4 focus-visible:ring-neon [&::-webkit-details-marker]:hidden">
                 On this page
                 <CaretDown
                   size={18}
