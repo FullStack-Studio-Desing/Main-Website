@@ -17,13 +17,17 @@ import { CtaPair } from "@/components/brand/CtaPair";
 
 type HeroProps = { service: Service; crew: ServiceCrew; intro: string };
 
-/** Eyebrow, headline, intro, CTAs and logos; shared by both hero layouts. */
+/**
+ * Eyebrow, headline, intro, CTAs and logos; shared by both hero layouts.
+ * Centred on phones and portrait tablets (like the homepage hero). `split`
+ * moves it left once the hero goes side by side (landscape from lg).
+ */
 function HeroCopy({
   service,
   crew,
   intro,
-  centered,
-}: HeroProps & { centered: boolean }) {
+  split,
+}: HeroProps & { split: boolean }) {
   const reduce = useReducedMotion();
   const Glyph = serviceIcons[service.icon];
 
@@ -32,7 +36,7 @@ function HeroCopy({
       <Eyebrow
         entrance="enter"
         icon={<Glyph size={20} weight="duotone" style={{ color: crew.accent }} aria-hidden />}
-        className={centered ? "justify-center" : undefined}
+        className={cn("justify-center", split && "lg:landscape:justify-start")}
       >
         {service.category} &middot; {service.shortLabel}
       </Eyebrow>
@@ -41,9 +45,10 @@ function HeroCopy({
         {...enter(reduce, 0.05)}
         className={cn(
           "mt-6 font-display uppercase tracking-[-0.025em] text-forest [text-wrap:balance]",
-          centered
-            ? "text-[10.6vw] sm:text-[8.4vw] lg:landscape:text-[min(5.2vw,7.8dvh,80px)]"
-            : "text-[10.6vw] sm:text-[8.4vw] lg:portrait:text-[min(8vw,84px)] lg:landscape:text-[min(5.1vw,8.4dvh,76px)]",
+          "text-[10.6vw] sm:text-[8.4vw] lg:portrait:text-[min(8vw,84px)]",
+          split
+            ? "lg:landscape:text-[min(5.1vw,8.4dvh,76px)]"
+            : "lg:landscape:text-[min(5.2vw,7.8dvh,80px)]",
           "leading-[0.9]",
         )}
       >
@@ -54,8 +59,8 @@ function HeroCopy({
       <motion.p
         {...enter(reduce, 0.1)}
         className={cn(
-          "mt-5 max-w-[32rem] text-xl leading-snug text-body [text-wrap:pretty] sm:text-2xl lg:landscape:mt-6",
-          centered && "mx-auto",
+          "mx-auto mt-5 max-w-[32rem] text-xl leading-snug text-body [text-wrap:pretty] sm:text-2xl lg:landscape:mt-6",
+          split && "lg:landscape:mx-0",
         )}
       >
         {intro}
@@ -64,10 +69,12 @@ function HeroCopy({
       <CtaPair
         entrance="enter"
         delay={0.16}
-        align={centered ? "center" : "start"}
         primary={{ label: "Book a call", href: "/contact" }}
         secondary={{ label: "See pricing", href: "/#pricing" }}
-        className="mt-8 lg:landscape:mt-9"
+        className={cn(
+          "mt-7 sm:mt-8 sm:justify-center lg:landscape:mt-9",
+          split && "lg:landscape:justify-start",
+        )}
       />
 
       {crew.logos.length > 0 && (
@@ -78,8 +85,8 @@ function HeroCopy({
           logos={crew.logos}
           align="start"
           className={cn(
-            "mt-8 gap-x-7",
-            centered ? "sm:justify-center lg:landscape:mt-7" : "lg:landscape:mt-10",
+            "mt-7 gap-x-7 sm:mt-8 sm:justify-center",
+            split ? "lg:landscape:mt-10 lg:landscape:justify-start" : "lg:landscape:mt-7",
           )}
         />
       )}
@@ -108,9 +115,9 @@ function SoloHero({ service, crew, intro }: HeroProps) {
       style={m}
       className="relative flex min-h-[100dvh] flex-col overflow-hidden bg-white text-ink lg:landscape:block lg:landscape:h-[100dvh] lg:landscape:min-h-[620px]"
     >
-      <div className="relative z-10 mx-auto flex w-full max-w-[1280px] flex-1 flex-col justify-center px-6 pb-8 pt-28 sm:px-10 sm:pt-36 lg:landscape:h-full lg:landscape:pb-6 lg:landscape:pt-24">
-        <div className="max-w-[640px] lg:landscape:max-w-[min(640px,calc(50vw_+_1rem))]">
-          <HeroCopy service={service} crew={crew} intro={intro} centered={false} />
+      <div className="relative z-10 mx-auto flex w-full max-w-[1280px] flex-1 flex-col justify-center px-6 pb-6 pt-24 text-center sm:px-10 sm:pb-8 sm:pt-36 lg:landscape:h-full lg:landscape:pb-6 lg:landscape:pt-24 lg:landscape:text-left">
+        <div className="mx-auto max-w-[680px] lg:landscape:mx-0 lg:landscape:max-w-[min(640px,calc(50vw_+_1rem))]">
+          <HeroCopy service={service} crew={crew} intro={intro} split />
         </div>
       </div>
 
@@ -146,15 +153,15 @@ function CrewHero({ service, crew, intro }: HeroProps) {
       data-hero
       className="relative flex min-h-[100dvh] flex-col overflow-hidden bg-white text-ink"
     >
-      <div className="relative z-10 mx-auto flex w-full max-w-[1040px] flex-1 flex-col justify-center px-6 pb-6 pt-28 text-center sm:px-10 sm:pt-36 lg:landscape:pt-24">
-        <HeroCopy service={service} crew={crew} intro={intro} centered />
+      <div className="relative z-10 mx-auto flex w-full max-w-[1040px] flex-1 flex-col justify-center px-6 pb-6 pt-24 text-center sm:px-10 sm:pt-36 lg:landscape:pt-24">
+        <HeroCopy service={service} crew={crew} intro={intro} split={false} />
       </div>
 
       {/* The crew fills the bottom ~52% of the poster, so the image runs at
           1.92x the strip height and stays anchored to its bottom edge. */}
       <motion.div
         {...enter(reduce, 0.2, { y: 40 })}
-        className="relative h-[clamp(240px,calc(100dvh_-_600px),min(440px,34vw))] w-full lg:landscape:h-[clamp(190px,calc(100dvh_-_560px),min(440px,34vw))] shrink-0 overflow-hidden"
+        className="relative h-[clamp(240px,calc(100dvh_-_600px),min(440px,34vw))] w-full sm:portrait:h-[clamp(240px,calc(100dvh_-_640px),min(540px,56vw))] lg:landscape:h-[clamp(190px,calc(100dvh_-_560px),min(440px,34vw))] shrink-0 overflow-hidden"
         aria-hidden
       >
         <Image

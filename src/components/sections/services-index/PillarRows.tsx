@@ -58,8 +58,8 @@ export function PillarRows() {
                 aria-hidden
                 className="pointer-events-none absolute inset-y-0 left-0 w-[3px] origin-top scale-y-0 bg-neon transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-y-100"
               />
-              <div className="grid grid-cols-1 gap-5 py-9 sm:py-11 md:grid-cols-[minmax(0,1fr)_minmax(0,0.8fr)] md:items-end md:gap-x-10 xl:grid-cols-[72px_minmax(0,1fr)_minmax(0,1.15fr)] xl:items-center xl:gap-10 xl:py-12 xl:pl-6">
-                <div className="flex items-center justify-between gap-4 md:col-span-2 xl:contents">
+              <div className="grid grid-cols-1 gap-5 py-9 sm:gap-6 sm:py-11 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end lg:gap-x-10 xl:grid-cols-[72px_minmax(0,1fr)_minmax(0,1.15fr)] xl:items-center xl:gap-10 xl:py-12 xl:pl-6">
+                <div className="flex items-center justify-between gap-4 lg:col-span-2 xl:contents">
                   <p className="font-mono text-sm tracking-[0.12em] text-neon-active md:text-base xl:self-start xl:pt-3">
                     {String(i + 1).padStart(2, "0")}
                   </p>
@@ -91,7 +91,7 @@ export function PillarRows() {
                     ring="#E4EADB"
                     className="hidden shrink-0 pl-[3px] xl:flex"
                   />
-                  <ul className="flex list-none flex-wrap gap-2.5 md:justify-end xl:max-w-[400px]">
+                  <ul className="flex list-none flex-wrap gap-2.5 lg:max-w-[420px] lg:justify-end xl:max-w-[400px]">
                     {inPillar.map((s) => {
                       const Glyph = serviceIcons[s.icon];
                       const accent = serviceCrew[s.slug].accent;

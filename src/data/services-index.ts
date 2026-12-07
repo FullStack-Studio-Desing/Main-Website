@@ -15,17 +15,20 @@ export const servicesHero = {
   secondary: { label: "See pricing", href: "/#pricing" },
 } as const;
 
-/** The crew standing in the hero. Hovering one shows what it runs. */
-export const heroCrew: readonly { id: CrewId; label: string; slug: ServiceSlug }[] = [
-  { id: "fox", label: "Marketing & SEO", slug: "marketing" },
-  { id: "owl", label: "Social ads", slug: "marketing" },
-  { id: "otter", label: "Websites & apps", slug: "websites" },
-  { id: "panda", label: "Sales & CRM", slug: "sales-growth" },
+/**
+ * The crew standing in the hero. Hovering one names a service it fronts (the
+ * label is that service's real name from site-copy).
+ */
+export const heroCrew: readonly { id: CrewId; slug: ServiceSlug }[] = [
+  { id: "fox", slug: "marketing" },
+  { id: "owl", slug: "ai-automation" },
+  { id: "otter", slug: "websites" },
+  { id: "panda", slug: "sales-growth" },
 ];
 
 export const servicesGrid = {
-  headline: "Pick where to",
-  emphasis: "start",
+  headline: "Pick your",
+  emphasis: "first move",
   intro: "Every service runs on the same team and the same weekly report.",
   /** The eighth tile, so seven cards close the grid. */
   tile: {
