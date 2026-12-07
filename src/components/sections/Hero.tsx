@@ -27,20 +27,20 @@ export function Hero() {
         };
 
   return (
-    <section className="relative min-h-[100dvh] overflow-hidden bg-white text-ink lg:h-[100dvh]">
-      <div className="relative z-10 mx-auto flex min-h-[100dvh] max-w-[980px] flex-col items-center justify-center px-6 pb-[80vw] pt-28 text-center sm:px-10 sm:pb-[34vh] sm:pt-32 lg:h-full lg:justify-end lg:pb-[54vh] lg:pt-28">
+    <section className="relative min-h-[100dvh] overflow-hidden bg-white text-ink lg:landscape:h-[100dvh]">
+      <div className="relative z-10 mx-auto flex min-h-[100dvh] max-w-[980px] flex-col items-center justify-center px-6 pb-[80vw] pt-28 text-center sm:px-10 sm:pb-[42vw] sm:pt-32 sm:landscape:pb-[34vh] lg:landscape:h-full lg:landscape:justify-end lg:landscape:pb-[54vh] lg:landscape:pt-28">
         <motion.h1
           {...enter(0)}
-          className="w-full shrink-0 font-display text-[11.3vw] uppercase leading-[0.88] tracking-[-0.03em] text-forest sm:w-max sm:max-w-[calc(100vw-1.5rem)] sm:text-[clamp(1.45rem,6.45vw,5.85rem)]"
+          className="w-full shrink-0 font-display text-[11.3vw] uppercase leading-[0.88] tracking-[-0.03em] text-forest sm:text-[10vw] sm:landscape:w-max sm:landscape:max-w-[calc(100vw-1.5rem)] sm:landscape:text-[clamp(1.45rem,6.45vw,5.85rem)]"
         >
           <span className="block">{hero.headlineStart}</span>
-          {/* Phones: the rotating word gets its own line so the stack never reflows. */}
-          <span className="block text-center sm:whitespace-nowrap">
-            <span className="block whitespace-nowrap sm:inline">
+          {/* Phones and portrait tablets: the rotating word gets its own line so the stack never reflows. */}
+          <span className="block text-center sm:landscape:whitespace-nowrap">
+            <span className="block whitespace-nowrap sm:landscape:inline">
               {hero.headlineBeforeWord}
             </span>{" "}
             <HeroTypewriter
-              className="block whitespace-nowrap text-leaf sm:inline"
+              className="block whitespace-nowrap text-leaf sm:landscape:inline"
               phrases={hero.headlineRotations}
             />
           </span>
@@ -48,7 +48,7 @@ export function Hero() {
 
         <motion.p
           {...enter(0.1)}
-          className="mt-6 max-w-[36rem] text-balance text-lg font-medium leading-snug text-body sm:mt-7 sm:text-xl lg:mt-3 lg:text-lg"
+          className="mt-6 max-w-[36rem] text-balance text-lg font-medium leading-snug text-body sm:mt-8 sm:max-w-[40rem] sm:text-2xl sm:landscape:mt-7 sm:landscape:max-w-[36rem] sm:landscape:text-xl lg:landscape:mt-3 lg:landscape:text-lg"
         >
           {hero.subheadline}{" "}
           <span className="text-ink">{hero.subheadlineEmphasis}</span>
@@ -56,7 +56,7 @@ export function Hero() {
 
         <motion.div
           {...enter(0.18)}
-          className="mt-8 flex w-full flex-col items-center gap-3 sm:mt-9 sm:w-auto sm:flex-row sm:gap-4 lg:mt-4"
+          className="mt-8 flex w-full flex-col items-center gap-3 sm:mt-9 sm:w-auto sm:flex-row sm:gap-4 lg:landscape:mt-4"
         >
           <Link
             href={hero.primaryHref}
@@ -96,7 +96,7 @@ export function Hero() {
           autoPlay={!reduce}
           preload={reduce ? "metadata" : "auto"}
           disablePictureInPicture
-          className="block h-auto w-[285vw] max-w-none select-none sm:w-[128vw] lg:w-[min(138vw,2100px)] lg:shrink-0 lg:translate-y-16"
+          className="block h-auto w-[285vw] max-w-none select-none sm:w-[128vw] lg:landscape:w-[min(138vw,2100px)] lg:landscape:shrink-0 lg:landscape:translate-y-16"
         />
       </div>
     </section>
