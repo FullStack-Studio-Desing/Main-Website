@@ -15,7 +15,7 @@ const ease = [0.16, 1, 0.3, 1] as const;
 const HERO_VIDEO = "/videos/hero-crew.mp4?v=2";
 const HERO_POSTER = "/images/hero-crew-poster.jpg";
 /** The clip plays once up to this point, then holds on that frame. */
-const HERO_STOP_AT = 2.1;
+const HERO_STOP_AT = 2.05;
 
 export function Hero() {
   const reduce = useReducedMotion();
