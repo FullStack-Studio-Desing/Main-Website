@@ -2,19 +2,32 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { CaretDown, List, X } from "@phosphor-icons/react";
 import { useScroll, useMotionValueEvent } from "framer-motion";
 import { brand, navLinks, services } from "@/data/site-copy";
 import { LogoMark } from "@/components/LogoMark";
 
 export function Header() {
+  const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [servicesOpen, setServicesOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const servicesRef = useRef<HTMLDivElement>(null);
+  const onHome = useRef(pathname === "/");
+  onHome.current = pathname === "/";
   const { scrollY } = useScroll();
 
-  useMotionValueEvent(scrollY, "change", (y) => setScrolled(y > 32));
+  const pastHero = (y: number) => {
+    if (!onHome.current) return y > 32;
+    return y > Math.max(48, window.innerHeight - 96);
+  };
+
+  useMotionValueEvent(scrollY, "change", (y) => setScrolled(pastHero(y)));
+
+  useEffect(() => {
+    setScrolled(pastHero(window.scrollY));
+  }, [pathname]);
 
   useEffect(() => {
     function onPointerDown(e: PointerEvent) {
@@ -37,6 +50,10 @@ export function Header() {
   }, []);
 
   const solid = scrolled || open || servicesOpen;
+  const light = pathname === "/" && !solid;
+  const linkTone = light
+    ? "text-ink/85 hover:text-forest"
+    : "text-white/85 hover:text-neon";
   const homeLink = navLinks.find((l) => l.label === "Home");
   const secondaryLinks = navLinks.filter(
     (l) => l.label !== "Services" && l.label !== "Home",
@@ -48,21 +65,28 @@ export function Header() {
   }
 
   return (
-    <header className="fixed inset-x-0 top-0 z-40 bg-forest pt-[env(safe-area-inset-top)] lg:bg-transparent lg:pt-4">
+    <header
+      className={`fixed inset-x-0 top-0 z-40 pt-[env(safe-area-inset-top)] lg:pt-4 ${
+        light ? "bg-transparent" : "bg-forest lg:bg-transparent"
+      }`}
+    >
       <div
         className={`mx-auto flex h-16 max-w-[1536px] items-center justify-between px-6 py-3 transition-colors duration-300 sm:px-10 lg:h-20 lg:rounded-capsule ${
-          solid ? "bg-forest" : "bg-forest lg:bg-transparent"
+          solid ? "bg-forest" : light ? "bg-transparent" : "bg-forest lg:bg-transparent"
         }`}
       >
         <Link
           href="/"
-          className="flex items-center gap-2.5 text-white"
+          className={`flex items-center gap-2.5 ${light ? "text-forest" : "text-white"}`}
           onClick={closeAll}
         >
-          <LogoMark className="h-7 w-7 shrink-0 sm:h-8 sm:w-8" tone="neon" />
+          <LogoMark
+            className="h-7 w-7 shrink-0 sm:h-8 sm:w-8"
+            tone={light ? "ink" : "neon"}
+          />
           <span className="text-xl font-bold tracking-tight sm:text-2xl">
             {brand.shortName}
-            <span className="text-neon">.</span>
+            <span className={light ? "text-leaf" : "text-neon"}>.</span>
           </span>
         </Link>
 
@@ -70,7 +94,7 @@ export function Header() {
           {homeLink && (
             <Link
               href={homeLink.href}
-              className="rounded-action px-4 py-2 text-base font-medium text-white/85 transition-colors duration-200 hover:text-neon"
+              className={`rounded-action px-4 py-2 text-base font-medium transition-colors duration-200 ${linkTone}`}
             >
               {homeLink.label}
             </Link>
@@ -82,7 +106,7 @@ export function Header() {
               aria-expanded={servicesOpen}
               aria-haspopup="menu"
               onClick={() => setServicesOpen((v) => !v)}
-              className="inline-flex items-center gap-1.5 rounded-action px-4 py-2 text-base font-medium text-white/85 transition-colors duration-200 hover:text-neon"
+              className={`inline-flex items-center gap-1.5 rounded-action px-4 py-2 text-base font-medium transition-colors duration-200 ${linkTone}`}
             >
               Services
               <CaretDown
@@ -127,7 +151,7 @@ export function Header() {
             <Link
               key={link.href}
               href={link.href}
-              className="rounded-action px-4 py-2 text-base font-medium text-white/85 transition-colors duration-200 hover:text-neon"
+              className={`rounded-action px-4 py-2 text-base font-medium transition-colors duration-200 ${linkTone}`}
             >
               {link.label}
             </Link>
@@ -143,7 +167,9 @@ export function Header() {
         <button
           type="button"
           aria-label={open ? "Close menu" : "Open menu"}
-          className="flex h-11 w-11 items-center justify-center rounded-full text-white lg:hidden"
+          className={`flex h-11 w-11 items-center justify-center rounded-full lg:hidden ${
+            light ? "text-forest" : "text-white"
+          }`}
           onClick={() => {
             setOpen((v) => !v);
             setServicesOpen(false);

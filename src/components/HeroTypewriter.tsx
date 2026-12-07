@@ -60,31 +60,18 @@ export function HeroTypewriter({ phrases, className }: Props) {
   }, [reduce, phase, chars, phrase, list.length]);
 
   if (reduce) {
-    return <span className={className}>{list[0]}</span>;
+    return <span className={className}>{list[0]}.</span>;
   }
 
   return (
-    <span className={`inline-grid ${className ?? ""}`}>
+    <span className={className}>
       <span className="sr-only" aria-live="polite" aria-atomic="true">
         {announced}
       </span>
-      {/* Invisible copies of every phrase lock the cell to the max size */}
-      {list.map((p) => (
-        <span
-          key={p}
-          className="invisible col-start-1 row-start-1 whitespace-pre-wrap"
-          aria-hidden="true"
-        >
-          {p}
-          <span className="ml-[0.06em] inline-block h-[0.82em] w-[0.08em]" />
-        </span>
-      ))}
-      <span
-        className="col-start-1 row-start-1 whitespace-pre-wrap"
-        aria-hidden="true"
-      >
+      <span aria-hidden="true" className="whitespace-pre">
         {visible}
-        <span className="hero-type-caret ml-[0.06em] inline-block h-[0.82em] w-[0.08em] translate-y-[0.06em] bg-neon align-baseline" />
+        {visible ? "." : ""}
+        <span className="hero-type-caret ml-[0.06em] inline-block h-[0.82em] w-[0.08em] translate-y-[0.06em] bg-current align-baseline" />
       </span>
     </span>
   );
