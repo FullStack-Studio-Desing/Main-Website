@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { motion, useInView, useReducedMotion } from "framer-motion";
 import {
@@ -89,13 +90,31 @@ function ScoreRing({ score, reduce }: { score: number; reduce: boolean | null })
   );
 }
 
+/** Green "+N" chip that fades in once the after-numbers have mostly landed. */
+function Delta({ text, show }: { text: string; show: boolean }) {
+  return (
+    <span
+      aria-hidden={!show}
+      className={`inline-flex items-center rounded-full bg-[#DCFCE7] px-2 py-0.5 text-xs font-bold tabular-nums text-[#15803D] transition-[opacity,transform] duration-500 ${
+        show ? "translate-y-0 opacity-100 delay-[1200ms]" : "translate-y-1 opacity-0"
+      }`}
+    >
+      {text}
+    </span>
+  );
+}
+
 function MetricBar({
   label,
   value,
+  delta,
+  showDelta,
   reduce,
 }: {
   label: string;
   value: number;
+  delta: number;
+  showDelta: boolean;
   reduce: boolean | null;
 }) {
   const shown = useCountTo(value, reduce);
@@ -103,8 +122,11 @@ function MetricBar({
     <li>
       <div className="flex items-baseline justify-between text-[15px]">
         <span className="font-medium text-ink">{label}</span>
-        <span className="font-semibold tabular-nums" style={{ color: scoreColor(shown) }}>
-          {shown}
+        <span className="flex items-center gap-2">
+          <Delta text={`+${delta}`} show={showDelta} />
+          <span className="font-semibold tabular-nums" style={{ color: scoreColor(shown) }}>
+            {shown}
+          </span>
         </span>
       </div>
       <div className="mt-2 h-2 overflow-hidden rounded-full bg-fog">
@@ -175,19 +197,35 @@ function SampleReport() {
               <Gauge size={16} weight="bold" aria-hidden />
               {s.scoreLabel}
             </p>
-            <p className="mt-3 flex items-center gap-1.5 text-sm font-medium text-body">
+            <div className="mt-1.5">
+              <Delta text={`+${s.score.after - s.score.before} points`} show={after} />
+            </div>
+            <p className="mt-4 flex items-center gap-1.5 text-sm font-medium text-body">
               <TrendUp size={16} weight="bold" aria-hidden />
               {s.trafficLabel}
             </p>
-            <p className="mt-1 font-display text-[36px] leading-none tabular-nums text-ink">
-              {traffic.toLocaleString("en-US")}
+            <p className="mt-1 flex items-center gap-2">
+              <span className="font-display text-[36px] leading-none tabular-nums text-ink">
+                {traffic.toLocaleString("en-US")}
+              </span>
+              <Delta
+                text={`+${Math.round((s.traffic.after / s.traffic.before - 1) * 100)}%`}
+                show={after}
+              />
             </p>
           </div>
         </div>
 
         <ul className="grid flex-1 gap-4">
           {s.metrics.map((m) => (
-            <MetricBar key={m.label} label={m.label} value={after ? m.after : m.before} reduce={reduce} />
+            <MetricBar
+              key={m.label}
+              label={m.label}
+              value={after ? m.after : m.before}
+              delta={m.after - m.before}
+              showDelta={after}
+              reduce={reduce}
+            />
           ))}
         </ul>
       </div>
@@ -243,33 +281,29 @@ export function FreeAudit() {
   return (
     <section
       id="free-audit"
-      className="flex min-h-[100dvh] scroll-mt-24 items-center overflow-hidden bg-forest py-20 text-white sm:py-24"
+      className="relative flex min-h-[100dvh] scroll-mt-24 items-center overflow-hidden bg-forest py-20 text-white sm:py-24"
     >
-      <div className="mx-auto grid w-full max-w-[1280px] items-center gap-12 px-6 sm:px-10 lg:grid-cols-2 lg:gap-16">
-        <div>
-          <motion.p
-            {...reveal(0)}
-            className="text-sm font-semibold uppercase tracking-[0.18em] text-neon sm:text-base"
-          >
-            {audit.eyebrow}
-          </motion.p>
+      {/* Faint grid for texture, fading out toward the edges. */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 opacity-[0.07] [background-image:linear-gradient(to_right,#fff_1px,transparent_1px),linear-gradient(to_bottom,#fff_1px,transparent_1px)] [background-size:56px_56px] [mask-image:radial-gradient(ellipse_at_center,#000_30%,transparent_75%)]"
+      />
 
-          <motion.h2 {...reveal(0.05)} className="mt-4 font-display uppercase tracking-[-0.03em]">
-            <span className="relative inline-block text-[30vw] leading-[0.78] text-neon sm:text-[220px] lg:text-[240px]">
-              {audit.freeWord}
-              <span
-                aria-hidden
-                className="absolute left-full top-0 -ml-2 inline-flex h-20 w-20 rotate-12 items-center justify-center rounded-full bg-white font-display text-[34px] tracking-normal text-forest shadow-[0_10px_30px_-10px_rgba(0,0,0,0.5)] sm:-ml-3 sm:h-24 sm:w-24 sm:text-[42px]"
-              >
-                {audit.sticker}
-              </span>
+      <div className="relative mx-auto grid w-full max-w-[1280px] items-center gap-12 px-6 sm:px-10 lg:grid-cols-2 lg:gap-16">
+        <div>
+          <motion.h2 {...reveal(0)} className="font-display uppercase tracking-[-0.03em]">
+            <span className="block text-[13vw] leading-[0.9] sm:text-[76px] lg:text-[80px]">
+              {audit.headlineLead}
             </span>
-            <span className="mt-3 block text-[13vw] leading-[0.9] sm:text-[84px] lg:text-[88px]">
+            <span className="block text-[34vw] leading-[0.8] text-neon sm:text-[200px] lg:text-[200px]">
+              {audit.freeWord}
+            </span>
+            <span className="mt-2 block text-[13vw] leading-[0.9] sm:whitespace-nowrap sm:text-[76px] lg:text-[80px]">
               {audit.headline}
             </span>
           </motion.h2>
 
-          <motion.p {...reveal(0.1)} className="mt-6 max-w-[34rem] text-xl leading-snug text-white/80 sm:text-2xl">
+          <motion.p {...reveal(0.1)} className="mt-7 max-w-[34rem] text-xl leading-snug text-white/80 sm:text-2xl">
             {audit.intro}
           </motion.p>
 
@@ -282,7 +316,7 @@ export function FreeAudit() {
             ))}
           </motion.ul>
 
-          <motion.div {...reveal(0.2)} className="mt-10">
+          <motion.div {...reveal(0.2)} className="mt-10 flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-6">
             <Link
               href={audit.ctaHref}
               className={`${btnPrimary} group/btn h-16 w-full px-9 text-lg sm:w-auto`}
@@ -295,11 +329,40 @@ export function FreeAudit() {
                 aria-hidden
               />
             </Link>
+            <span className="text-center text-base font-medium text-white/70 sm:text-left">{audit.ctaNote}</span>
+          </motion.div>
+
+          <motion.div
+            {...reveal(0.25)}
+            className="mt-10 flex flex-wrap items-center justify-center gap-x-8 gap-y-4 border-t border-white/10 pt-8 sm:justify-start"
+          >
+            <span className="text-sm font-semibold uppercase tracking-[0.16em] text-white/55">
+              {audit.toolsLabel}
+            </span>
+            {audit.tools.map((t) => (
+              <Image
+                key={t.name}
+                src={t.logo}
+                alt={t.name}
+                width={t.width}
+                height={t.height}
+                className="w-auto"
+                style={{ height: t.displayHeight }}
+                unoptimized
+              />
+            ))}
           </motion.div>
         </div>
 
-        <motion.div {...reveal(0.1)}>
-          <SampleReport />
+        <motion.div {...reveal(0.1)} className="relative">
+          {/* Neon glow behind the report. */}
+          <div
+            aria-hidden
+            className="pointer-events-none absolute -inset-10 rounded-full bg-neon/20 blur-[90px]"
+          />
+          <div className="relative">
+            <SampleReport />
+          </div>
         </motion.div>
       </div>
     </section>

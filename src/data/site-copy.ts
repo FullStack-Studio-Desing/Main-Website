@@ -534,15 +534,20 @@ export function getService(slug: string): Service | undefined {
 
 /** Free website audit, right under the hero. The report card is an illustrative sample. */
 export const audit = {
-  eyebrow: "No cost. No strings.",
+  headlineLead: "Get a",
   freeWord: "Free",
   headline: "website audit",
-  sticker: "$0",
   intro:
     "See your score, your SEO, and where you rank on Google. Then see what it looks like after we fix it.",
   checks: ["Website score", "SEO health", "Keyword rankings"],
   cta: "Get my free audit",
   ctaHref: "/contact",
+  ctaNote: "No cost. No obligation.",
+  toolsLabel: "Audited with",
+  tools: [
+    { name: "Ahrefs", logo: "/images/brands/ahrefs-white.png", width: 823, height: 231, displayHeight: 30 },
+    { name: "Semrush", logo: "/images/brands/semrush-white.svg", width: 195, height: 26, displayHeight: 22 },
+  ],
   sample: {
     label: "Example audit",
     business: "Local roofing company",
