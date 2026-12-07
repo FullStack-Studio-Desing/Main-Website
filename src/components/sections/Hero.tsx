@@ -6,6 +6,7 @@ import { ArrowRight } from "@phosphor-icons/react";
 import { hero } from "@/data/site-copy";
 import { btnPrimary } from "@/components/buttons";
 import { HeroTypewriter } from "@/components/HeroTypewriter";
+import { TechMarquee } from "@/components/graphics/TechMarquee";
 
 const ease = [0.16, 1, 0.3, 1] as const;
 
@@ -27,7 +28,7 @@ export function Hero() {
 
   return (
     <section className="relative min-h-[100dvh] overflow-hidden bg-white text-ink lg:h-[100dvh]">
-      <div className="relative z-10 mx-auto flex min-h-[100dvh] max-w-[980px] flex-col items-center justify-center px-6 pb-[30vh] pt-28 text-center sm:px-10 sm:pb-[34vh] sm:pt-32 lg:h-full lg:justify-end lg:pb-[54vh] lg:pt-28">
+      <div className="relative z-10 mx-auto flex min-h-[100dvh] max-w-[980px] flex-col items-center justify-center px-6 pb-[80vw] pt-28 text-center sm:px-10 sm:pb-[34vh] sm:pt-32 lg:h-full lg:justify-end lg:pb-[54vh] lg:pt-28">
         <motion.h1
           {...enter(0)}
           className="w-full shrink-0 font-display text-[11.3vw] uppercase leading-[0.88] tracking-[-0.03em] text-forest sm:w-max sm:max-w-[calc(100vw-1.5rem)] sm:text-[clamp(1.45rem,6.45vw,5.85rem)]"
@@ -75,6 +76,10 @@ export function Hero() {
           >
             {hero.secondaryCta}
           </Link>
+        </motion.div>
+
+        <motion.div {...enter(0.26)} className="-mx-6 mt-8 w-[calc(100%+3rem)] sm:hidden">
+          <TechMarquee />
         </motion.div>
       </div>
 
