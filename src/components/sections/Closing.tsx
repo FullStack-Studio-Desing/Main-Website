@@ -9,7 +9,7 @@ import {
   StickerBurst,
   StickerPill,
 } from "@/components/graphics/BrandStickers";
-import { EASE_OUT, reveal } from "@/lib/motion";
+import { DUR, EASE_OUT, reveal } from "@/lib/motion";
 
 export function Closing() {
   const reduce = useReducedMotion();
@@ -42,10 +42,14 @@ export function Closing() {
       />
 
       <motion.div
-        initial={reduce ? false : { opacity: 0, y: 22, filter: "blur(4px)" }}
-        whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-        viewport={{ once: true, amount: 0.45 }}
-        transition={{ duration: 0.7, ease: EASE_OUT }}
+        initial={{ opacity: 0, y: 22, filter: "blur(4px)" }}
+        {...(reduce
+          ? { animate: { opacity: 1, y: 0, filter: "blur(0px)" }, transition: { duration: 0 } }
+          : {
+              whileInView: { opacity: 1, y: 0, filter: "blur(0px)" },
+              viewport: { once: true, amount: 0.45 },
+              transition: { duration: DUR.slow, ease: EASE_OUT },
+            })}
         className="relative mx-auto max-w-[1536px] px-6 sm:px-10"
       >
         <div className="group relative overflow-hidden rounded-[28px] bg-white/[0.04] ring-1 ring-white/10 transition-[box-shadow] duration-300 hover:ring-[color-mix(in_srgb,var(--color-neon)_35%,transparent)] lg:rounded-[32px]">

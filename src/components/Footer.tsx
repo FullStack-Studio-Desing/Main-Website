@@ -17,60 +17,61 @@ export function Footer() {
           </span>
         </Link>
 
-        {/* Link columns */}
-        <div className="grid grid-cols-2 gap-10 md:grid-cols-4 md:gap-6">
+        {/* Link columns. "Reach us" gets a full row until lg so the email
+            address never runs past the viewport. */}
+        <div className="grid grid-cols-2 gap-x-6 gap-y-10 md:grid-cols-3 lg:grid-cols-[1fr_1fr_1fr_auto] lg:gap-x-10">
           {footer.columns.map((column) => (
-            <nav key={column.label} className="flex flex-col gap-4">
-              <span className="text-sm font-medium uppercase tracking-[0.143em] text-neon">
+            <nav key={column.label} aria-label={column.label} className="flex flex-col">
+              <span className="mb-2 text-sm font-medium uppercase tracking-[0.143em] text-neon">
                 {column.label}
               </span>
               {column.links.map((link) => (
                 <Link
                   key={link.label}
                   href={link.href}
-                  className="text-base tracking-[0.0125em] text-white transition-colors duration-200 hover:text-neon hover:underline"
+                  className="self-start py-2.5 text-base leading-6 tracking-[0.0125em] text-white transition-colors duration-200 hover:text-neon hover:underline"
                 >
                   {link.label}
                 </Link>
               ))}
             </nav>
           ))}
-          <div className="flex flex-col gap-4">
-            <span className="text-sm font-medium uppercase tracking-[0.143em] text-neon">
+          <div className="col-span-2 flex flex-col md:col-span-3 lg:col-span-1">
+            <span className="mb-2 text-sm font-medium uppercase tracking-[0.143em] text-neon">
               Reach us
             </span>
             <a
               href={`mailto:${brand.email}`}
-              className="text-base tracking-[0.0125em] text-white transition-colors duration-200 hover:text-neon hover:underline"
+              className="self-start py-2.5 text-base leading-6 tracking-[0.0125em] text-white transition-colors duration-200 [overflow-wrap:anywhere] hover:text-neon hover:underline"
             >
               {brand.email}
             </a>
-            <span className="text-base text-white/50">{brand.hours}</span>
-            <span className="text-base text-white/50">{brand.location}</span>
+            <span className="mt-2 text-base text-white/50">{brand.hours}</span>
+            <span className="mt-2 text-base text-white/50">{brand.location}</span>
           </div>
         </div>
 
         {/* Legal baseline */}
         <div className="mt-16 flex flex-col gap-3 border-t border-white/15 pt-12 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-base text-white/50">
-            {new Date().getFullYear()} {brand.name}. All rights reserved.
+            © {new Date().getFullYear()} {brand.name}. All rights reserved.
           </p>
-          <div className="flex gap-6">
+          <div className="-my-2.5 flex flex-wrap gap-x-6">
             <Link
               href="/privacy-policy"
-              className="text-base text-white/50 transition-colors duration-200 hover:text-neon"
+              className="py-2.5 text-base text-white/50 transition-colors duration-200 hover:text-neon"
             >
               Privacy
             </Link>
             <Link
               href="/terms-and-conditions"
-              className="text-base text-white/50 transition-colors duration-200 hover:text-neon"
+              className="py-2.5 text-base text-white/50 transition-colors duration-200 hover:text-neon"
             >
               Terms
             </Link>
             <Link
               href="/login"
-              className="text-base text-white/50 transition-colors duration-200 hover:text-neon"
+              className="py-2.5 text-base text-white/50 transition-colors duration-200 hover:text-neon"
             >
               Client login
             </Link>

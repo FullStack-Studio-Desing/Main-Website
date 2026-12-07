@@ -68,6 +68,9 @@ export function Hero() {
       if (moving) void video.play().catch(() => {});
     };
 
+    // Started here rather than with `autoPlay` so the markup is the same with
+    // reduced motion (no hydration mismatch); reduced motion keeps the poster.
+    if (video.paused && video.currentTime < HERO_STOP_AT) void video.play().catch(() => {});
     video.addEventListener("timeupdate", check);
     video.addEventListener("ended", onEnded);
     section.addEventListener("pointermove", onMove);
@@ -159,8 +162,7 @@ export function Hero() {
           ref={videoRef}
           muted
           playsInline
-          autoPlay={!reduce}
-          preload={reduce ? "metadata" : "auto"}
+          preload="auto"
           disablePictureInPicture
           className="block h-auto w-[285vw] max-w-none select-none sm:w-[128vw] lg:landscape:w-[min(138vw,2100px)] lg:landscape:shrink-0 lg:landscape:translate-y-[max(4rem,calc(min(38.4vw,584px)_-_100dvh_+_470px))]"
         />

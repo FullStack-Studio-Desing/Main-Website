@@ -51,8 +51,12 @@ export function BrandLogoRow({
   label?: string;
   logos: readonly BrandLogo[];
   tone?: "light" | "dark";
-  /** "start": centred on phones, left-aligned from sm. "center": centred everywhere. */
-  align?: "start" | "center";
+  /**
+   * "start": centred on phones, left-aligned from sm, label inline from sm.
+   * "center": centred everywhere, label always on its own line.
+   * "inline": centred everywhere, label and logos share one row from sm.
+   */
+  align?: "start" | "center" | "inline";
   entrance?: Entrance;
   delay?: number;
   className?: string;
@@ -73,6 +77,7 @@ export function BrandLogoRow({
           className={cn(
             "basis-full text-center text-sm font-semibold uppercase tracking-[0.16em]",
             align === "start" && "sm:basis-auto sm:text-left",
+            align === "inline" && "sm:basis-auto",
             tone === "dark" ? "text-white/55" : "text-soft",
           )}
         >

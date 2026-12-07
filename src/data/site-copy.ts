@@ -649,90 +649,76 @@ export const platforms = [
 export const audience = {
   headline: "Who this is",
   headlineEmphasis: "for",
-  intro:
-    "If you already sell something real and want more of the right customers, without guessing where the money went, you are in the right place.",
+  intro: "For businesses that already sell and want more of the right customers.",
   fits: [
     {
       label: "You run",
       title: "A service business",
-      detail:
-        "Contractors, agencies, clinics, consultants, and local brands that need a steady flow of qualified inquiries.",
+      icon: "business",
+      detail: "Contractors, clinics, agencies, and local brands.",
     },
     {
       label: "You want",
       title: "One team, not vendors",
-      detail:
-        "Site, marketing, sales systems, and automation in one place, so nothing falls between hand-offs.",
+      icon: "team",
+      detail: "Site, marketing, sales, and automation in one place.",
     },
     {
       label: "You expect",
       title: "Weekly proof",
-      detail:
-        "A clear report on what your money earned, not a slide deck of impressions and vague progress.",
+      icon: "report",
+      detail: "A clear report on what your money earned.",
     },
   ],
+} as const;
+
+export const processSection = {
+  headline: "How working with us",
+  headlineEmphasis: "feels",
+  intro: "Live in a month, measured every week.",
 } as const;
 
 export const process = [
   {
     title: "Audit",
     timing: "Week 1",
-    description:
-      "We review your site, traffic, and sales process, then show you exactly where revenue is leaking.",
-    details: [
-      "Site, SEO, and conversion review",
-      "Traffic and campaign baseline",
-      "Sales path and follow-up gaps",
-      "A clear priority list for the first 30 days",
-    ],
+    icon: "audit",
+    description: "We find where your site, ads, and follow-up leak revenue.",
   },
   {
     title: "Launch",
     timing: "Month 1",
-    description:
-      "Your plan goes live in the first month: site fixes, campaigns, tracking, and reporting in place.",
-    details: [
-      "Priority fixes and campaign setup",
-      "Tracking and conversion goals live",
-      "First weekly report cadence starts",
-      "Shared channel for questions and approvals",
-    ],
+    icon: "launch",
+    description: "Fixes, campaigns, and tracking go live in the first month.",
   },
   {
     title: "Grow",
     timing: "Ongoing",
-    description:
-      "We iterate on what the data shows, and you get a clear report on your desk every single week.",
-    details: [
-      "Weekly performance report",
-      "Monthly strategy adjustments",
-      "Tests on pages, ads, and follow-up",
-      "Plan upgrades when the business is ready",
-    ],
+    icon: "grow",
+    description: "We test, adjust, and report what it earned, every week.",
   },
 ] as const;
 
 export const weeklyReport = {
   headline: "Every week you see",
   headlineEmphasis: "what your money earned",
-  intro:
-    "No mystery retainers. The weekly report is the heartbeat of the engagement. Plain language, the numbers that matter, and the next moves.",
+  intro: "Plain language, the numbers that matter, and the next moves.",
   items: [
     {
       title: "Traffic and lead quality",
-      detail: "Where visitors came from and which sources produced real inquiries.",
+      detail: "Where visitors came from and which ones became inquiries.",
     },
     {
       title: "Campaign and SEO movement",
-      detail: "What spend did, what organic work moved, and what we are changing next.",
+      detail: "What spend and SEO moved, and what changes next.",
     },
     {
       title: "Conversion and pipeline",
-      detail: "Form fills, booked calls, and where leads stalled in the path.",
+      detail: "Form fills, booked calls, and where leads stalled.",
     },
     {
       title: "Actions for the coming week",
-      detail: "A short list of what we are shipping, not a vague promise to optimize.",
+      detail: "What we ship next. No vague promises.",
     },
   ],
 } as const;
@@ -744,7 +730,6 @@ export const plans = [
     price: "$999",
     period: "/month",
     tagline: "For businesses getting serious about being found online.",
-    bestFor: "Local and early-stage brands that need a steady baseline.",
     features: [
       "Basic SEO, on-page and local",
       "One managed marketing campaign",
@@ -760,7 +745,6 @@ export const plans = [
     price: "$1,500",
     period: "/month",
     tagline: "For businesses ready to outpace their competition.",
-    bestFor: "Teams that want paid + organic working as one system.",
     features: [
       "Everything in Starter",
       "Full SEO program",
@@ -776,7 +760,6 @@ export const plans = [
     price: "$2,500",
     period: "/month",
     tagline: "For businesses building a full growth engine.",
-    bestFor: "Operators who need apps, AI teammates, CRM, and a dedicated lead.",
     features: [
       "Everything in Growth",
       "AI automation and AI employee builds",
@@ -797,8 +780,7 @@ export const proofCapsules = [
 export const testimonialsSection = {
   headline: "Operators who stopped",
   headlineEmphasis: "guessing",
-  intro:
-    "Real businesses. Clear outcomes. The kind of proof buyers ask for before they book a call.",
+  intro: "What owners say after a few months of weekly reports.",
 } as const;
 
 export const testimonials = [

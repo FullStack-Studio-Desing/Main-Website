@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { useReducedMotion } from "framer-motion";
+import { useEffect, useRef, useState } from "react";
+import { useInView, useReducedMotion } from "framer-motion";
 
 const TYPE_MS = 42;
 const DELETE_MS = 28;
@@ -15,10 +15,14 @@ type Props = {
 
 /**
  * Neon typewriter that types / deletes between rotating phrases.
- * Reduced motion: shows the first phrase with no typing loop.
+ * Reduced motion: shows the first phrase with no typing loop. The loop pauses
+ * while the headline is off screen. Screen readers get the first phrase once
+ * instead of a live announcement every few seconds.
  */
 export function HeroTypewriter({ phrases, className }: Props) {
   const reduce = useReducedMotion();
+  const ref = useRef<HTMLSpanElement>(null);
+  const inView = useInView(ref);
   const list = phrases.length > 0 ? phrases : ["actually sell"];
 
   const [index, setIndex] = useState(0);
@@ -26,13 +30,14 @@ export function HeroTypewriter({ phrases, className }: Props) {
   const [phase, setPhase] = useState<"typing" | "holding" | "deleting">(
     "holding",
   );
-  const [announced, setAnnounced] = useState(list[0]);
 
   const phrase = list[index % list.length];
-  const visible = phrase.slice(0, chars);
+  // Same markup with and without reduced motion so hydration always matches;
+  // reduced motion just never starts the loop and hides the caret.
+  const visible = reduce ? list[0] : phrase.slice(0, chars);
 
   useEffect(() => {
-    if (reduce) return;
+    if (reduce || !inView) return;
 
     let timer: ReturnType<typeof setTimeout>;
 
@@ -51,27 +56,20 @@ export function HeroTypewriter({ phrases, className }: Props) {
       if (chars < phrase.length) {
         timer = setTimeout(() => setChars((c) => c + 1), TYPE_MS);
       } else {
-        setAnnounced(phrase);
         setPhase("holding");
       }
     }
 
     return () => clearTimeout(timer);
-  }, [reduce, phase, chars, phrase, list.length]);
-
-  if (reduce) {
-    return <span className={className}>{list[0]}.</span>;
-  }
+  }, [reduce, inView, phase, chars, phrase, list.length]);
 
   return (
-    <span className={className}>
-      <span className="sr-only" aria-live="polite" aria-atomic="true">
-        {announced}
-      </span>
+    <span ref={ref} className={className}>
+      <span className="sr-only">{list[0]}.</span>
       <span aria-hidden="true" className="whitespace-pre">
         {visible}
         {visible ? "." : ""}
-        <span className="hero-type-caret ml-[0.06em] inline-block h-[0.82em] w-[0.08em] translate-y-[0.06em] bg-current align-baseline" />
+        <span className="hero-type-caret motion-reduce:hidden ml-[0.06em] inline-block h-[0.82em] w-[0.08em] translate-y-[0.06em] bg-current align-baseline" />
       </span>
     </span>
   );

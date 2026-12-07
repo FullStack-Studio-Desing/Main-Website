@@ -15,8 +15,8 @@ export default function NotFound() {
       </Link>
       <div className="flex flex-1 items-center justify-center pb-24 text-center">
         <div>
-          <h1 className="font-display text-[44px] uppercase leading-[0.95] tracking-[-0.01em] text-sage sm:text-[64px]">
-            This page does <span className="text-neon-active">not exist</span>
+          <h1 className="font-display text-[44px] uppercase leading-[0.95] tracking-[-0.01em] text-ink sm:text-[64px]">
+            This page does <span className="text-leaf">not exist</span>
           </h1>
           <p className="mx-auto mt-6 max-w-[40ch] text-base leading-relaxed text-body">
             The page you are looking for was moved or removed in our latest redesign.

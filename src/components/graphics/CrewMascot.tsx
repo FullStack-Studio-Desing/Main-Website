@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useRef, type CSSProperties } from "react";
 import Image from "next/image";
 import { motion, useInView, useReducedMotion } from "framer-motion";
 import { cn } from "@/lib/utils";
@@ -13,11 +13,28 @@ const slide: Record<"left" | "right" | "bottom", { x?: number; y?: number }> = {
   bottom: { y: 40 },
 };
 
+/** Image placement per crop: the box aspect and how the 1024 still sits in it. */
+const crops = {
+  full: { box: "", img: "h-auto w-full" },
+  /** Head and shoulders, square box. */
+  bust: {
+    box: "aspect-square overflow-hidden [border-radius:inherit]",
+    img: "absolute left-1/2 top-[-3%] h-auto w-[180%] max-w-none -translate-x-1/2",
+  },
+  /** Head to hoodie hem, slightly wider than tall. */
+  waist: {
+    box: "aspect-[10/9] overflow-hidden [border-radius:inherit]",
+    img: "absolute left-1/2 top-[-4%] h-auto w-[140%] max-w-none -translate-x-1/2",
+  },
+} as const;
+
 /**
  * One crew character. `full` shows the whole body (square box); `bust` crops
- * to head and shoulders in a square box. Size it with `className` (width);
- * the box keeps its aspect ratio, so nothing shifts while it loads.
- * `float` adds a gentle idle bob that only runs while the mascot is on screen.
+ * to head and shoulders in a square box; `waist` crops head to waist. Size it
+ * with `className` (width); the box keeps its aspect ratio, so nothing shifts
+ * while it loads. `float` adds a gentle idle bob that only runs while the
+ * mascot is on screen. `blend` multiplies the white JPG background away so the
+ * character sits cleanly on paper or tinted light chapters (not on forest).
  */
 export function CrewMascot({
   character,
@@ -29,10 +46,12 @@ export function CrewMascot({
   priority = false,
   sizes,
   alt,
+  blend = false,
   className,
+  style,
 }: {
   character: CrewId;
-  crop?: "full" | "bust";
+  crop?: keyof typeof crops;
   float?: boolean;
   /** Slide in from this side with the fade. Omit for no entrance. */
   enterFrom?: "left" | "right" | "bottom";
@@ -40,37 +59,46 @@ export function CrewMascot({
   onMount?: boolean;
   delay?: number;
   priority?: boolean;
-  /** next/image sizes for the rendered image (a bust renders the image at 1.8x the box). */
+  /** next/image sizes for the rendered image (bust renders it at 1.8x the box, waist at 1.4x). */
   sizes?: string;
   /** Overrides the roster alt. Pass "" when the mascot is decorative. */
   alt?: string;
+  /** Apply mix-blend-multiply (light chapters only). */
+  blend?: boolean;
   className?: string;
+  style?: CSSProperties;
 }) {
   const reduce = useReducedMotion();
   const ref = useRef<HTMLDivElement>(null);
   const inView = useInView(ref, { amount: 0.2 });
   const c = crew[character];
-  const bust = crop === "bust";
+  const cropCfg = crops[crop];
+  const cropped = crop !== "full";
 
   const offset = enterFrom ? slide[enterFrom] : null;
   const motionProps =
-    !offset || reduce
+    !offset
       ? {}
       : onMount
         ? {
+            // Same initial with reduced motion (hydration), then instant.
             initial: { opacity: 0.01, x: offset.x ?? 0, y: offset.y ?? 0 },
             animate: { opacity: 1, x: 0, y: 0 },
-            transition: { duration: DUR.slow, delay, ease: EASE_OUT },
+            transition: reduce ? { duration: 0 } : { duration: DUR.slow, delay, ease: EASE_OUT },
           }
         : reveal(reduce, delay, { x: offset.x, y: offset.y ?? 0 });
 
   return (
-    <motion.div {...motionProps} className={cn("relative", className)}>
+    <motion.div
+      {...motionProps}
+      style={style}
+      className={cn("relative", blend && "mix-blend-multiply", className)}
+    >
       <div
         ref={ref}
         className={cn(
           "relative w-full",
-          bust && "aspect-square overflow-hidden [border-radius:inherit]",
+          cropCfg.box,
           float && inView && !reduce && "animate-float",
         )}
       >
@@ -80,13 +108,8 @@ export function CrewMascot({
           width={c.width}
           height={c.height}
           priority={priority}
-          sizes={sizes ?? (bust ? "(min-width: 1024px) 360px, 280px" : "(min-width: 1024px) 40vw, 80vw")}
-          className={cn(
-            "select-none",
-            bust
-              ? "absolute left-1/2 top-[-3%] h-auto w-[180%] max-w-none -translate-x-1/2"
-              : "h-auto w-full",
-          )}
+          sizes={sizes ?? (cropped ? "(min-width: 1024px) 360px, 280px" : "(min-width: 1024px) 40vw, 80vw")}
+          className={cn("select-none", cropCfg.img)}
           draggable={false}
         />
       </div>

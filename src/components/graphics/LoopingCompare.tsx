@@ -113,7 +113,12 @@ export function LoopingCompare({
   footnote,
   className = "",
 }: LoopingCompareProps) {
-  const reduce = useReducedMotion();
+  const prefersReduced = useReducedMotion();
+  // The server can't know the setting: render the default first, apply
+  // reduced motion after mount so hydration matches.
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+  const reduce = mounted && !!prefersReduced;
   const ref = useRef<HTMLDivElement>(null);
   const inView = useInView(ref, { amount: 0.4 });
   const [phase, setPhase] = useState<Phase>("before");

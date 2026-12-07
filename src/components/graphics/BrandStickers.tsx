@@ -2,7 +2,7 @@
 
 import { motion, useReducedMotion } from "framer-motion";
 import type { ReactNode } from "react";
-import { EASE_OUT } from "@/lib/motion";
+import { DUR, EASE_OUT } from "@/lib/motion";
 
 type Tone = "neon" | "mint" | "forest" | "paper" | "ink";
 
@@ -27,15 +27,23 @@ export function StickerPill({
   animate?: boolean;
 }) {
   const reduce = useReducedMotion();
-  const shouldAnimate = animate && !reduce;
+  // Same `initial` with reduced motion so hydration matches; it then pops
+  // in instantly on mount instead of on scroll.
+  const pop = !animate
+    ? { initial: false as const }
+    : reduce
+      ? { initial: { opacity: 0, scale: 0.88 }, animate: { opacity: 1, scale: 1 }, transition: { duration: 0 } }
+      : {
+          initial: { opacity: 0, scale: 0.88 },
+          whileInView: { opacity: 1, scale: 1 },
+          viewport: { once: true, amount: 0.4 },
+          transition: { duration: DUR.base, ease: EASE_OUT },
+        };
 
   return (
     <motion.span
       aria-hidden
-      initial={shouldAnimate ? { opacity: 0, scale: 0.88 } : false}
-      whileInView={shouldAnimate ? { opacity: 1, scale: 1 } : undefined}
-      viewport={{ once: true, amount: 0.4 }}
-      transition={{ duration: 0.55, ease: EASE_OUT }}
+      {...pop}
       className={`inline-flex items-center gap-1.5 rounded-proof px-3.5 py-1.5 text-xs font-medium uppercase tracking-[0.06em] shadow-[0_8px_24px_rgba(18,35,20,0.12)] sm:text-sm ${toneClasses[tone]} ${className}`}
     >
       {children}

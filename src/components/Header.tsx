@@ -9,21 +9,16 @@ import { brand, navLinks, services } from "@/data/site-copy";
 import { LogoMark } from "@/components/LogoMark";
 
 /**
- * Pages whose hero is white: the header starts transparent with ink links and
- * turns solid forest once the visitor scrolls past the hero.
+ * Every marketing page (and the marketing 404 for unknown URLs) opens on a
+ * white hero: the header starts transparent with ink links and turns solid
+ * forest once the visitor scrolls past the hero. List a route here only if
+ * its hero is dark, so the header is solid from the first paint.
  */
-const LIGHT_HERO_ROUTES = [
-  "/",
-  "/services",
-  "/services/*",
-  "/contact",
-  "/privacy-policy",
-  "/terms-and-conditions",
-] as const;
+const DARK_HERO_ROUTES: readonly string[] = [];
 
 function hasLightHero(pathname: string) {
   const path = pathname.length > 1 ? pathname.replace(/\/$/, "") : pathname;
-  return LIGHT_HERO_ROUTES.some((route) =>
+  return !DARK_HERO_ROUTES.some((route) =>
     route.endsWith("/*") ? path.startsWith(route.slice(0, -1)) : path === route,
   );
 }
@@ -46,6 +41,9 @@ export function Header() {
   const [open, setOpen] = useState(false);
   const [servicesOpen, setServicesOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  // Moved off the very top while still over a light hero: frosted white
+  // backing so hero content never collides with the transparent links.
+  const [moved, setMoved] = useState(false);
   const servicesRef = useRef<HTMLDivElement>(null);
   const lightHero = hasLightHero(pathname);
   const lightRef = useRef(lightHero);
@@ -61,10 +59,14 @@ export function Header() {
     return y > Math.max(48, heroBottom(pathRef.current) - 96);
   };
 
-  useMotionValueEvent(scrollY, "change", (y) => setScrolled(pastHero(y)));
+  useMotionValueEvent(scrollY, "change", (y) => {
+    setScrolled(pastHero(y));
+    setMoved(y > 24);
+  });
 
   useEffect(() => {
     setScrolled(pastHero(window.scrollY));
+    setMoved(window.scrollY > 24);
   }, [pathname]);
 
   useEffect(() => {
@@ -105,12 +107,22 @@ export function Header() {
   return (
     <header
       className={`fixed inset-x-0 top-0 z-40 pt-[env(safe-area-inset-top)] lg:pt-4 ${
-        light ? "bg-transparent" : "bg-forest lg:bg-transparent"
+        light
+          ? moved
+            ? "bg-white/85 shadow-[0_1px_0_rgba(39,63,43,0.08)] backdrop-blur-md lg:bg-transparent lg:shadow-none lg:backdrop-blur-none"
+            : "bg-transparent"
+          : "bg-forest lg:bg-transparent"
       }`}
     >
       <div
         className={`mx-auto flex h-16 max-w-[1536px] items-center justify-between px-6 py-3 transition-colors duration-300 sm:px-10 lg:h-20 lg:rounded-capsule ${
-          solid ? "bg-forest" : light ? "bg-transparent" : "bg-forest lg:bg-transparent"
+          solid
+            ? "bg-forest"
+            : light
+              ? moved
+                ? "lg:bg-white/85 lg:shadow-[0_8px_30px_rgba(18,35,20,0.08)] lg:ring-1 lg:ring-ink/5 lg:backdrop-blur-md"
+                : "bg-transparent"
+              : "bg-forest lg:bg-transparent"
         }`}
       >
         <Link
@@ -219,7 +231,8 @@ export function Header() {
 
       {open && (
         <nav className="mx-auto mt-2 max-w-[1536px] px-6 sm:px-10 lg:hidden">
-          <div className="rounded-shell bg-forest p-4">
+          {/* Scrolls on short phones instead of running off the screen. */}
+          <div className="max-h-[calc(100dvh-5.5rem-env(safe-area-inset-top))] overflow-y-auto overscroll-contain rounded-shell bg-forest p-4">
             <div className="flex flex-col gap-1">
               {homeLink && (
                 <Link

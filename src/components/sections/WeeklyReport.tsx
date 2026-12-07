@@ -25,7 +25,7 @@ export function WeeklyReport() {
             className="absolute -right-2 -top-5 h-8 w-8 sm:-right-8 sm:-top-3"
             tone="neon"
           />
-          <h2 className="font-display text-[36px] uppercase leading-[0.95] tracking-[-0.0143em] sm:text-[48px] lg:text-[56px] lg:leading-[48px]">
+          <h2 className="text-balance font-display text-[36px] uppercase leading-[0.95] tracking-[-0.0143em] sm:text-[48px] lg:text-[56px] lg:leading-[48px]">
             {weeklyReport.headline}{" "}
             <span className="text-neon">{weeklyReport.headlineEmphasis}</span>
           </h2>

@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import Image from "next/image";
 import { motion, useReducedMotion } from "framer-motion";
 import { cn } from "@/lib/utils";
@@ -37,6 +38,11 @@ export function CrewLineup({
   mediaClassName?: string;
 }) {
   const reduce = useReducedMotion();
+  const videoRef = useRef<HTMLVideoElement>(null);
+  useEffect(() => {
+    const v = videoRef.current;
+    if (v && !reduce) void v.play().catch(() => {});
+  }, [reduce]);
   const rise = onMount
     ? enter(reduce, delay, { y: 40 })
     : reveal(reduce, delay, { y: 40, amount: 0.2 });
@@ -59,8 +65,10 @@ export function CrewLineup({
             poster={crewGroup.poster}
             muted
             playsInline
-            autoPlay={!reduce}
-            preload={reduce ? "metadata" : "auto"}
+            // Played from an effect, not `autoPlay`, so the markup matches
+            // with reduced motion (which keeps the poster).
+            ref={videoRef}
+            preload="auto"
             disablePictureInPicture
             width={crewGroup.posterWidth}
             height={crewGroup.posterHeight}

@@ -34,7 +34,7 @@ export default async function LoginPage() {
           </Link>
           <p>
             Not a client yet?{" "}
-            <Link href="/#contact" className="font-medium text-foreground underline-offset-4 hover:underline">
+            <Link href="/contact" className="font-medium text-foreground underline-offset-4 hover:underline">
               Start a project
             </Link>
           </p>
