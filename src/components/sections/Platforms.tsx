@@ -28,17 +28,18 @@ function Spotlight({ platform, flip }: { platform: Platform; flip: boolean }) {
   return (
     <section
       id={platform.id}
-      className="scroll-mt-24 border-t border-rule bg-white py-20 first:border-t-0 sm:py-24 lg:py-32"
+      className="scroll-mt-24 overflow-hidden border-t border-rule bg-white py-20 first:border-t-0 sm:py-24 lg:py-32"
     >
       <div
         className={`mx-auto grid max-w-[1280px] items-center gap-10 px-6 sm:px-10 lg:gap-20 ${
           flip ? "lg:grid-cols-[6fr_5fr]" : "lg:grid-cols-[5fr_6fr]"
         }`}
       >
-        {/* Character. Its white backdrop melts into the section. */}
+        {/* Character. Its white backdrop melts into the section; on desktop it runs
+            1.5x the column width and bleeds into the gutters. */}
         <motion.div
           {...reveal(0, flip ? 32 : -32)}
-          className={`mx-auto w-full max-w-[300px] sm:max-w-[400px] lg:max-w-[520px] ${
+          className={`mx-auto w-full max-w-[300px] sm:max-w-[400px] lg:-mx-[25%] lg:w-[150%] lg:max-w-none ${
             flip ? "lg:order-2" : ""
           }`}
         >
@@ -47,12 +48,12 @@ function Spotlight({ platform, flip }: { platform: Platform; flip: boolean }) {
             alt={platform.imageAlt}
             width={1024}
             height={1024}
-            sizes="(min-width: 1024px) 520px, (min-width: 640px) 400px, 300px"
+            sizes="(min-width: 1024px) 780px, (min-width: 640px) 400px, 300px"
             className="h-auto w-full select-none"
           />
         </motion.div>
 
-        <div className={flip ? "lg:order-1" : ""}>
+        <div className={`relative z-10 ${flip ? "lg:order-1" : ""}`}>
           <motion.div {...reveal(0.05)} className="flex items-center gap-3">
             <span className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-rule bg-white">
               {platform.logo ? (
