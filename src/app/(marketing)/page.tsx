@@ -1,6 +1,5 @@
 import { Hero } from "@/components/sections/Hero";
 import { Platforms } from "@/components/sections/Platforms";
-import { Services } from "@/components/sections/Services";
 import { Audience } from "@/components/sections/Audience";
 import { Process } from "@/components/sections/Process";
 import { WeeklyReport } from "@/components/sections/WeeklyReport";
@@ -15,7 +14,6 @@ export default function Home() {
     <main>
       <Hero />
       <Platforms />
-      <Services />
       <Audience />
       <Process />
       <WeeklyReport />
