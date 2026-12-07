@@ -88,7 +88,7 @@ export function Hero() {
           autoPlay={!reduce}
           preload={reduce ? "metadata" : "auto"}
           disablePictureInPicture
-          className="block h-auto w-[148vw] max-w-none select-none sm:w-[128vw] lg:w-[min(138vw,2100px)] lg:shrink-0 lg:translate-y-16"
+          className="block h-auto w-[285vw] max-w-none select-none sm:w-[128vw] lg:w-[min(138vw,2100px)] lg:shrink-0 lg:translate-y-16"
         />
       </div>
     </section>
