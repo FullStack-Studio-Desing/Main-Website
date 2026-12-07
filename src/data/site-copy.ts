@@ -17,10 +17,23 @@ export const navLinks = [
 ] as const;
 
 export const hero = {
-  headlineStart: "Built",
-  /** Second headline line, rendered in neon; the last word rotates */
-  headlineEmphasis: "to",
-  headlineRotations: ["sell.", "win.", "lead.", "last."] as const,
+  headlineStart: "Grow your business.",
+  /** Static lead-in; the last word rotates */
+  headlineBeforeWord: "We'll handle the",
+  headlineRotations: [
+    "tech",
+    "website",
+    "marketing",
+    "design",
+    "automation",
+    "CRM",
+    "sales funnel",
+    "ads",
+    "SEO",
+    "billing",
+    "reports",
+    "hard part",
+  ] as const,
   subheadline:
     "We design, build, and run the websites, ads, and automations that bring you customers.",
   /** Brighter closing line of the subheadline */
