@@ -7,8 +7,7 @@ import { services } from "@/data/site-copy";
 import { serviceIcons } from "@/components/graphics/serviceIcons";
 import { StickerBurst, StickerOrbit } from "@/components/graphics/BrandStickers";
 import { mediaUrl } from "@/lib/media";
-
-const ease = [0.16, 1, 0.3, 1] as const;
+import { EASE_OUT } from "@/lib/motion";
 
 /** Desktop/widgets 2–8 map to services in site-copy order; skip #1. */
 const serviceWidgetIndex: Record<ServiceSlug, number> = Object.fromEntries(
@@ -32,7 +31,7 @@ export function ServiceHeroVisual({
     <motion.div
       initial={reduce ? false : { opacity: 0.01, y: 20, scale: 0.98 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
-      transition={{ duration: 0.75, delay: 0.14, ease }}
+      transition={{ duration: 0.75, delay: 0.14, ease: EASE_OUT }}
       className="relative mx-auto w-full max-w-[520px] lg:max-w-[580px]"
       aria-hidden
     >
@@ -67,7 +66,7 @@ export function ServicesIndexVisual({
     <motion.div
       initial={reduce ? false : { opacity: 0.01, y: 28, scale: 0.98 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
-      transition={{ duration: 0.85, delay: 0.18, ease }}
+      transition={{ duration: 0.85, delay: 0.18, ease: EASE_OUT }}
       className="relative mx-auto w-full max-w-[520px]"
       aria-hidden
     >
@@ -85,7 +84,7 @@ export function ServicesIndexVisual({
               key={item.slug}
               initial={reduce ? false : { opacity: 0, x: 18 }}
               animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.5, delay: 0.22 + i * 0.06, ease }}
+              transition={{ duration: 0.5, delay: 0.22 + i * 0.06, ease: EASE_OUT }}
               className="flex items-center gap-4 rounded-[22px] bg-white/10 px-4 py-3.5 ring-1 ring-white/10 backdrop-blur-md"
               style={{ marginLeft: `${(i % 3) * 12}px` }}
             >

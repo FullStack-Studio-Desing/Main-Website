@@ -2,6 +2,7 @@
 
 import { motion, useReducedMotion } from "framer-motion";
 import { audience } from "@/data/site-copy";
+import { reveal } from "@/lib/motion";
 
 export function Audience() {
   const reduce = useReducedMotion();
@@ -23,14 +24,7 @@ export function Audience() {
           {audience.fits.map((item, i) => (
             <motion.li
               key={item.title}
-              initial={reduce ? false : { opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.3 }}
-              transition={{
-                duration: 0.55,
-                delay: i * 0.08,
-                ease: [0.16, 1, 0.3, 1],
-              }}
+              {...reveal(reduce, i * 0.08, { y: 20, amount: 0.3, duration: 0.55 })}
               className="border-b border-rule py-10 lg:border-b-0 lg:border-r lg:px-8 lg:py-12 lg:first:pl-0 lg:last:border-r-0 lg:last:pr-0"
             >
               <span className="inline-flex items-center rounded-full bg-neon px-3 py-1 text-xs font-medium uppercase tracking-[0.12em] text-forest">

@@ -5,6 +5,7 @@ import { motion, useReducedMotion } from "framer-motion";
 import { Check } from "@phosphor-icons/react";
 import { plans } from "@/data/site-copy";
 import { btnPrimary, btnInverse } from "@/components/buttons";
+import { reveal } from "@/lib/motion";
 
 export function Pricing() {
   const reduce = useReducedMotion();
@@ -26,14 +27,7 @@ export function Pricing() {
             return (
               <motion.div
                 key={plan.name}
-                initial={reduce ? false : { opacity: 0, y: 24 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.3 }}
-                transition={{
-                  duration: 0.55,
-                  delay: i * 0.08,
-                  ease: [0.16, 1, 0.3, 1],
-                }}
+                {...reveal(reduce, i * 0.08, { y: 24, amount: 0.3, duration: 0.55 })}
                 className={`relative flex flex-col rounded-shell p-8 lg:p-10 ${
                   dark
                     ? "bg-moss text-white shadow-cinematic-glow lg:min-h-[640px] lg:py-16 lg:scale-[1.03]"

@@ -26,6 +26,19 @@ export default {
         rule: "var(--color-rule)",
         fog: "var(--color-fog)",
         "input-edge": "var(--color-input-edge)",
+        /* Platform accents: only inside that platform's own section. */
+        brand: {
+          google: "#4285F4",
+          meta: "#0866FF",
+          web: "#2E7D32",
+          hubspot: "#FF7A59",
+        },
+        /* Lighthouse score bands, for report widgets only. */
+        status: {
+          good: "#16A34A",
+          warn: "#F59E0B",
+          bad: "#EF4444",
+        },
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",
         ring: "hsl(var(--ring))",
@@ -89,10 +102,15 @@ export default {
           "0%, 100%": { opacity: "0.35", transform: "translateY(0)" },
           "50%": { opacity: "1", transform: "translateY(-2px)" },
         },
+        float: {
+          "0%, 100%": { transform: "translateY(0)" },
+          "50%": { transform: "translateY(-6px)" },
+        },
       },
       animation: {
         marquee: "marquee 28s linear infinite",
         "chat-dot": "chat-dot 1.1s ease-out infinite",
+        float: "float 6s ease-in-out infinite",
       },
     },
   },

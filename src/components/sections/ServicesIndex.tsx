@@ -17,8 +17,7 @@ import {
   StickerPill,
   StickerStack,
 } from "@/components/graphics/BrandStickers";
-
-const easeOut = [0.16, 1, 0.3, 1] as const;
+import { EASE_OUT, reveal } from "@/lib/motion";
 
 const pillars = [
   {
@@ -44,7 +43,7 @@ export function ServicesIndex() {
       : {
           initial: { opacity: 0.01, y: 22, filter: "blur(6px)" },
           animate: { opacity: 1, y: 0, filter: "blur(0px)" },
-          transition: { duration: 0.75, delay, ease: easeOut },
+          transition: { duration: 0.75, delay, ease: EASE_OUT },
         };
 
   return (
@@ -152,10 +151,7 @@ export function ServicesIndex() {
           {pillars.map((pillar, i) => (
             <motion.li
               key={pillar.title}
-              initial={reduce ? false : { opacity: 0, y: 18 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.45 }}
-              transition={{ duration: 0.55, delay: i * 0.07, ease: easeOut }}
+              {...reveal(reduce, i * 0.07, { y: 18, amount: 0.45, duration: 0.55 })}
               className="group relative border-b border-rule last:border-b-0"
             >
               <div
@@ -181,10 +177,7 @@ export function ServicesIndex() {
       <section className="bg-white py-16 lg:py-24">
         <div className="mx-auto max-w-[1536px] px-6 sm:px-10">
           <motion.div
-            initial={reduce ? false : { opacity: 0, y: 16 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.4 }}
-            transition={{ duration: 0.5, ease: easeOut }}
+            {...reveal(reduce, 0, { y: 16, amount: 0.4, duration: 0.5 })}
             className="max-w-[640px]"
           >
             <StickerPill tone="paper">
@@ -215,7 +208,7 @@ export function ServicesIndex() {
                   transition={{
                     duration: 0.55,
                     delay: Math.min(i, 4) * 0.04,
-                    ease: easeOut,
+                    ease: EASE_OUT,
                   }}
                   className="border-b border-rule last:border-b-0"
                 >
@@ -323,10 +316,7 @@ export function ServicesIndex() {
           }}
         />
         <motion.div
-          initial={reduce ? false : { opacity: 0, y: 18 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.45 }}
-          transition={{ duration: 0.6, ease: easeOut }}
+          {...reveal(reduce, 0, { y: 18, amount: 0.45, duration: 0.6 })}
           className="relative mx-auto flex max-w-[720px] flex-col items-center px-6 text-center sm:px-10"
         >
           <StickerPill tone="neon">

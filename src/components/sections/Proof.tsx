@@ -2,6 +2,7 @@
 
 import { motion, useReducedMotion } from "framer-motion";
 import { proofCapsules } from "@/data/site-copy";
+import { EASE_OUT } from "@/lib/motion";
 
 export function Proof() {
   const reduce = useReducedMotion();
@@ -22,7 +23,7 @@ export function Proof() {
               transition={{
                 duration: 0.55,
                 delay: i * 0.12,
-                ease: [0.16, 1, 0.3, 1],
+                ease: EASE_OUT,
               }}
               className={`flex items-center justify-center rounded-proof px-6 py-4 sm:px-10 lg:h-[104px] lg:px-12 ${
                 capsule.fill === "neon" ? "bg-neon" : "bg-mint"

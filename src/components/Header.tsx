@@ -8,19 +8,57 @@ import { useScroll, useMotionValueEvent } from "framer-motion";
 import { brand, navLinks, services } from "@/data/site-copy";
 import { LogoMark } from "@/components/LogoMark";
 
+/**
+ * Pages whose hero is white: the header starts transparent with ink links and
+ * turns solid forest once the visitor scrolls past the hero.
+ */
+const LIGHT_HERO_ROUTES = [
+  "/",
+  "/services",
+  "/services/*",
+  "/contact",
+  "/privacy-policy",
+  "/terms-and-conditions",
+] as const;
+
+function hasLightHero(pathname: string) {
+  const path = pathname.length > 1 ? pathname.replace(/\/$/, "") : pathname;
+  return LIGHT_HERO_ROUTES.some((route) =>
+    route.endsWith("/*") ? path.startsWith(route.slice(0, -1)) : path === route,
+  );
+}
+
+/**
+ * Bottom edge of the hero in scroll pixels: an element marked `data-hero`,
+ * else the page's first section. The homepage keeps its one-screen rule.
+ */
+function heroBottom(pathname: string) {
+  const hero =
+    pathname === "/"
+      ? null
+      : document.querySelector("[data-hero]") ?? document.querySelector("main section");
+  if (!hero) return window.innerHeight;
+  return hero.getBoundingClientRect().bottom + window.scrollY;
+}
+
 export function Header() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [servicesOpen, setServicesOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const servicesRef = useRef<HTMLDivElement>(null);
-  const onHome = useRef(pathname === "/");
-  onHome.current = pathname === "/";
+  const lightHero = hasLightHero(pathname);
+  const lightRef = useRef(lightHero);
+  lightRef.current = lightHero;
+  const pathRef = useRef(pathname);
+  pathRef.current = pathname;
   const { scrollY } = useScroll();
 
+  // Light-hero pages switch to the solid header just before the hero ends;
+  // the rest go solid as soon as the page moves.
   const pastHero = (y: number) => {
-    if (!onHome.current) return y > 32;
-    return y > Math.max(48, window.innerHeight - 96);
+    if (!lightRef.current) return y > 32;
+    return y > Math.max(48, heroBottom(pathRef.current) - 96);
   };
 
   useMotionValueEvent(scrollY, "change", (y) => setScrolled(pastHero(y)));
@@ -50,7 +88,7 @@ export function Header() {
   }, []);
 
   const solid = scrolled || open || servicesOpen;
-  const light = pathname === "/" && !solid;
+  const light = lightHero && !solid;
   const linkTone = light
     ? "text-ink/85 hover:text-forest"
     : "text-white/85 hover:text-neon";

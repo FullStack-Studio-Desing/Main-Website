@@ -188,6 +188,7 @@ html.dark .studio-app {
   @media (prefers-reduced-motion: reduce) {
     .animate-marquee,
     .animate-chat-dot,
+    .animate-float,
     .hero-type-caret {
       animation: none !important;
     }

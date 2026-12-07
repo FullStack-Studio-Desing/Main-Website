@@ -1,29 +1,20 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
-import { ArrowRight, Check, Code } from "@phosphor-icons/react";
+import { Code } from "@phosphor-icons/react";
 import { platforms } from "@/data/site-copy";
-import { btnPrimary } from "@/components/buttons";
 import { mediaUrl } from "@/lib/media";
-
-const ease = [0.16, 1, 0.3, 1] as const;
+import { reveal } from "@/lib/motion";
+import { Eyebrow } from "@/components/brand/Eyebrow";
+import { DisplayHeading } from "@/components/brand/DisplayHeading";
+import { CheckList } from "@/components/brand/CheckList";
+import { CtaPair } from "@/components/brand/CtaPair";
 
 type Platform = (typeof platforms)[number];
 
 function Spotlight({ platform, flip }: { platform: Platform; flip: boolean }) {
   const reduce = useReducedMotion();
-
-  const reveal = (delay: number, x = 0) =>
-    reduce
-      ? {}
-      : {
-          initial: { opacity: 0, y: 24, x },
-          whileInView: { opacity: 1, y: 0, x: 0 },
-          viewport: { once: true, amount: 0.25 },
-          transition: { duration: 0.7, delay, ease },
-        };
 
   return (
     <section
@@ -38,7 +29,7 @@ function Spotlight({ platform, flip }: { platform: Platform; flip: boolean }) {
         {/* Character. Its white backdrop melts into the section; on desktop it runs
             1.8x the column width and bleeds into the gutters. */}
         <motion.div
-          {...reveal(0, flip ? 32 : -32)}
+          {...reveal(reduce, 0, { x: flip ? 32 : -32 })}
           className={`mx-auto w-full max-w-[300px] sm:max-w-[400px] lg:-mx-[40%] lg:w-[180%] lg:max-w-none ${
             flip ? "lg:order-2" : ""
           }`}
@@ -54,83 +45,39 @@ function Spotlight({ platform, flip }: { platform: Platform; flip: boolean }) {
         </motion.div>
 
         <div className={`relative z-10 ${flip ? "lg:order-1" : ""}`}>
-          <motion.div {...reveal(0.05)} className="flex items-center gap-3">
-            <span className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-rule bg-white">
-              {platform.logo ? (
-                <Image
-                  src={mediaUrl(platform.logo)}
-                  alt=""
-                  width={22}
-                  height={22}
-                  className="h-[22px] w-auto"
-                  unoptimized
-                />
-              ) : (
-                <Code size={20} weight="bold" style={{ color: platform.accent }} aria-hidden />
-              )}
-            </span>
-            <span className="text-sm font-medium uppercase tracking-[0.14em] text-body">
-              {platform.eyebrow}
-            </span>
-          </motion.div>
-
-          <motion.h2
-            {...reveal(0.1)}
-            className="mt-6 font-display text-[48px] uppercase leading-[0.9] tracking-[-0.02em] text-ink sm:text-[68px] lg:text-[84px]"
+          <Eyebrow
+            logo={platform.logo ? mediaUrl(platform.logo) : undefined}
+            icon={<Code size={20} weight="bold" style={{ color: platform.accent }} aria-hidden />}
+            delay={0.05}
           >
-            {platform.headline}{" "}
-            <span style={{ color: platform.accent }}>{platform.headlineEmphasis}</span>
-          </motion.h2>
+            {platform.eyebrow}
+          </Eyebrow>
+
+          <DisplayHeading
+            emphasis={platform.headlineEmphasis}
+            accent={platform.accent}
+            delay={0.1}
+            className="mt-6"
+          >
+            {platform.headline}
+          </DisplayHeading>
 
           <motion.p
-            {...reveal(0.15)}
+            {...reveal(reduce, 0.15)}
             className="mt-6 max-w-[34rem] text-xl leading-snug text-body sm:text-2xl"
           >
             {platform.intro}
           </motion.p>
 
-          <ul className="mt-10 grid gap-x-8 gap-y-5 sm:grid-cols-2">
-            {platform.items.map((item, i) => (
-              <motion.li
-                key={item}
-                {...reveal(0.2 + i * 0.05)}
-                className="flex items-center gap-3 text-xl font-semibold text-ink sm:text-[22px]"
-              >
-                <span
-                  className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-white"
-                  style={{ backgroundColor: platform.accent }}
-                  aria-hidden
-                >
-                  <Check size={16} weight="bold" />
-                </span>
-                {item}
-              </motion.li>
-            ))}
-          </ul>
+          <CheckList items={platform.items} accent={platform.accent} delay={0.2} className="mt-10" />
 
-          <motion.div
-            {...reveal(0.4)}
-            className="mt-10 flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4"
-          >
-            <Link
-              href={platform.ctaHref}
-              className={`${btnPrimary} group/btn h-14 w-full px-7 text-[17px] sm:w-auto`}
-            >
-              {platform.cta}
-              <ArrowRight
-                size={20}
-                weight="bold"
-                className="transition-transform duration-200 group-hover/btn:translate-x-0.5"
-                aria-hidden
-              />
-            </Link>
-            <Link
-              href={platform.secondaryHref}
-              className="inline-flex h-14 w-full items-center justify-center rounded-action border border-ink/15 bg-white px-7 text-[17px] font-medium text-ink transition-colors duration-200 hover:bg-paper focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-neon active:scale-[0.99] sm:w-auto"
-            >
-              {platform.secondaryCta}
-            </Link>
-          </motion.div>
+          <CtaPair
+            primary={{ label: platform.cta, href: platform.ctaHref }}
+            secondary={{ label: platform.secondaryCta, href: platform.secondaryHref }}
+            stack
+            delay={0.4}
+            className="mt-10"
+          />
         </div>
       </div>
     </section>

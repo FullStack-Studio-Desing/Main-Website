@@ -7,6 +7,7 @@ import { CaretLeft, CaretRight, Plus } from "@phosphor-icons/react";
 import { services } from "@/data/site-copy";
 import { StickerBurst } from "@/components/graphics/BrandStickers";
 import { mediaUrl } from "@/lib/media";
+import { EASE_OUT } from "@/lib/motion";
 
 export function Services() {
   const reduce = useReducedMotion();
@@ -90,7 +91,7 @@ export function Services() {
                   transition={{
                     duration: 0.55,
                     delay: Math.min(i, 4) * 0.06,
-                    ease: [0.16, 1, 0.3, 1],
+                    ease: EASE_OUT,
                   }}
                   className="w-[min(72vw,264px)] shrink-0 sm:w-[288px] lg:w-[336px]"
                   style={{ scrollSnapAlign: "start" }}

@@ -3,6 +3,7 @@
 import { motion, useReducedMotion } from "framer-motion";
 import { weeklyReport } from "@/data/site-copy";
 import { StickerBurst } from "@/components/graphics/BrandStickers";
+import { reveal } from "@/lib/motion";
 
 export function WeeklyReport() {
   const reduce = useReducedMotion();
@@ -38,14 +39,7 @@ export function WeeklyReport() {
           {weeklyReport.items.map((item, i) => (
             <motion.li
               key={item.title}
-              initial={reduce ? false : { opacity: 0, y: 16 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.4 }}
-              transition={{
-                duration: 0.5,
-                delay: i * 0.05,
-                ease: [0.16, 1, 0.3, 1],
-              }}
+              {...reveal(reduce, i * 0.05, { y: 16, amount: 0.4, duration: 0.5 })}
               className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-3 border-b border-white/15 py-8 sm:grid-cols-[auto_minmax(0,1fr)_minmax(0,1.1fr)] sm:items-baseline sm:gap-x-6 sm:gap-y-0 sm:py-10 lg:gap-x-10"
             >
               <span

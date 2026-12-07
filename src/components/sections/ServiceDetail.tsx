@@ -31,8 +31,7 @@ import {
   StickerPill,
   StickerStack,
 } from "@/components/graphics/BrandStickers";
-
-const easeOut = [0.16, 1, 0.3, 1] as const;
+import { EASE_OUT, reveal } from "@/lib/motion";
 
 const outcomeIcons: Icon[] = [
   Target,
@@ -68,18 +67,11 @@ export function ServiceDetail({ service }: { service: Service }) {
       : {
           initial: { opacity: 0.01, y: 20, filter: "blur(6px)" },
           animate: { opacity: 1, y: 0, filter: "blur(0px)" },
-          transition: { duration: 0.7, delay, ease: easeOut },
+          transition: { duration: 0.7, delay, ease: EASE_OUT },
         };
 
   const inView = (delay = 0) =>
-    reduce
-      ? {}
-      : {
-          initial: { opacity: 0, y: 18 },
-          whileInView: { opacity: 1, y: 0 },
-          viewport: { once: true, amount: 0.3 },
-          transition: { duration: 0.5, delay, ease: easeOut },
-        };
+    reveal(reduce, delay, { y: 18, amount: 0.3, duration: 0.5 });
 
   return (
     <main>
@@ -207,14 +199,7 @@ export function ServiceDetail({ service }: { service: Service }) {
               return (
                 <motion.li
                   key={item}
-                  initial={reduce ? false : { opacity: 0, y: 16 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.4 }}
-                  transition={{
-                    duration: 0.45,
-                    delay: i * 0.05,
-                    ease: easeOut,
-                  }}
+                  {...reveal(reduce, i * 0.05, { y: 16, amount: 0.4, duration: 0.45 })}
                   className="flex flex-col border-b border-rule py-8 sm:px-6 sm:py-10 lg:border-b-0 lg:border-r lg:px-7 lg:py-12 lg:first:pl-0 lg:last:border-r-0 lg:last:pr-0"
                 >
                   <span className="flex h-12 w-12 items-center justify-center rounded-full bg-paper ring-1 ring-rule">
@@ -280,14 +265,7 @@ export function ServiceDetail({ service }: { service: Service }) {
               return (
                 <motion.li
                   key={step.title}
-                  initial={reduce ? false : { opacity: 0, y: 18 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.35 }}
-                  transition={{
-                    duration: 0.5,
-                    delay: i * 0.07,
-                    ease: easeOut,
-                  }}
+                  {...reveal(reduce, i * 0.07, { y: 18, amount: 0.35, duration: 0.5 })}
                   className="border-b border-rule py-10 lg:border-b-0 lg:border-r lg:px-8 lg:py-12 lg:first:pl-0 lg:last:border-r-0 lg:last:pr-0"
                 >
                   <div className="flex items-center gap-3">
@@ -366,14 +344,7 @@ export function ServiceDetail({ service }: { service: Service }) {
                 return (
                   <motion.li
                     key={item}
-                    initial={reduce ? false : { opacity: 0, y: 12 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true, amount: 0.45 }}
-                    transition={{
-                      duration: 0.4,
-                      delay: i * 0.03,
-                      ease: easeOut,
-                    }}
+                    {...reveal(reduce, i * 0.03, { y: 12, amount: 0.45, duration: 0.4 })}
                     className="flex items-center gap-4 border-b border-rule py-5 sm:gap-5 sm:py-6"
                   >
                     <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-paper ring-1 ring-rule sm:h-12 sm:w-12">
@@ -450,7 +421,7 @@ export function ServiceDetail({ service }: { service: Service }) {
                         exit={
                           reduce ? { opacity: 0 } : { opacity: 0, height: 0 }
                         }
-                        transition={{ duration: 0.22, ease: easeOut }}
+                        transition={{ duration: 0.22, ease: EASE_OUT }}
                         className="overflow-hidden"
                       >
                         <p className="pb-6 text-base leading-relaxed text-body">
@@ -489,14 +460,7 @@ export function ServiceDetail({ service }: { service: Service }) {
               return (
                 <motion.li
                   key={item.slug}
-                  initial={reduce ? false : { opacity: 0, y: 14 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.35 }}
-                  transition={{
-                    duration: 0.4,
-                    delay: i * 0.04,
-                    ease: easeOut,
-                  }}
+                  {...reveal(reduce, i * 0.04, { y: 14, amount: 0.35, duration: 0.4 })}
                 >
                   <Link
                     href={`/services/${item.slug}`}
@@ -550,7 +514,7 @@ export function ServiceDetail({ service }: { service: Service }) {
           }
           whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
           viewport={{ once: true, amount: 0.45 }}
-          transition={{ duration: 0.65, ease: easeOut }}
+          transition={{ duration: 0.65, ease: EASE_OUT }}
           className="relative mx-auto flex max-w-[800px] flex-col items-center px-6 text-center sm:px-10"
         >
           <StickerPill tone="neon">

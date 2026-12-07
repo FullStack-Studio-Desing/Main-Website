@@ -8,6 +8,7 @@ import {
   StickerBurst,
   StickerPill,
 } from "@/components/graphics/BrandStickers";
+import { reveal } from "@/lib/motion";
 
 type FaqItem = (typeof faq)[number];
 
@@ -36,14 +37,7 @@ function FaqColumn({
         return (
           <motion.li
             key={item.q}
-            initial={reduce ? false : { opacity: 0, y: 12 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.3 }}
-            transition={{
-              duration: 0.45,
-              delay: (startIndex + i) * 0.04,
-              ease: [0.16, 1, 0.3, 1],
-            }}
+            {...reveal(reduce, (startIndex + i) * 0.04, { y: 12, amount: 0.3, duration: 0.45 })}
           >
             <button
               type="button"

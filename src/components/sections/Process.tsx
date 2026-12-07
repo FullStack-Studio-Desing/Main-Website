@@ -2,6 +2,7 @@
 
 import { motion, useReducedMotion } from "framer-motion";
 import { process } from "@/data/site-copy";
+import { reveal } from "@/lib/motion";
 
 export function Process() {
   const reduce = useReducedMotion();
@@ -23,14 +24,7 @@ export function Process() {
           {process.map((step, i) => (
             <motion.li
               key={step.title}
-              initial={reduce ? false : { opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.3 }}
-              transition={{
-                duration: 0.55,
-                delay: i * 0.08,
-                ease: [0.16, 1, 0.3, 1],
-              }}
+              {...reveal(reduce, i * 0.08, { y: 20, amount: 0.3, duration: 0.55 })}
               className="border-b border-rule py-10 lg:border-b-0 lg:border-r lg:px-8 lg:py-12 lg:first:pl-0 lg:last:border-r-0 lg:last:pr-0"
             >
               <div className="flex items-center gap-3">

@@ -8,12 +8,12 @@ import { hero } from "@/data/site-copy";
 import { btnPrimary } from "@/components/buttons";
 import { HeroTypewriter } from "@/components/HeroTypewriter";
 import { TechMarquee } from "@/components/graphics/TechMarquee";
-
-const ease = [0.16, 1, 0.3, 1] as const;
+import { enter } from "@/lib/motion";
+import { crewGroup } from "@/data/crew";
 
 /** Served from /public so the clip is available before it is mirrored to R2. */
-const HERO_VIDEO = "/videos/hero-crew.mp4?v=2";
-const HERO_POSTER = "/images/hero-crew-poster.jpg";
+const HERO_VIDEO = crewGroup.video;
+const HERO_POSTER = crewGroup.poster;
 /** The clip plays once up to this point, then holds on that frame. */
 const HERO_STOP_AT = 2.05;
 /** Mouse still for this long over the hero pauses the clip again. */
@@ -84,15 +84,6 @@ export function Hero() {
     };
   }, [reduce]);
 
-  const enter = (delay: number) =>
-    reduce
-      ? {}
-      : {
-          initial: { opacity: 0.01, y: 18 },
-          animate: { opacity: 1, y: 0 },
-          transition: { duration: 0.7, delay, ease },
-        };
-
   return (
     <section
       ref={sectionRef}
@@ -100,7 +91,7 @@ export function Hero() {
     >
       <div className="relative z-10 mx-auto flex min-h-[100dvh] max-w-[980px] flex-col items-center justify-center px-6 pb-[80vw] pt-28 text-center sm:px-10 sm:pb-[42vw] sm:pt-32 sm:landscape:pb-[34vh] lg:landscape:h-full lg:landscape:justify-end lg:landscape:pb-[min(calc(min(38.4vw,584px)_-_4rem),calc(100dvh_-_440px))] lg:landscape:pt-28">
         <motion.h1
-          {...enter(0)}
+          {...enter(reduce, 0)}
           className="w-full shrink-0 font-display text-[11.3vw] uppercase leading-[0.88] tracking-[-0.03em] text-forest sm:text-[10vw] sm:landscape:w-max sm:landscape:max-w-[calc(100vw-1.5rem)] sm:landscape:text-[clamp(1.45rem,6.45vw,5.85rem)]"
         >
           <span className="block">{hero.headlineStart}</span>
@@ -117,7 +108,7 @@ export function Hero() {
         </motion.h1>
 
         <motion.p
-          {...enter(0.1)}
+          {...enter(reduce, 0.1)}
           className="mt-6 max-w-[36rem] text-balance text-lg font-medium leading-snug text-body sm:mt-8 sm:max-w-[40rem] sm:text-2xl sm:landscape:mt-7 sm:landscape:max-w-[36rem] sm:landscape:text-xl lg:landscape:mt-3 lg:landscape:text-lg"
         >
           {hero.subheadline}{" "}
@@ -125,7 +116,7 @@ export function Hero() {
         </motion.p>
 
         <motion.div
-          {...enter(0.18)}
+          {...enter(reduce, 0.18)}
           className="mt-8 grid w-full grid-cols-2 gap-3 sm:mt-9 sm:flex sm:w-auto sm:items-center sm:gap-4 lg:landscape:mt-4"
         >
           <Link
@@ -148,7 +139,7 @@ export function Hero() {
           </Link>
         </motion.div>
 
-        <motion.div {...enter(0.26)} className="-mx-6 mt-8 w-[calc(100%+3rem)] sm:-mx-10 sm:mt-10 sm:w-[calc(100%+5rem)] lg:landscape:hidden">
+        <motion.div {...enter(reduce, 0.26)} className="-mx-6 mt-8 w-[calc(100%+3rem)] sm:-mx-10 sm:mt-10 sm:w-[calc(100%+5rem)] lg:landscape:hidden">
           <TechMarquee className="lg:portrait:translate-y-[100px]" />
         </motion.div>
       </div>
