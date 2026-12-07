@@ -28,7 +28,7 @@ function Spotlight({ platform, flip }: { platform: Platform; flip: boolean }) {
   return (
     <section
       id={platform.id}
-      className="scroll-mt-24 overflow-hidden border-t border-rule bg-white py-20 first:border-t-0 sm:py-24 lg:py-32"
+      className="scroll-mt-24 overflow-hidden bg-white py-20 sm:py-24 lg:py-32"
     >
       <div
         className={`mx-auto grid max-w-[1280px] items-center gap-10 px-6 sm:px-10 lg:gap-20 ${
@@ -137,13 +137,14 @@ function Spotlight({ platform, flip }: { platform: Platform; flip: boolean }) {
   );
 }
 
-/** Four alternating spotlights: Google Ads, Meta Ads, custom websites, HubSpot. */
-export function Platforms() {
-  return (
-    <div>
-      {platforms.map((platform, i) => (
-        <Spotlight key={platform.id} platform={platform} flip={i % 2 === 1} />
-      ))}
-    </div>
-  );
+type PlatformId = Platform["id"];
+
+/**
+ * One platform spotlight. The homepage interleaves them with other sections;
+ * the image side alternates by the platform's position in the list.
+ */
+export function PlatformSpotlight({ id }: { id: PlatformId }) {
+  const i = platforms.findIndex((p) => p.id === id);
+  if (i < 0) return null;
+  return <Spotlight platform={platforms[i]!} flip={i % 2 === 1} />;
 }

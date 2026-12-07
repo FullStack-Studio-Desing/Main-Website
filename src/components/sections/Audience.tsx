@@ -7,7 +7,7 @@ export function Audience() {
   const reduce = useReducedMotion();
 
   return (
-    <section className="bg-white py-24 lg:py-32">
+    <section className="border-t border-rule bg-white py-24 lg:py-32">
       <div className="mx-auto max-w-[1536px] px-6 sm:px-10">
         <div className="max-w-[720px]">
           <h2 className="font-display text-[36px] uppercase leading-[0.95] tracking-[-0.0143em] text-ink sm:text-[48px] lg:text-[56px] lg:leading-[48px]">

@@ -1,6 +1,6 @@
 import { Hero } from "@/components/sections/Hero";
 import { FreeAudit } from "@/components/sections/FreeAudit";
-import { Platforms } from "@/components/sections/Platforms";
+import { PlatformSpotlight } from "@/components/sections/Platforms";
 import { Audience } from "@/components/sections/Audience";
 import { Process } from "@/components/sections/Process";
 import { WeeklyReport } from "@/components/sections/WeeklyReport";
@@ -15,13 +15,16 @@ export default function Home() {
     <main>
       <Hero />
       <FreeAudit />
-      <Platforms />
-      <Audience />
+      <PlatformSpotlight id="google-ads" />
       <Process />
+      <PlatformSpotlight id="meta-ads" />
       <WeeklyReport />
+      <PlatformSpotlight id="custom-websites" />
+      <Testimonials />
+      <PlatformSpotlight id="hubspot" />
+      <Audience />
       <Pricing />
       <Proof />
-      <Testimonials />
       <FAQ />
       <Closing />
     </main>
