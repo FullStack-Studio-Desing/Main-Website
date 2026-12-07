@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
 import { ArrowRight } from "@phosphor-icons/react";
@@ -13,9 +14,41 @@ const ease = [0.16, 1, 0.3, 1] as const;
 /** Served from /public so the clip is available before it is mirrored to R2. */
 const HERO_VIDEO = "/videos/hero-crew.mp4?v=2";
 const HERO_POSTER = "/images/hero-crew-poster.jpg";
+/** The clip plays once up to this point, then holds on that frame. */
+const HERO_STOP_AT = 2;
 
 export function Hero() {
   const reduce = useReducedMotion();
+  const videoRef = useRef<HTMLVideoElement>(null);
+
+  // Play from the start, then freeze at HERO_STOP_AT. Checks every frame where
+  // supported (timeupdate alone fires ~4x/s and would overshoot).
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video || reduce) return;
+
+    let frame = 0;
+    let held = false;
+    const hold = () => {
+      if (held) return;
+      held = true;
+      video.pause();
+      video.currentTime = HERO_STOP_AT;
+    };
+    const check = () => {
+      if (video.currentTime >= HERO_STOP_AT) hold();
+      else if ("requestVideoFrameCallback" in video)
+        frame = video.requestVideoFrameCallback(check);
+    };
+
+    video.addEventListener("timeupdate", check);
+    check();
+    return () => {
+      video.removeEventListener("timeupdate", check);
+      if (frame && "cancelVideoFrameCallback" in video)
+        video.cancelVideoFrameCallback(frame);
+    };
+  }, [reduce]);
 
   const enter = (delay: number) =>
     reduce
@@ -95,8 +128,8 @@ export function Hero() {
         <video
           src={HERO_VIDEO}
           poster={HERO_POSTER}
+          ref={videoRef}
           muted
-          loop
           playsInline
           autoPlay={!reduce}
           preload={reduce ? "metadata" : "auto"}
