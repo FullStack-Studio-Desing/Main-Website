@@ -60,7 +60,7 @@ export function Hero() {
         >
           <Link
             href={hero.primaryHref}
-            className={`${btnPrimary} group/btn h-14 w-full px-7 text-[17px] sm:w-auto`}
+            className={`${btnPrimary} group/btn h-14 w-full px-7 text-[17px] sm:w-auto sm:portrait:min-w-[15rem]`}
           >
             {hero.primaryCta}
             <ArrowRight
@@ -72,7 +72,7 @@ export function Hero() {
           </Link>
           <Link
             href={hero.secondaryHref}
-            className="inline-flex h-14 w-full items-center justify-center rounded-action border border-ink/15 bg-white px-7 text-[17px] font-medium text-ink transition-colors duration-200 hover:bg-paper focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-neon active:scale-[0.99] sm:w-auto"
+            className="inline-flex h-14 w-full items-center justify-center rounded-action border border-ink/15 bg-white px-7 text-[17px] font-medium text-ink transition-colors duration-200 hover:bg-paper focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-neon active:scale-[0.99] sm:w-auto sm:portrait:min-w-[15rem]"
           >
             {hero.secondaryCta}
           </Link>
