@@ -9,23 +9,25 @@ export default {
   ],
   theme: {
     extend: {
+      /* Brand hexes mirror the --color-* vars in globals.css. They are literal
+         here so opacity modifiers like bg-neon/20 generate CSS. */
       colors: {
-        forest: "var(--color-forest)",
-        ink: "var(--color-ink)",
-        moss: "var(--color-moss)",
+        forest: "#122314",
+        ink: "#273f2b",
+        moss: "#3e5b43",
         neon: {
-          DEFAULT: "var(--color-neon)",
-          active: "var(--color-neon-active)",
+          DEFAULT: "#68ef3f",
+          active: "#32d200",
         },
-        leaf: "var(--color-active-green)",
-        mint: "var(--color-mint)",
-        paper: "var(--color-paper)",
-        body: "var(--color-body)",
-        soft: "var(--color-muted)",
-        sage: "var(--color-sage)",
-        rule: "var(--color-rule)",
-        fog: "var(--color-fog)",
-        "input-edge": "var(--color-input-edge)",
+        leaf: "#26a200",
+        mint: "#e7f9dd",
+        paper: "#f2f5eb",
+        body: "#30322a",
+        soft: "#7e8371",
+        sage: "#b7bda5",
+        rule: "#d9deca",
+        fog: "#dcdfe3",
+        "input-edge": "#dde1e7",
         /* Platform accents: only inside that platform's own section. */
         brand: {
           google: "#4285F4",
