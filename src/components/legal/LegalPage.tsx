@@ -19,28 +19,42 @@ function slug(title: string) {
     .replace(/^-|-$/g, "");
 }
 
-/** Tracks which section is being read: the first one inside the reading band near the top. */
+/**
+ * Tracks which section is being read: the last one whose top has passed the
+ * reading line just under the sticky header. At the very bottom of the page
+ * the last section wins, since short closing sections never reach the line.
+ */
 function useActiveSection(ids: string[]) {
   const [active, setActive] = useState(ids[0]);
 
   useEffect(() => {
-    const visible = new Set<string>();
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const e of entries) {
-          if (e.isIntersecting) visible.add(e.target.id);
-          else visible.delete(e.target.id);
-        }
-        const first = ids.find((id) => visible.has(id));
-        if (first) setActive(first);
-      },
-      { rootMargin: "-112px 0px -55% 0px" },
-    );
-    for (const id of ids) {
-      const el = document.getElementById(id);
-      if (el) observer.observe(el);
-    }
-    return () => observer.disconnect();
+    const line = 160;
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const doc = document.documentElement;
+      if (window.scrollY + window.innerHeight >= doc.scrollHeight - 4) {
+        setActive(ids[ids.length - 1]);
+        return;
+      }
+      let current = ids[0];
+      for (const id of ids) {
+        const el = document.getElementById(id);
+        if (el && el.getBoundingClientRect().top <= line) current = id;
+      }
+      setActive(current);
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      cancelAnimationFrame(frame);
+    };
   }, [ids]);
 
   return active;
@@ -50,10 +64,13 @@ function TocLinks({
   items,
   active,
   onPick,
+  roomy = false,
 }: {
   items: { id: string; title: string }[];
   active?: string;
   onPick?: () => void;
+  /** Taller rows for touch (44px tap targets). */
+  roomy?: boolean;
 }) {
   return (
     <ol className="flex flex-col">
@@ -66,7 +83,8 @@ function TocLinks({
               onClick={onPick}
               aria-current={on ? "location" : undefined}
               className={cn(
-                "group relative flex gap-3 py-2 pl-4 text-[15px] leading-snug transition-colors duration-200",
+                "group relative flex gap-3 pl-4 text-[15px] leading-snug transition-colors duration-200",
+                roomy ? "min-h-11 items-center py-2.5" : "py-2",
                 on ? "font-semibold text-ink" : "text-body hover:text-ink",
               )}
             >
@@ -173,6 +191,7 @@ export function LegalPage({
               </summary>
               <nav aria-label="On this page" className="border-t border-rule px-2 pb-3 pt-2">
                 <TocLinks
+                  roomy
                   items={items}
                   onPick={() => detailsRef.current?.removeAttribute("open")}
                 />

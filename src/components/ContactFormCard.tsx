@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { ArrowRight, Check, CircleNotch } from "@phosphor-icons/react";
+import { useRef, useState } from "react";
+import { ArrowRight, Check, CircleNotch, WarningCircle } from "@phosphor-icons/react";
 import { brand, contact } from "@/data/site-copy";
 import { btnPrimary } from "@/components/buttons";
 import { GoogleSchedulingButton } from "@/components/GoogleSchedulingButton";
@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils";
 type Status = "idle" | "sending" | "sent" | "error";
 
 const field =
-  "w-full rounded-xl border border-rule bg-[#f7f9f2] px-4 text-base text-ink placeholder:text-soft outline-none transition-[border-color,background-color,box-shadow] duration-200 hover:border-sage focus:border-leaf focus:bg-white focus:ring-4 focus:ring-[#68ef3f]/30";
+  "w-full rounded-xl border border-rule bg-[#f7f9f2] px-4 text-base text-ink placeholder:text-soft outline-none transition-[border-color,background-color,box-shadow] duration-200 hover:border-sage focus:border-leaf focus:bg-white focus:ring-4 focus:ring-neon/30 [&:user-invalid]:border-red-500 [&:user-invalid]:bg-red-50/60 [&:user-invalid]:focus:ring-red-500/15";
 const inputClasses = cn(field, "h-12");
 const labelClasses = "text-sm font-medium text-ink";
 
@@ -42,6 +42,9 @@ export function ContactFormCard({
 }: Props) {
   const fid = (name: string) => `${idPrefix}-${name}`;
   const [status, setStatus] = useState<Status>("idle");
+  const cardRef = useRef<HTMLDivElement>(null);
+  /** Card height when the form was sent, so the thank-you state doesn't collapse the layout. */
+  const [sentHeight, setSentHeight] = useState<number>();
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -56,6 +59,7 @@ export function ContactFormCard({
         body: JSON.stringify(data),
       });
       if (!res.ok) throw new Error("Request failed");
+      setSentHeight(cardRef.current?.offsetHeight);
       setStatus("sent");
       form.reset();
     } catch {
@@ -75,8 +79,10 @@ export function ContactFormCard({
       )}
 
       <div
+        ref={cardRef}
+        style={status === "sent" && sentHeight ? { minHeight: sentHeight } : undefined}
         className={cn(
-          "relative rounded-[28px] bg-white text-ink shadow-[0_30px_80px_-30px_rgba(18,35,20,0.35)] ring-1 ring-[#273f2b]/[0.08] sm:rounded-[32px]",
+          "relative flex flex-col justify-center rounded-[28px] bg-white text-ink shadow-[0_30px_80px_-30px_rgba(18,35,20,0.35)] ring-1 ring-ink/[0.08] sm:rounded-[32px]",
           compact ? "p-6 sm:p-8" : "p-6 sm:p-9 xl:p-10",
         )}
       >
@@ -197,18 +203,29 @@ export function ContactFormCard({
               </div>
 
               {status === "error" && (
-                <p role="alert" className="text-base text-red-600">
-                  Something went wrong sending your message. Please try again,
-                  or email us directly at {brand.email}.
+                <p
+                  role="alert"
+                  className="flex gap-3 rounded-2xl bg-red-50 px-4 py-3 text-[15px] leading-snug text-red-800 ring-1 ring-red-200"
+                >
+                  <WarningCircle size={22} weight="duotone" className="mt-px shrink-0 text-red-600" aria-hidden />
+                  <span>
+                    Something went wrong sending your message. Please try again,
+                    or email us directly at{" "}
+                    <a href={`mailto:${brand.email}`} className="whitespace-nowrap font-semibold underline underline-offset-2">
+                      {brand.email}
+                    </a>
+                    .
+                  </span>
                 </p>
               )}
 
               <button
                 type="submit"
                 disabled={status === "sending"}
+                aria-busy={status === "sending"}
                 className={cn(
                   btnPrimary,
-                  "group/btn mt-1 h-14 w-full px-7 disabled:opacity-60 sm:w-auto sm:self-start",
+                  "group/btn mt-1 h-14 w-full px-7 disabled:cursor-progress disabled:opacity-75 sm:w-auto sm:self-start",
                 )}
               >
                 {status === "sending" ? (

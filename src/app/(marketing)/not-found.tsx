@@ -66,7 +66,7 @@ export default function MarketingNotFound() {
           </motion.div>
           <motion.p
             {...enter(reduce, 0.18)}
-            className="mt-5 max-w-[30rem] text-lg font-medium leading-snug text-body sm:text-2xl"
+            className="mt-5 max-w-[30rem] text-balance text-lg font-medium leading-snug text-body sm:text-2xl"
           >
             It may have moved in our latest redesign.
           </motion.p>

@@ -117,7 +117,7 @@ function ContactHero() {
             id="contact-form"
             className="relative mx-auto w-full max-w-[600px] scroll-mt-24 pt-[92px] sm:pt-[116px] lg:landscape:col-start-2 lg:landscape:row-span-2 lg:landscape:row-start-1 lg:landscape:max-w-none lg:landscape:self-center [@media(min-width:1024px)_and_(orientation:landscape)_and_(max-height:860px)]:pt-[92px]"
           >
-            <GlowBlob color="bg-[#68ef3f]/30" className="top-28 sm:top-32" />
+            <GlowBlob color="bg-neon/30" className="top-28 sm:top-32" />
             <CrewMascot
               character="fox"
               crop="bust"
@@ -147,7 +147,7 @@ function ContactHero() {
               label={copy.booking}
               icon={<CalendarCheck size={20} weight="duotone" aria-hidden />}
               className="w-full sm:w-auto"
-              buttonClassName="inline-flex h-14 w-full items-center justify-center gap-2 rounded-action border border-[#273f2b]/15 bg-white px-7 text-[17px] font-medium text-ink transition-colors duration-200 hover:bg-paper focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-neon active:scale-[0.99] sm:w-auto"
+              buttonClassName="inline-flex h-14 w-full items-center justify-center gap-2 rounded-action border border-ink/15 bg-white px-7 text-[17px] font-medium text-ink transition-colors duration-200 hover:bg-paper focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-neon active:scale-[0.99] sm:w-auto"
             />
             <div className="flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:gap-x-8">
               <Detail icon={<EnvelopeSimple size={20} weight="duotone" aria-hidden />}>

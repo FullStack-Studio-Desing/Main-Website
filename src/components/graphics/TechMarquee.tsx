@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { useReducedMotion } from "framer-motion";
 import { mediaUrl } from "@/lib/media";
@@ -53,15 +54,29 @@ const fades = { white: "from-white", paper: "from-paper" } as const;
 export function TechMarquee({
   className = "",
   fade = "white",
+  label = "Platforms we work with",
 }: {
   className?: string;
   fade?: keyof typeof fades;
+  /** Accessible name for the logo strip. */
+  label?: string;
 }) {
   const reduce = useReducedMotion();
   const row = [...brands, ...brands];
+  const ref = useRef<HTMLDivElement>(null);
+  const [onScreen, setOnScreen] = useState(true);
+
+  // Pause the loop while it is scrolled out of view.
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver(([e]) => setOnScreen(e.isIntersecting));
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
 
   return (
-    <div className={`relative overflow-hidden ${className}`} aria-label="Platforms we work with">
+    <div ref={ref} role="group" className={`relative overflow-hidden ${className}`} aria-label={label}>
       <div
         aria-hidden
         className={`pointer-events-none absolute inset-y-0 left-0 z-10 w-10 bg-gradient-to-r ${fades[fade]} to-transparent`}
@@ -72,7 +87,7 @@ export function TechMarquee({
       />
       <div
         className={`flex w-max items-end gap-6 md:gap-8 ${reduce ? "" : "animate-marquee"}`}
-        style={reduce ? undefined : { animationDuration: "28s" }}
+        style={reduce ? undefined : { animationDuration: "28s", animationPlayState: onScreen ? "running" : "paused" }}
       >
         {row.map((brand, i) => (
           <BrandIcon key={`${brand.name}-${i}`} {...brand} />
