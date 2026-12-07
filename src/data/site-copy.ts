@@ -568,6 +568,12 @@ export const audit = {
     ],
     trafficLabel: "Monthly visits from Google",
     traffic: { before: 310, after: 2140 },
+    /** Last 12 months of Google visits, drawn as the chart. */
+    trafficTrend: {
+      before: [295, 310, 288, 302, 315, 298, 306, 292, 318, 300, 296, 310],
+      after: [310, 380, 470, 590, 720, 860, 1020, 1210, 1430, 1650, 1900, 2140],
+    },
+    url: "yourwebsite.com",
     footnote: "Illustrative example. Your audit uses your real numbers.",
   },
 } as const;
