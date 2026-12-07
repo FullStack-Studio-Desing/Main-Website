@@ -36,10 +36,10 @@ function Spotlight({ platform, flip }: { platform: Platform; flip: boolean }) {
         }`}
       >
         {/* Character. Its white backdrop melts into the section; on desktop it runs
-            1.5x the column width and bleeds into the gutters. */}
+            1.8x the column width and bleeds into the gutters. */}
         <motion.div
           {...reveal(0, flip ? 32 : -32)}
-          className={`mx-auto w-full max-w-[300px] sm:max-w-[400px] lg:-mx-[25%] lg:w-[150%] lg:max-w-none ${
+          className={`mx-auto w-full max-w-[300px] sm:max-w-[400px] lg:-mx-[40%] lg:w-[180%] lg:max-w-none ${
             flip ? "lg:order-2" : ""
           }`}
         >
@@ -48,7 +48,7 @@ function Spotlight({ platform, flip }: { platform: Platform; flip: boolean }) {
             alt={platform.imageAlt}
             width={1024}
             height={1024}
-            sizes="(min-width: 1024px) 780px, (min-width: 640px) 400px, 300px"
+            sizes="(min-width: 1024px) 940px, (min-width: 640px) 400px, 300px"
             className="h-auto w-full select-none"
           />
         </motion.div>
