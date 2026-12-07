@@ -6,7 +6,6 @@ import Link from "next/link";
 import { motion, useInView, useReducedMotion } from "framer-motion";
 import {
   ArrowRight,
-  CheckCircle,
   Gauge,
   MagnifyingGlass,
   TrendUp,
@@ -291,30 +290,23 @@ export function FreeAudit() {
 
       <div className="relative mx-auto grid w-full max-w-[1280px] items-center gap-12 px-6 sm:px-10 lg:grid-cols-2 lg:gap-16">
         <div>
-          <motion.h2 {...reveal(0)} className="font-display uppercase tracking-[-0.03em]">
-            <span className="block text-[13vw] leading-[0.9] sm:text-[76px] lg:text-[80px]">
-              {audit.headlineLead}
-            </span>
-            <span className="block text-[34vw] leading-[0.8] text-neon sm:text-[200px] lg:text-[200px]">
-              {audit.freeWord}
-            </span>
-            <span className="mt-2 block text-[13vw] leading-[0.9] sm:whitespace-nowrap sm:text-[76px] lg:text-[80px]">
-              {audit.headline}
-            </span>
+          <motion.h2
+            {...reveal(0)}
+            className="font-display text-[15vw] uppercase leading-[0.88] tracking-[-0.03em] sm:text-[88px] lg:text-[92px]"
+          >
+            {audit.headline} <span className="text-neon">{audit.headlineEmphasis}</span>
           </motion.h2>
 
-          <motion.p {...reveal(0.1)} className="mt-7 max-w-[34rem] text-xl leading-snug text-white/80 sm:text-2xl">
+          <motion.span
+            {...reveal(0.08)}
+            className="mt-7 inline-flex items-center rounded-full bg-neon px-5 py-2 font-display text-[26px] uppercase leading-none tracking-[-0.01em] text-forest sm:text-[30px]"
+          >
+            {audit.badge}
+          </motion.span>
+
+          <motion.p {...reveal(0.1)} className="mt-6 max-w-[34rem] text-xl leading-snug text-white/80 sm:text-2xl">
             {audit.intro}
           </motion.p>
-
-          <motion.ul {...reveal(0.15)} className="mt-8 flex flex-wrap gap-x-6 gap-y-3">
-            {audit.checks.map((c) => (
-              <li key={c} className="flex items-center gap-2 text-lg font-semibold">
-                <CheckCircle size={24} weight="fill" className="text-neon" aria-hidden />
-                {c}
-              </li>
-            ))}
-          </motion.ul>
 
           <motion.div {...reveal(0.2)} className="mt-10 flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-6">
             <Link
@@ -336,7 +328,7 @@ export function FreeAudit() {
             {...reveal(0.25)}
             className="mt-10 flex flex-wrap items-center justify-center gap-x-8 gap-y-4 border-t border-white/10 pt-8 sm:justify-start"
           >
-            <span className="text-sm font-semibold uppercase tracking-[0.16em] text-white/55">
+            <span className="basis-full text-center text-sm font-semibold uppercase tracking-[0.16em] text-white/55 sm:basis-auto sm:text-left">
               {audit.toolsLabel}
             </span>
             {audit.tools.map((t) => (

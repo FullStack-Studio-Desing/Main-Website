@@ -534,12 +534,11 @@ export function getService(slug: string): Service | undefined {
 
 /** Free website audit, right under the hero. The report card is an illustrative sample. */
 export const audit = {
-  headlineLead: "Get a",
-  freeWord: "Free",
-  headline: "website audit",
+  headline: "Is your website losing you",
+  headlineEmphasis: "customers?",
+  badge: "Free audit",
   intro:
-    "See your score, your SEO, and where you rank on Google. Then see what it looks like after we fix it.",
-  checks: ["Website score", "SEO health", "Keyword rankings"],
+    "Find out in one free audit: your score, your SEO, and where you rank on Google.",
   cta: "Get my free audit",
   ctaHref: "/contact",
   ctaNote: "No cost. No obligation.",
