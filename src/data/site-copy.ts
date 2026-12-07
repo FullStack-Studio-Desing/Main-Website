@@ -532,6 +532,49 @@ export function getService(slug: string): Service | undefined {
   return services.find((s) => s.slug === slug);
 }
 
+/** Free website audit, right under the hero. The report card is an illustrative sample. */
+export const audit = {
+  eyebrow: "Free website audit",
+  headline: "How does your website",
+  headlineEmphasis: "really score?",
+  intro:
+    "We check your speed, SEO, and keyword rankings, then show you exactly what we would fix and what it is worth.",
+  checks: ["Website score", "SEO health", "Keyword rankings"],
+  form: {
+    website: "yourwebsite.com",
+    name: "Your name",
+    email: "Email",
+    submit: "Get my free audit",
+    sending: "Sending...",
+    sent: "Got it! We will email your audit soon.",
+    error: "Something went wrong. Please try again.",
+    service: "Free website audit",
+  },
+  sample: {
+    label: "Example audit",
+    business: "Local roofing company",
+    before: "Before",
+    after: "After 90 days",
+    scoreLabel: "Website score",
+    score: { before: 42, after: 93 },
+    metrics: [
+      { label: "Page speed", before: 38, after: 96 },
+      { label: "SEO", before: 54, after: 98 },
+      { label: "Mobile", before: 61, after: 97 },
+      { label: "Accessibility", before: 70, after: 95 },
+    ],
+    keywordsLabel: "Google ranking",
+    keywords: [
+      { term: "roof repair near me", before: "Not ranked", after: "#3" },
+      { term: "roofing company in town", before: "#41", after: "#2" },
+      { term: "emergency roof leak", before: "#67", after: "#5" },
+    ],
+    trafficLabel: "Monthly visits from Google",
+    traffic: { before: 310, after: 2140 },
+    footnote: "Illustrative example. Your audit uses your real numbers.",
+  },
+} as const;
+
 /** Homepage platform spotlights, right under the hero. Image side alternates. */
 export const platforms = [
   {
