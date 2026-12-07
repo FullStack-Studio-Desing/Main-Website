@@ -76,7 +76,7 @@ function Spotlight({ platform, flip }: { platform: Platform; flip: boolean }) {
 
           <motion.h2
             {...reveal(0.1)}
-            className="mt-6 font-display text-[40px] uppercase leading-[0.92] tracking-[-0.02em] text-ink sm:text-[56px] lg:text-[64px]"
+            className="mt-6 font-display text-[48px] uppercase leading-[0.9] tracking-[-0.02em] text-ink sm:text-[68px] lg:text-[84px]"
           >
             {platform.headline}{" "}
             <span style={{ color: platform.accent }}>{platform.headlineEmphasis}</span>
@@ -84,42 +84,32 @@ function Spotlight({ platform, flip }: { platform: Platform; flip: boolean }) {
 
           <motion.p
             {...reveal(0.15)}
-            className="mt-6 max-w-[38rem] text-lg leading-snug text-body sm:text-xl"
+            className="mt-6 max-w-[34rem] text-xl leading-snug text-body sm:text-2xl"
           >
             {platform.intro}
           </motion.p>
 
-          <ul className="mt-10 grid gap-x-10 gap-y-7 sm:grid-cols-2">
+          <ul className="mt-10 grid gap-x-8 gap-y-5 sm:grid-cols-2">
             {platform.items.map((item, i) => (
-              <motion.li key={item.title} {...reveal(0.2 + i * 0.04)} className="flex gap-3">
+              <motion.li
+                key={item}
+                {...reveal(0.2 + i * 0.05)}
+                className="flex items-center gap-3 text-xl font-semibold text-ink sm:text-[22px]"
+              >
                 <span
-                  className="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-white"
+                  className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-white"
                   style={{ backgroundColor: platform.accent }}
                   aria-hidden
                 >
-                  <Check size={14} weight="bold" />
+                  <Check size={16} weight="bold" />
                 </span>
-                <div>
-                  <h3 className="text-[17px] font-semibold leading-tight text-ink">{item.title}</h3>
-                  <p className="mt-1.5 text-[15px] leading-snug text-body">{item.detail}</p>
-                </div>
+                {item}
               </motion.li>
             ))}
           </ul>
 
-          <motion.div {...reveal(0.3)} className="mt-10 flex flex-wrap gap-2">
-            {platform.included.map((tag) => (
-              <span
-                key={tag}
-                className="rounded-full border border-rule px-3.5 py-1.5 text-sm font-medium text-ink"
-              >
-                {tag}
-              </span>
-            ))}
-          </motion.div>
-
           <motion.div
-            {...reveal(0.35)}
+            {...reveal(0.4)}
             className="mt-10 flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4"
           >
             <Link
