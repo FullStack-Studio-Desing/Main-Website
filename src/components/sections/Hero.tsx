@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
 import { ArrowRight } from "@phosphor-icons/react";
@@ -14,8 +14,6 @@ const ease = [0.16, 1, 0.3, 1] as const;
 /** Served from /public so the clip is available before it is mirrored to R2. */
 const HERO_VIDEO = "/videos/hero-crew.mp4?v=2";
 const HERO_POSTER = "/images/hero-crew-poster.jpg";
-/** Shown whenever the clip is paused. Same 2100×1156 frame as the video so the swap lines up. */
-const HERO_STILL = "/images/hero-crew-still.jpg";
 /** The clip plays once up to this point, then holds on that frame. */
 const HERO_STOP_AT = 2.05;
 /** Mouse still for this long over the hero pauses the clip again. */
@@ -25,13 +23,11 @@ export function Hero() {
   const reduce = useReducedMotion();
   const sectionRef = useRef<HTMLElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
-  const [still, setStill] = useState(false);
 
   // Play from the start, then freeze at HERO_STOP_AT. Checks every frame where
   // supported (timeupdate alone fires ~4x/s and would overshoot).
   // After that, moving the mouse over the hero plays on from HERO_STOP_AT
   // (wrapping back to it at the end) and stopping the mouse pauses again.
-  // While paused, the HERO_STILL picture sits over the clip.
   useEffect(() => {
     const video = videoRef.current;
     const section = sectionRef.current;
@@ -47,7 +43,6 @@ export function Hero() {
       held = true;
       video.pause();
       video.currentTime = HERO_STOP_AT;
-      setStill(true);
     };
     const check = () => {
       if (video.currentTime >= HERO_STOP_AT) hold();
@@ -58,9 +53,7 @@ export function Hero() {
     const stop = () => {
       moving = false;
       clearTimeout(idle);
-      if (!held) return;
-      video.pause();
-      setStill(true);
+      if (held) video.pause();
     };
     const onMove = (e: PointerEvent) => {
       if (e.pointerType !== "mouse" || !held) return;
@@ -68,13 +61,11 @@ export function Hero() {
       clearTimeout(idle);
       idle = setTimeout(stop, MOVE_IDLE_MS);
       if (video.paused) void video.play().catch(() => {});
-      setStill(false);
     };
     const onEnded = () => {
       if (!held) return;
       video.currentTime = HERO_STOP_AT;
       if (moving) void video.play().catch(() => {});
-      else setStill(true);
     };
 
     video.addEventListener("timeupdate", check);
@@ -171,30 +162,17 @@ export function Hero() {
         aria-hidden
         className="pointer-events-none absolute inset-x-0 bottom-0 z-0 flex justify-center"
       >
-        <div className="relative w-[285vw] max-w-none shrink-0 select-none sm:w-[128vw] lg:landscape:w-[min(138vw,2100px)] lg:landscape:translate-y-[max(4rem,calc(min(38.4vw,584px)_-_100dvh_+_470px))]">
-          <video
-            src={HERO_VIDEO}
-            poster={HERO_POSTER}
-            ref={videoRef}
-            muted
-            playsInline
-            autoPlay={!reduce}
-            preload={reduce ? "metadata" : "auto"}
-            disablePictureInPicture
-            className="block h-auto w-full"
-          />
-          {/* eslint-disable-next-line @next/next/no-img-element -- must match the video box exactly */}
-          <img
-            src={HERO_STILL}
-            alt=""
-            width={2100}
-            height={1156}
-            decoding="async"
-            className={`absolute inset-0 h-full w-full transition-opacity duration-150 ${
-              still || reduce ? "opacity-100" : "opacity-0"
-            }`}
-          />
-        </div>
+        <video
+          src={HERO_VIDEO}
+          poster={HERO_POSTER}
+          ref={videoRef}
+          muted
+          playsInline
+          autoPlay={!reduce}
+          preload={reduce ? "metadata" : "auto"}
+          disablePictureInPicture
+          className="block h-auto w-[285vw] max-w-none select-none sm:w-[128vw] lg:landscape:w-[min(138vw,2100px)] lg:landscape:shrink-0 lg:landscape:translate-y-[max(4rem,calc(min(38.4vw,584px)_-_100dvh_+_470px))]"
+        />
       </div>
     </section>
   );
