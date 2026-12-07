@@ -78,7 +78,7 @@ export function Hero() {
           </Link>
         </motion.div>
 
-        <motion.div {...enter(0.26)} className="-mx-6 mt-8 w-[calc(100%+3rem)] sm:hidden">
+        <motion.div {...enter(0.26)} className="-mx-6 mt-8 w-[calc(100%+3rem)] sm:-mx-10 sm:mt-10 sm:w-[calc(100%+5rem)] lg:landscape:hidden">
           <TechMarquee />
         </motion.div>
       </div>
