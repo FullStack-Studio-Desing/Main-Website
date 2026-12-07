@@ -1,0 +1,208 @@
+"use client";
+
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { motion, useReducedMotion } from "framer-motion";
+import { CalendarBlank, CaretDown } from "@phosphor-icons/react";
+import { cn } from "@/lib/utils";
+import { enter } from "@/lib/motion";
+import { DisplayHeading } from "@/components/brand/DisplayHeading";
+import { GridTexture } from "@/components/brand/GridTexture";
+import { CrewMascot } from "@/components/graphics/CrewMascot";
+
+export type LegalSection = { title: string; content: ReactNode };
+
+function slug(title: string) {
+  return title
+    .toLowerCase()
+    .replace(/['’]/g, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+}
+
+/** Tracks which section is being read: the first one inside the reading band near the top. */
+function useActiveSection(ids: string[]) {
+  const [active, setActive] = useState(ids[0]);
+
+  useEffect(() => {
+    const visible = new Set<string>();
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (e.isIntersecting) visible.add(e.target.id);
+          else visible.delete(e.target.id);
+        }
+        const first = ids.find((id) => visible.has(id));
+        if (first) setActive(first);
+      },
+      { rootMargin: "-112px 0px -55% 0px" },
+    );
+    for (const id of ids) {
+      const el = document.getElementById(id);
+      if (el) observer.observe(el);
+    }
+    return () => observer.disconnect();
+  }, [ids]);
+
+  return active;
+}
+
+function TocLinks({
+  items,
+  active,
+  onPick,
+}: {
+  items: { id: string; title: string }[];
+  active?: string;
+  onPick?: () => void;
+}) {
+  return (
+    <ol className="flex flex-col">
+      {items.map((item, i) => {
+        const on = item.id === active;
+        return (
+          <li key={item.id}>
+            <a
+              href={`#${item.id}`}
+              onClick={onPick}
+              aria-current={on ? "location" : undefined}
+              className={cn(
+                "group relative flex gap-3 py-2 pl-4 text-[15px] leading-snug transition-colors duration-200",
+                on ? "font-semibold text-ink" : "text-body hover:text-ink",
+              )}
+            >
+              <span
+                aria-hidden
+                className={cn(
+                  "absolute inset-y-1.5 left-0 w-[3px] origin-top rounded-full bg-neon transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]",
+                  on ? "scale-y-100" : "scale-y-0",
+                )}
+              />
+              <span aria-hidden className="w-5 shrink-0 tabular-nums text-soft">
+                {String(i + 1).padStart(2, "0")}
+              </span>
+              {item.title}
+            </a>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
+/**
+ * Shared shell for the legal pages: a paper hero band with the title, the
+ * "Last updated" pill and the owl, then the text with a sticky table of
+ * contents (desktop) or a collapsible "On this page" (phone and tablet).
+ * Reading pages stay still: only the headline has an entrance.
+ */
+export function LegalPage({
+  title,
+  emphasis,
+  updated,
+  sections,
+}: {
+  title: string;
+  emphasis?: string;
+  updated: string;
+  sections: LegalSection[];
+}) {
+  const reduce = useReducedMotion();
+  const items = sections.map((s) => ({ id: slug(s.title), title: s.title }));
+  const [ids] = useState(() => items.map((i) => i.id));
+  const active = useActiveSection(ids);
+  const detailsRef = useRef<HTMLDetailsElement>(null);
+
+  return (
+    <main>
+      <section
+        data-hero
+        className="relative overflow-hidden border-b border-rule bg-paper pb-12 pt-32 sm:min-h-[40vh] sm:pb-14 sm:pt-40 lg:pt-44"
+      >
+        <GridTexture tone="light" />
+        <div className="relative mx-auto flex h-full max-w-[1180px] flex-col justify-end px-6 sm:px-10 sm:pr-[260px] lg:pr-[340px]">
+          <DisplayHeading
+            as="h1"
+            entrance="enter"
+            emphasis={emphasis}
+            className="text-[14vw] leading-[0.88] tracking-[-0.03em] sm:text-[76px] lg:text-[96px]"
+          >
+            {title}
+          </DisplayHeading>
+          <motion.p
+            {...enter(reduce, 0.1)}
+            className="mt-6 inline-flex h-10 items-center gap-2 self-start rounded-proof bg-white pl-2 pr-4 text-sm font-medium text-ink ring-1 ring-rule sm:text-[15px]"
+          >
+            <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-neon">
+              <CalendarBlank size={15} weight="bold" aria-hidden />
+            </span>
+            Last updated {updated}
+          </motion.p>
+        </div>
+        <CrewMascot
+          character="owl"
+          alt=""
+          sizes="(min-width: 1024px) 300px, 230px"
+          className="pointer-events-none absolute bottom-0 right-[max(1.5rem,calc((100vw-1180px)/2+1.5rem))] hidden w-[230px] translate-y-[4%] mix-blend-multiply sm:block lg:w-[300px]"
+        />
+      </section>
+
+      <section className="bg-white py-12 sm:py-16 lg:py-24">
+        <div className="mx-auto grid max-w-[1180px] gap-10 px-6 sm:px-10 lg:grid-cols-[230px_minmax(0,1fr)] lg:gap-16 xl:gap-20">
+          <aside className="hidden lg:block">
+            <nav aria-label="On this page" className="sticky top-32">
+              <p className="mb-3 pl-4 text-xs font-semibold uppercase tracking-[0.14em] text-soft">
+                On this page
+              </p>
+              <TocLinks items={items} active={active} />
+            </nav>
+          </aside>
+
+          <div className="min-w-0 max-w-3xl">
+            <details
+              ref={detailsRef}
+              className="group mb-10 rounded-2xl bg-paper ring-1 ring-rule lg:hidden"
+            >
+              <summary className="flex h-14 cursor-pointer list-none items-center justify-between px-5 text-base font-semibold text-ink [&::-webkit-details-marker]:hidden">
+                On this page
+                <CaretDown
+                  size={18}
+                  weight="bold"
+                  aria-hidden
+                  className="transition-transform duration-200 group-open:rotate-180"
+                />
+              </summary>
+              <nav aria-label="On this page" className="border-t border-rule px-2 pb-3 pt-2">
+                <TocLinks
+                  items={items}
+                  onPick={() => detailsRef.current?.removeAttribute("open")}
+                />
+              </nav>
+            </details>
+
+            <div className="flex flex-col text-[17px] leading-relaxed text-body">
+              {sections.map((s, i) => (
+                <section
+                  key={items[i].id}
+                  id={items[i].id}
+                  aria-labelledby={`${items[i].id}-title`}
+                  className={cn("scroll-mt-28", i > 0 && "mt-10 border-t border-rule pt-10")}
+                >
+                  <h2
+                    id={`${items[i].id}-title`}
+                    className="flex items-baseline gap-3 text-2xl font-semibold leading-8 tracking-[-0.01em] text-ink"
+                  >
+                    <span aria-hidden className="font-display text-xl text-leaf">
+                      {String(i + 1).padStart(2, "0")}
+                    </span>
+                    {s.title}
+                  </h2>
+                  <div className="mt-4 flex flex-col gap-3">{s.content}</div>
+                </section>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  );
+}

@@ -47,7 +47,16 @@ function BrandIcon({ name, src, width, height }: Brand) {
   );
 }
 
-export function TechMarquee({ className = "" }: { className?: string }) {
+/** Edge-fade colour; must match the surface the marquee sits on. */
+const fades = { white: "from-white", paper: "from-paper" } as const;
+
+export function TechMarquee({
+  className = "",
+  fade = "white",
+}: {
+  className?: string;
+  fade?: keyof typeof fades;
+}) {
   const reduce = useReducedMotion();
   const row = [...brands, ...brands];
 
@@ -55,11 +64,11 @@ export function TechMarquee({ className = "" }: { className?: string }) {
     <div className={`relative overflow-hidden ${className}`} aria-label="Platforms we work with">
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-y-0 left-0 z-10 w-10 bg-gradient-to-r from-white to-transparent"
+        className={`pointer-events-none absolute inset-y-0 left-0 z-10 w-10 bg-gradient-to-r ${fades[fade]} to-transparent`}
       />
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-y-0 right-0 z-10 w-10 bg-gradient-to-l from-white to-transparent"
+        className={`pointer-events-none absolute inset-y-0 right-0 z-10 w-10 bg-gradient-to-l ${fades[fade]} to-transparent`}
       />
       <div
         className={`flex w-max items-end gap-6 md:gap-8 ${reduce ? "" : "animate-marquee"}`}

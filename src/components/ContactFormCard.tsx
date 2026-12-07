@@ -1,20 +1,19 @@
 "use client";
 
 import { useState } from "react";
-import { CircleNotch } from "@phosphor-icons/react";
+import { ArrowRight, Check, CircleNotch } from "@phosphor-icons/react";
 import { brand, contact } from "@/data/site-copy";
-import { btnInverse } from "@/components/buttons";
+import { btnPrimary } from "@/components/buttons";
 import { GoogleSchedulingButton } from "@/components/GoogleSchedulingButton";
-import {
-  StickerOrbit,
-  StickerPill,
-  StickerStack,
-} from "@/components/graphics/BrandStickers";
+import { StickerBurst, StickerPill, StickerStack } from "@/components/graphics/BrandStickers";
+import { cn } from "@/lib/utils";
 
 type Status = "idle" | "sending" | "sent" | "error";
 
-const inputClasses =
-  "h-12 w-full rounded-md border border-input-edge bg-white px-4 text-base text-ink placeholder:text-soft outline-none transition-colors duration-200 focus:border-leaf";
+const field =
+  "w-full rounded-xl border border-rule bg-[#f7f9f2] px-4 text-base text-ink placeholder:text-soft outline-none transition-[border-color,background-color,box-shadow] duration-200 hover:border-sage focus:border-leaf focus:bg-white focus:ring-4 focus:ring-[#68ef3f]/30";
+const inputClasses = cn(field, "h-12");
+const labelClasses = "text-sm font-medium text-ink";
 
 type Props = {
   /** Compact layout for hero (slightly tighter padding / fewer rows). */
@@ -22,17 +21,24 @@ type Props = {
   /** Show schedule CTA above the form. */
   showSchedule?: boolean;
   stickerLabel?: string;
+  /** Card title above the fields. */
   eyeline?: string;
   /** Prefix for input ids when multiple forms can exist. */
   idPrefix?: string;
+  className?: string;
 };
 
+/**
+ * White form card for light surfaces. Posts the fields as JSON to
+ * /api/contact and swaps to a thank-you state on success.
+ */
 export function ContactFormCard({
   compact = false,
   showSchedule = true,
   stickerLabel = "Let's grow",
   eyeline = contact.formDivider,
   idPrefix = "contact",
+  className,
 }: Props) {
   const fid = (name: string) => `${idPrefix}-${name}`;
   const [status, setStatus] = useState<Status>("idle");
@@ -58,30 +64,32 @@ export function ContactFormCard({
   }
 
   return (
-    <div className="relative w-full">
-      <StickerOrbit className="pointer-events-none absolute -left-12 -top-10 hidden h-32 w-32 xl:block" />
-      <StickerOrbit
-        className="pointer-events-none absolute -bottom-8 -right-10 hidden h-36 w-36 xl:block"
-        tone="sage"
-      />
-      <div className="pointer-events-none absolute -right-3 -top-4 z-10 hidden sm:block">
-        <StickerPill tone="neon" animate={false}>
-          <StickerStack className="h-4 w-4" tone="ink" />
-          {stickerLabel}
-        </StickerPill>
-      </div>
+    <div className={cn("relative w-full", className)}>
+      {stickerLabel && (
+        <div className="pointer-events-none absolute -top-4 right-6 z-20 hidden sm:block">
+          <StickerPill tone="neon" animate={false}>
+            <StickerStack className="h-4 w-4" tone="ink" />
+            {stickerLabel}
+          </StickerPill>
+        </div>
+      )}
 
       <div
-        className={`relative rounded-[32px] bg-white text-ink shadow-form-lift ${
-          compact ? "p-7 sm:p-8 lg:p-9" : "p-8 sm:p-10 lg:p-12"
-        }`}
+        className={cn(
+          "relative rounded-[28px] bg-white text-ink shadow-[0_30px_80px_-30px_rgba(18,35,20,0.35)] ring-1 ring-[#273f2b]/[0.08] sm:rounded-[32px]",
+          compact ? "p-6 sm:p-8" : "p-6 sm:p-9 xl:p-10",
+        )}
       >
         {status === "sent" ? (
-          <div>
-            <h3 className="text-2xl font-medium leading-8 tracking-[-0.0125em] text-ink">
+          <div role="status" className="flex flex-col items-start py-6 sm:py-10">
+            <span className="relative inline-flex h-16 w-16 items-center justify-center rounded-full bg-neon text-ink">
+              <Check size={30} weight="bold" aria-hidden />
+              <StickerBurst className="absolute -right-6 -top-5 h-9 w-9" tone="neon" />
+            </span>
+            <h3 className="mt-6 font-display text-[32px] uppercase leading-[0.95] text-ink sm:text-[40px]">
               Got it. Talk soon.
             </h3>
-            <p className="mt-4 text-base leading-relaxed text-body">
+            <p className="mt-4 max-w-[34ch] text-lg leading-snug text-body">
               Your message is in our inbox. Expect a reply within one business
               day.
             </p>
@@ -104,16 +112,13 @@ export function ContactFormCard({
               </div>
             )}
 
-            <form onSubmit={handleSubmit} className="flex flex-col gap-5">
-              <p className="text-sm font-medium uppercase tracking-[0.08em] text-soft">
+            <form onSubmit={handleSubmit} className="flex flex-col gap-4 sm:gap-5">
+              <h2 className="font-display text-[28px] uppercase leading-none tracking-[-0.01em] text-ink sm:text-[34px]">
                 {eyeline}
-              </p>
-              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+              </h2>
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5">
                 <div className="flex flex-col gap-2">
-                  <label
-                    htmlFor={fid("name")}
-                    className="text-base font-medium text-ink"
-                  >
+                  <label htmlFor={fid("name")} className={labelClasses}>
                     Name
                   </label>
                   <input
@@ -127,10 +132,7 @@ export function ContactFormCard({
                   />
                 </div>
                 <div className="flex flex-col gap-2">
-                  <label
-                    htmlFor={fid("email")}
-                    className="text-base font-medium text-ink"
-                  >
+                  <label htmlFor={fid("email")} className={labelClasses}>
                     Email
                   </label>
                   <input
@@ -145,12 +147,9 @@ export function ContactFormCard({
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5">
                 <div className="flex flex-col gap-2">
-                  <label
-                    htmlFor={fid("company")}
-                    className="text-base font-medium text-ink"
-                  >
+                  <label htmlFor={fid("company")} className={labelClasses}>
                     Company
                   </label>
                   <input
@@ -163,10 +162,7 @@ export function ContactFormCard({
                   />
                 </div>
                 <div className="flex flex-col gap-2">
-                  <label
-                    htmlFor={fid("budget")}
-                    className="text-base font-medium text-ink"
-                  >
+                  <label htmlFor={fid("budget")} className={labelClasses}>
                     Plan you&apos;re considering
                   </label>
                   <select
@@ -187,24 +183,21 @@ export function ContactFormCard({
               </div>
 
               <div className="flex flex-col gap-2">
-                <label
-                  htmlFor={fid("message")}
-                  className="text-base font-medium text-ink"
-                >
+                <label htmlFor={fid("message")} className={labelClasses}>
                   What are you trying to grow?
                 </label>
                 <textarea
                   id={fid("message")}
                   name="message"
                   required
-                  rows={compact ? 3 : 5}
+                  rows={compact ? 3 : 4}
                   placeholder="Tell us about your business and goals"
-                  className="w-full resize-y rounded-md border border-input-edge bg-white px-4 py-3 text-base text-ink placeholder:text-soft outline-none transition-colors duration-200 focus:border-leaf"
+                  className={cn(field, "resize-y py-3 [@media(min-width:1024px)_and_(orientation:landscape)_and_(max-height:860px)]:h-24")}
                 />
               </div>
 
               {status === "error" && (
-                <p className="text-base text-red-600">
+                <p role="alert" className="text-base text-red-600">
                   Something went wrong sending your message. Please try again,
                   or email us directly at {brand.email}.
                 </p>
@@ -213,12 +206,23 @@ export function ContactFormCard({
               <button
                 type="submit"
                 disabled={status === "sending"}
-                className={`${btnInverse} mt-1 self-start disabled:opacity-60`}
-              >
-                {status === "sending" && (
-                  <CircleNotch size={18} className="animate-spin" />
+                className={cn(
+                  btnPrimary,
+                  "group/btn mt-1 h-14 w-full px-7 disabled:opacity-60 sm:w-auto sm:self-start",
                 )}
+              >
+                {status === "sending" ? (
+                  <CircleNotch size={18} className="animate-spin" aria-hidden />
+                ) : null}
                 {status === "sending" ? "Sending" : "Send message"}
+                {status !== "sending" && (
+                  <ArrowRight
+                    size={20}
+                    weight="bold"
+                    className="transition-transform duration-200 group-hover/btn:translate-x-0.5"
+                    aria-hidden
+                  />
+                )}
               </button>
             </form>
           </div>

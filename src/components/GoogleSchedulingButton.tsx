@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { btnInverse } from "@/components/buttons";
 
 import { GOOGLE_SCHEDULE_COLOR, GOOGLE_SCHEDULE_URL } from "@/lib/scheduling";
@@ -11,6 +11,10 @@ type Props = {
   className?: string;
   color?: string;
   label?: string;
+  /** Replaces the colour-based button classes entirely (e.g. an outline button on a light hero). */
+  buttonClassName?: string;
+  /** Icon rendered before the label. */
+  icon?: ReactNode;
 };
 
 /**
@@ -20,6 +24,8 @@ export function GoogleSchedulingButton({
   className,
   color = GOOGLE_SCHEDULE_COLOR,
   label = "Book an appointment",
+  buttonClassName,
+  icon,
 }: Props) {
   const [open, setOpen] = useState(false);
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -30,7 +36,9 @@ export function GoogleSchedulingButton({
     color.toLowerCase() === "#fff" ||
     color.toLowerCase() === "white";
 
-  const tone = isLight
+  const tone = buttonClassName
+    ? buttonClassName
+    : isLight
     ? "inline-flex h-12 items-center justify-center rounded-action bg-white px-5 text-base font-medium text-ink transition-colors duration-200 hover:bg-mint focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-neon"
     : btnInverse;
 
@@ -61,6 +69,7 @@ export function GoogleSchedulingButton({
       }
     >
       <button type="button" className={tone} onClick={() => setOpen(true)}>
+        {icon}
         {label}
       </button>
 

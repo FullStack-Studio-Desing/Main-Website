@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { LegalPage } from "@/components/legal/LegalPage";
 import { brand } from "@/data/site-copy";
 
 export const metadata: Metadata = {
@@ -10,15 +11,6 @@ export const metadata: Metadata = {
 };
 
 const LAST_UPDATED = "December 3, 2026";
-
-function Section({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <div>
-      <h2 className="text-2xl font-medium leading-8 text-ink">{title}</h2>
-      <div className="mt-3 flex flex-col gap-3">{children}</div>
-    </div>
-  );
-}
 
 function List({ items }: { items: ReactNode[] }) {
   return (
@@ -32,7 +24,10 @@ function List({ items }: { items: ReactNode[] }) {
 
 function Mail() {
   return (
-    <a href={`mailto:${brand.email}`} className="text-leaf underline-offset-2 hover:underline">
+    <a
+      href={`mailto:${brand.email}`}
+      className="text-leaf underline-offset-2 hover:underline"
+    >
       {brand.email}
     </a>
   );
@@ -40,154 +35,250 @@ function Mail() {
 
 export default function TermsAndConditionsPage() {
   return (
-    <main className="bg-white pt-28">
-      <section className="mx-auto max-w-3xl px-6 py-20 sm:px-10">
-        <h1 className="font-display text-[36px] uppercase leading-[0.95] tracking-[-0.0143em] text-ink sm:text-[48px]">
-          Terms and Conditions
-        </h1>
-        <p className="mt-4 text-sm text-muted">Last updated {LAST_UPDATED}</p>
+    <LegalPage
+      title="Terms and"
+      emphasis="Conditions"
+      updated={LAST_UPDATED}
+      sections={[
+        {
+          title: "About these terms",
+          content: (
+            <>
+              <p>
+                These terms apply when you use fullstackstudiodesign.com, our
+                client portal, or the FullStack Studio iPhone app, and when you
+                buy services from {brand.name} (&ldquo;we&rdquo;,
+                &ldquo;us&rdquo;). By using them, you agree to these terms. If
+                you have a signed service agreement with us, that agreement
+                controls wherever it differs from these terms.
+              </p>
+            </>
+          ),
+        },
 
-        <div className="mt-10 flex flex-col gap-10 text-base leading-relaxed text-body">
-          <Section title="About these terms">
-            <p>
-              These terms apply when you use fullstackstudiodesign.com, our client portal, or the FullStack Studio
-              iPhone app, and when you buy services from {brand.name} (&ldquo;we&rdquo;, &ldquo;us&rdquo;). By using
-              them, you agree to these terms. If you have a signed service agreement with us, that agreement
-              controls wherever it differs from these terms.
-            </p>
-          </Section>
+        {
+          title: "Our services",
+          content: (
+            <>
+              <p>
+                We provide web design and development, app development, digital
+                marketing, AI automation, CRM, and related services, usually
+                under a monthly plan. Each engagement&rsquo;s scope,
+                deliverables, and timeline are set out in your plan, proposal,
+                or service agreement. Work outside that scope is quoted
+                separately before we start it.
+              </p>
+            </>
+          ),
+        },
 
-          <Section title="Our services">
-            <p>
-              We provide web design and development, app development, digital marketing, AI automation, CRM, and
-              related services, usually under a monthly plan. Each engagement&rsquo;s scope, deliverables, and
-              timeline are set out in your plan, proposal, or service agreement. Work outside that scope is quoted
-              separately before we start it.
-            </p>
-          </Section>
+        {
+          title: "Pricing and billing",
+          content: (
+            <>
+              <List
+                items={[
+                  "Prices are in US dollars. Monthly plans are billed in advance at the start of each billing period. One-time projects are billed as described in your proposal.",
+                  "Invoices are due by the date shown on them. You can pay by card from the invoice link or your client portal.",
+                  "Card payments are processed by Mercado Pago in Mexican pesos, converted from the US dollar amount at the exchange rate on the day of the charge. Your bank may add its own foreign-transaction fees.",
+                  "If you save a card on file, you authorize us to charge it for invoices you approve and for recurring plan charges, until you remove it or end your plan.",
+                  "Advertising spend is not included in plan fees. Ad platforms such as Google and Meta bill it to you directly.",
+                  "We may pause work on accounts with past-due invoices after letting you know.",
+                ]}
+              />
+            </>
+          ),
+        },
 
-          <Section title="Pricing and billing">
-            <List
-              items={[
-                "Prices are in US dollars. Monthly plans are billed in advance at the start of each billing period. One-time projects are billed as described in your proposal.",
-                "Invoices are due by the date shown on them. You can pay by card from the invoice link or your client portal.",
-                "Card payments are processed by Mercado Pago in Mexican pesos, converted from the US dollar amount at the exchange rate on the day of the charge. Your bank may add its own foreign-transaction fees.",
-                "If you save a card on file, you authorize us to charge it for invoices you approve and for recurring plan charges, until you remove it or end your plan.",
-                "Advertising spend is not included in plan fees. Ad platforms such as Google and Meta bill it to you directly.",
-                "We may pause work on accounts with past-due invoices after letting you know.",
-              ]}
-            />
-          </Section>
+        {
+          title: "Refunds",
+          content: (
+            <>
+              <p>
+                Because our fees pay for time and work already delivered,
+                payments are generally non-refundable. If you were charged in
+                error or believe a charge is wrong, email <Mail /> within 30
+                days and we&rsquo;ll review it. Approved refunds go back to the
+                original card in the same currency it was charged in.
+              </p>
+            </>
+          ),
+        },
 
-          <Section title="Refunds">
-            <p>
-              Because our fees pay for time and work already delivered, payments are generally non-refundable. If
-              you were charged in error or believe a charge is wrong, email <Mail /> within 30 days and we&rsquo;ll
-              review it. Approved refunds go back to the original card in the same currency it was charged in.
-            </p>
-          </Section>
+        {
+          title: "Plan changes and cancellation",
+          content: (
+            <>
+              <p>
+                You can upgrade your plan at any time. Minimum terms, notice
+                periods, and cancellation details are agreed in your service
+                agreement or discussed on your first call. When a plan ends,
+                we&rsquo;ll stop recurring charges and help hand over your
+                accounts and files.
+              </p>
+            </>
+          ),
+        },
 
-          <Section title="Plan changes and cancellation">
-            <p>
-              You can upgrade your plan at any time. Minimum terms, notice periods, and cancellation details are
-              agreed in your service agreement or discussed on your first call. When a plan ends, we&rsquo;ll stop
-              recurring charges and help hand over your accounts and files.
-            </p>
-          </Section>
+        {
+          title: "What we need from you",
+          content: (
+            <>
+              <List
+                items={[
+                  "Timely access to your website, hosting, analytics, ad, and other accounts we need for the work.",
+                  "Content, feedback, and approvals when we ask for them. Delays on your side can move timelines.",
+                  "Confirmation that you have the rights to any content, logos, images, and data you give us.",
+                  "Accurate company and billing details.",
+                ]}
+              />
+            </>
+          ),
+        },
 
-          <Section title="What we need from you">
-            <List
-              items={[
-                "Timely access to your website, hosting, analytics, ad, and other accounts we need for the work.",
-                "Content, feedback, and approvals when we ask for them. Delays on your side can move timelines.",
-                "Confirmation that you have the rights to any content, logos, images, and data you give us.",
-                "Accurate company and billing details.",
-              ]}
-            />
-          </Section>
+        {
+          title: "Client portal and app accounts",
+          content: (
+            <>
+              <p>
+                Keep your sign-in details private and let us know right away if
+                you think someone else has accessed your account. You&rsquo;re
+                responsible for activity under your account, including team
+                members you add. Use the portal and app only for working with
+                us: don&rsquo;t upload unlawful or harmful files, try to access
+                other clients&rsquo; information, or interfere with the service.
+              </p>
+              <p>
+                Support tickets are answered within one business day. Contracts
+                you accept in the portal by typing your name are binding, just
+                like a signature.
+              </p>
+            </>
+          ),
+        },
 
-          <Section title="Client portal and app accounts">
-            <p>
-              Keep your sign-in details private and let us know right away if you think someone else has accessed
-              your account. You&rsquo;re responsible for activity under your account, including team members you
-              add. Use the portal and app only for working with us: don&rsquo;t upload unlawful or harmful files, try
-              to access other clients&rsquo; information, or interfere with the service.
-            </p>
-            <p>
-              Support tickets are answered within one business day. Contracts you accept in the portal by typing
-              your name are binding, just like a signature.
-            </p>
-          </Section>
+        {
+          title: "Ownership",
+          content: (
+            <>
+              <List
+                items={[
+                  "Once paid in full, you own the final deliverables we create specifically for you, such as your website design, content, and custom code.",
+                  "We keep ownership of our own tools, templates, frameworks, and know-how, and grant you a license to use them as part of your deliverables.",
+                  "Third-party software, plugins, fonts, and stock media remain under their own licenses.",
+                  "Unless you ask us not to, we may show non-confidential work we did for you in our portfolio.",
+                ]}
+              />
+            </>
+          ),
+        },
 
-          <Section title="Ownership">
-            <List
-              items={[
-                "Once paid in full, you own the final deliverables we create specifically for you, such as your website design, content, and custom code.",
-                "We keep ownership of our own tools, templates, frameworks, and know-how, and grant you a license to use them as part of your deliverables.",
-                "Third-party software, plugins, fonts, and stock media remain under their own licenses.",
-                "Unless you ask us not to, we may show non-confidential work we did for you in our portfolio.",
-              ]}
-            />
-          </Section>
+        {
+          title: "Third-party services",
+          content: (
+            <>
+              <p>
+                Our work relies on platforms we don&rsquo;t control, such as
+                hosting providers, Google, Meta, app stores, and payment
+                processors. Their terms apply to your use of them, and
+                we&rsquo;re not responsible for their outages, policy changes,
+                or decisions, such as ad approvals or search rankings.
+              </p>
+            </>
+          ),
+        },
 
-          <Section title="Third-party services">
-            <p>
-              Our work relies on platforms we don&rsquo;t control, such as hosting providers, Google, Meta, app
-              stores, and payment processors. Their terms apply to your use of them, and we&rsquo;re not responsible
-              for their outages, policy changes, or decisions, such as ad approvals or search rankings.
-            </p>
-          </Section>
+        {
+          title: "Results",
+          content: (
+            <>
+              <p>
+                We work hard to grow your business, but marketing, search, and
+                sales results depend on many factors outside our control. We
+                don&rsquo;t guarantee specific rankings, traffic, leads, or
+                revenue.
+              </p>
+            </>
+          ),
+        },
 
-          <Section title="Results">
-            <p>
-              We work hard to grow your business, but marketing, search, and sales results depend on many factors
-              outside our control. We don&rsquo;t guarantee specific rankings, traffic, leads, or revenue.
-            </p>
-          </Section>
+        {
+          title: "Confidentiality",
+          content: (
+            <>
+              <p>
+                We keep your non-public business information confidential and
+                use it only to provide our services. How we handle personal
+                information is described in our{" "}
+                <Link
+                  href="/privacy-policy"
+                  className="text-leaf underline-offset-2 hover:underline"
+                >
+                  Privacy Policy
+                </Link>
+                .
+              </p>
+            </>
+          ),
+        },
 
-          <Section title="Confidentiality">
-            <p>
-              We keep your non-public business information confidential and use it only to provide our services.
-              How we handle personal information is described in our{" "}
-              <Link href="/privacy-policy" className="text-leaf underline-offset-2 hover:underline">
-                Privacy Policy
-              </Link>
-              .
-            </p>
-          </Section>
+        {
+          title: "Limitation of liability",
+          content: (
+            <>
+              <p>
+                Our services are provided &ldquo;as is&rdquo; to the extent the
+                law allows. We&rsquo;re not liable for indirect or consequential
+                losses, such as lost profits, lost data, or business
+                interruption. Our total liability for any claim is limited to
+                the fees you paid us in the three months before the claim arose.
+                Nothing in these terms limits liability that can&rsquo;t be
+                limited by law.
+              </p>
+            </>
+          ),
+        },
 
-          <Section title="Limitation of liability">
-            <p>
-              Our services are provided &ldquo;as is&rdquo; to the extent the law allows. We&rsquo;re not liable for
-              indirect or consequential losses, such as lost profits, lost data, or business interruption. Our total
-              liability for any claim is limited to the fees you paid us in the three months before the claim arose.
-              Nothing in these terms limits liability that can&rsquo;t be limited by law.
-            </p>
-          </Section>
+        {
+          title: "Ending access",
+          content: (
+            <>
+              <p>
+                We may suspend or close portal and app access if these terms are
+                seriously or repeatedly broken, if invoices remain unpaid, or if
+                required by law. Sections that by their nature should continue,
+                such as payment obligations, ownership, and liability limits,
+                survive after our work together ends.
+              </p>
+            </>
+          ),
+        },
 
-          <Section title="Ending access">
-            <p>
-              We may suspend or close portal and app access if these terms are seriously or repeatedly broken, if
-              invoices remain unpaid, or if required by law. Sections that by their nature should continue, such as
-              payment obligations, ownership, and liability limits, survive after our work together ends.
-            </p>
-          </Section>
+        {
+          title: "Changes to these terms",
+          content: (
+            <>
+              <p>
+                We may update these terms from time to time and will change the
+                date above when we do. For significant changes, we&rsquo;ll let
+                active clients know by email or in the portal. Continuing to use
+                our services after an update means you accept the new terms.
+              </p>
+            </>
+          ),
+        },
 
-          <Section title="Changes to these terms">
-            <p>
-              We may update these terms from time to time and will change the date above when we do. For
-              significant changes, we&rsquo;ll let active clients know by email or in the portal. Continuing to use
-              our services after an update means you accept the new terms.
-            </p>
-          </Section>
-
-          <Section title="Contact">
-            <p>
-              Questions about these terms? Email us at <Mail />.
-            </p>
-          </Section>
-        </div>
-      </section>
-    </main>
+        {
+          title: "Contact",
+          content: (
+            <>
+              <p>
+                Questions about these terms? Email us at <Mail />.
+              </p>
+            </>
+          ),
+        },
+      ]}
+    />
   );
 }
