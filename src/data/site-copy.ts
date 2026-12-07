@@ -532,6 +532,182 @@ export function getService(slug: string): Service | undefined {
   return services.find((s) => s.slug === slug);
 }
 
+/** Homepage platform spotlights, right under the hero. Image side alternates. */
+export const platforms = [
+  {
+    id: "google-ads",
+    eyebrow: "Google Ads",
+    logo: "/images/brands/google.svg",
+    image: "/images/crew/fox-google.jpg",
+    imageAlt: "Fox mascot in a blue Google hoodie",
+    accent: "#4285F4",
+    headline: "Show up the moment",
+    headlineEmphasis: "they search",
+    intro:
+      "We build and run Google campaigns around the searches that turn into customers. Every account starts with clean conversion tracking, so budget moves toward the calls, forms, and bookings that actually pay.",
+    items: [
+      {
+        title: "Search ads",
+        detail: "Text ads on the exact keywords your buyers type, with tight match types and negative keywords.",
+      },
+      {
+        title: "Local Services Ads",
+        detail: "Google Guaranteed listings at the very top of results. You pay per lead, not per click.",
+      },
+      {
+        title: "Performance Max",
+        detail: "One campaign across Search, YouTube, Display, Gmail, and Maps, trained on your best leads.",
+      },
+      {
+        title: "Shopping",
+        detail: "Product listings with photo and price, powered by a cleaned-up Merchant Center feed.",
+      },
+      {
+        title: "YouTube and Demand Gen",
+        detail: "Video and image ads that build demand before people start searching.",
+      },
+      {
+        title: "Display and remarketing",
+        detail: "Bring back visitors who left without calling, booking, or buying.",
+      },
+    ],
+    included: ["Call and form tracking", "Weekly search-term cleanup", "Landing page tests"],
+    cta: "Get a Google Ads plan",
+    ctaHref: "/contact",
+    secondaryCta: "Marketing services",
+    secondaryHref: "/services/marketing",
+  },
+  {
+    id: "meta-ads",
+    eyebrow: "Meta Ads",
+    logo: "/images/brands/meta.svg",
+    image: "/images/crew/owl-meta.jpg",
+    imageAlt: "Owl mascot in a white Meta hoodie",
+    accent: "#0866FF",
+    headline: "Reach them",
+    headlineEmphasis: "where they scroll",
+    intro:
+      "Facebook and Instagram ads that create demand, not just impressions. We pair scroll-stopping creative with Meta's targeting and the Conversions API, so the algorithm learns from real leads and sales.",
+    items: [
+      {
+        title: "Lead ads",
+        detail: "Instant forms inside Facebook and Instagram, sent to your CRM within seconds.",
+      },
+      {
+        title: "Advantage+ campaigns",
+        detail: "Meta's AI-driven campaigns, guided by your best customer data instead of guesses.",
+      },
+      {
+        title: "Reels and Stories",
+        detail: "Vertical video made for the placements people actually watch.",
+      },
+      {
+        title: "Retargeting",
+        detail: "Follow up with site visitors, video viewers, and past leads who have not bought yet.",
+      },
+      {
+        title: "Messenger and WhatsApp ads",
+        detail: "Ads that open a conversation instead of a form.",
+      },
+      {
+        title: "Lookalike audiences",
+        detail: "Find new people who look like the customers you already have.",
+      },
+    ],
+    included: ["Ad creative production", "Pixel and Conversions API", "Weekly creative tests"],
+    cta: "Get a Meta Ads plan",
+    ctaHref: "/contact",
+    secondaryCta: "Marketing services",
+    secondaryHref: "/services/marketing",
+  },
+  {
+    id: "custom-websites",
+    eyebrow: "Custom websites",
+    logo: null,
+    image: "/images/crew/otter-web.jpg",
+    imageAlt: "Otter mascot in a green hoodie with a code symbol",
+    accent: "#2E7D32",
+    headline: "Custom built,",
+    headlineEmphasis: "built to convert",
+    intro:
+      "No templates and no page-builder bloat. We design and code your site around how your customers decide, so it loads fast, ranks well, and turns visits into calls and bookings.",
+    items: [
+      {
+        title: "Custom design",
+        detail: "Designed around your brand and your offer, not a theme a thousand other sites use.",
+      },
+      {
+        title: "Fast by default",
+        detail: "Modern code and fast hosting, so pages load in a blink on any phone.",
+      },
+      {
+        title: "SEO foundations",
+        detail: "Clean structure, schema, and metadata so Google understands every page.",
+      },
+      {
+        title: "Pages that convert",
+        detail: "Clear offers, short forms, and booking flows on the pages that matter.",
+      },
+      {
+        title: "Easy to update",
+        detail: "Change text, pages, and posts yourself without breaking the layout.",
+      },
+      {
+        title: "Hosting and care",
+        detail: "Hosting, security, backups, and updates handled every month.",
+      },
+    ],
+    included: ["Copy and design", "Analytics and tracking", "Monthly care plan"],
+    cta: "Start your website",
+    ctaHref: "/contact",
+    secondaryCta: "Website services",
+    secondaryHref: "/services/websites",
+  },
+  {
+    id: "hubspot",
+    eyebrow: "HubSpot",
+    logo: "/images/brands/hubspot.svg",
+    image: "/images/crew/panda-hubspot.jpg",
+    imageAlt: "Red panda mascot in an orange HubSpot hoodie",
+    accent: "#FF7A59",
+    headline: "HubSpot,",
+    headlineEmphasis: "set up to sell",
+    intro:
+      "We set up, clean up, and run HubSpot so every lead lands in the right pipeline, gets followed up on time, and shows up in a report you trust.",
+    items: [
+      {
+        title: "Setup and migration",
+        detail: "Move contacts, deals, and history from spreadsheets or another CRM without losing anything.",
+      },
+      {
+        title: "Pipelines and deal stages",
+        detail: "Stages that match how you actually sell, with the right fields required at each step.",
+      },
+      {
+        title: "Workflows and sequences",
+        detail: "Automatic follow-ups, task reminders, and lead rotation, so nobody slips through.",
+      },
+      {
+        title: "Forms and ad lead sync",
+        detail: "Website forms, chat, and Google and Meta leads flow straight into HubSpot.",
+      },
+      {
+        title: "Reporting dashboards",
+        detail: "Lead source, pipeline, and revenue in one place your whole team can read.",
+      },
+      {
+        title: "Team training",
+        detail: "Short, recorded sessions so your team actually uses what we build.",
+      },
+    ],
+    included: ["Data cleanup", "Email and calendar sync", "Ongoing admin"],
+    cta: "Get HubSpot set up",
+    ctaHref: "/contact",
+    secondaryCta: "Sales growth",
+    secondaryHref: "/services/sales-growth",
+  },
+] as const;
+
 export const audience = {
   headline: "Who this is",
   headlineEmphasis: "for",
