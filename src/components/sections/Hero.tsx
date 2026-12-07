@@ -16,19 +16,28 @@ const HERO_VIDEO = "/videos/hero-crew.mp4?v=2";
 const HERO_POSTER = "/images/hero-crew-poster.jpg";
 /** The clip plays once up to this point, then holds on that frame. */
 const HERO_STOP_AT = 2.05;
+/** Mouse still for this long over the hero pauses the clip again. */
+const MOVE_IDLE_MS = 250;
 
 export function Hero() {
   const reduce = useReducedMotion();
+  const sectionRef = useRef<HTMLElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
 
   // Play from the start, then freeze at HERO_STOP_AT. Checks every frame where
   // supported (timeupdate alone fires ~4x/s and would overshoot).
+  // After that, moving the mouse over the hero plays on from HERO_STOP_AT
+  // (wrapping back to it at the end) and stopping the mouse pauses again.
   useEffect(() => {
     const video = videoRef.current;
-    if (!video || reduce) return;
+    const section = sectionRef.current;
+    if (!video || !section || reduce) return;
 
     let frame = 0;
     let held = false;
+    let moving = false;
+    let idle: ReturnType<typeof setTimeout> | undefined;
+
     const hold = () => {
       if (held) return;
       held = true;
@@ -41,10 +50,35 @@ export function Hero() {
         frame = video.requestVideoFrameCallback(check);
     };
 
+    const stop = () => {
+      moving = false;
+      clearTimeout(idle);
+      if (held) video.pause();
+    };
+    const onMove = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse" || !held) return;
+      moving = true;
+      clearTimeout(idle);
+      idle = setTimeout(stop, MOVE_IDLE_MS);
+      if (video.paused) void video.play().catch(() => {});
+    };
+    const onEnded = () => {
+      if (!held) return;
+      video.currentTime = HERO_STOP_AT;
+      if (moving) void video.play().catch(() => {});
+    };
+
     video.addEventListener("timeupdate", check);
+    video.addEventListener("ended", onEnded);
+    section.addEventListener("pointermove", onMove);
+    section.addEventListener("pointerleave", stop);
     check();
     return () => {
+      clearTimeout(idle);
       video.removeEventListener("timeupdate", check);
+      video.removeEventListener("ended", onEnded);
+      section.removeEventListener("pointermove", onMove);
+      section.removeEventListener("pointerleave", stop);
       if (frame && "cancelVideoFrameCallback" in video)
         video.cancelVideoFrameCallback(frame);
     };
@@ -60,7 +94,10 @@ export function Hero() {
         };
 
   return (
-    <section className="relative min-h-[100dvh] overflow-hidden bg-white text-ink lg:landscape:h-[100dvh]">
+    <section
+      ref={sectionRef}
+      className="relative min-h-[100dvh] overflow-hidden bg-white text-ink lg:landscape:h-[100dvh]"
+    >
       <div className="relative z-10 mx-auto flex min-h-[100dvh] max-w-[980px] flex-col items-center justify-center px-6 pb-[80vw] pt-28 text-center sm:px-10 sm:pb-[42vw] sm:pt-32 sm:landscape:pb-[34vh] lg:landscape:h-full lg:landscape:justify-end lg:landscape:pb-[min(calc(min(38.4vw,584px)_-_4rem),calc(100dvh_-_440px))] lg:landscape:pt-28">
         <motion.h1
           {...enter(0)}
