@@ -1,11 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { motion, useInView, useReducedMotion } from "framer-motion";
 import {
   ArrowRight,
   CheckCircle,
-  CircleNotch,
   Gauge,
   MagnifyingGlass,
   TrendUp,
@@ -15,8 +15,11 @@ import { btnPrimary } from "@/components/buttons";
 
 const ease = [0.16, 1, 0.3, 1] as const;
 
-type Status = "idle" | "sending" | "sent" | "error";
 type Phase = "before" | "after";
+
+/** Slow on purpose so the before/after change is easy to follow. */
+const COUNT_MS = 1800;
+const HOLD_MS: Record<Phase, number> = { before: 3500, after: 5000 };
 
 /** Lighthouse-style colour bands. */
 function scoreColor(score: number) {
@@ -40,7 +43,7 @@ function useCountTo(to: number, reduce: boolean | null) {
     const origin = from.current;
     let raf = 0;
     const tick = (now: number) => {
-      const t = Math.min(1, (now - start) / 900);
+      const t = Math.min(1, (now - start) / COUNT_MS);
       const eased = 1 - Math.pow(1 - t, 3);
       const next = Math.round(origin + (to - origin) * eased);
       setValue(next);
@@ -106,8 +109,8 @@ function MetricBar({
       </div>
       <div className="mt-2 h-2 overflow-hidden rounded-full bg-fog">
         <div
-          className="h-full rounded-full transition-[width,background-color] duration-[900ms] ease-out"
-          style={{ width: `${value}%`, backgroundColor: scoreColor(value) }}
+          className="h-full rounded-full"
+          style={{ width: `${shown}%`, backgroundColor: scoreColor(shown) }}
         />
       </div>
     </li>
@@ -117,17 +120,20 @@ function MetricBar({
 function SampleReport() {
   const reduce = useReducedMotion();
   const ref = useRef<HTMLDivElement>(null);
-  const inView = useInView(ref, { once: true, amount: 0.6 });
+  const inView = useInView(ref, { amount: 0.4 });
   const [phase, setPhase] = useState<Phase>("before");
   const [touched, setTouched] = useState(false);
   const s = audit.sample;
 
-  // First time the card is on screen, show the "before" state, then flip to "after".
+  // Once on screen, keep flipping before <-> after until the visitor picks one.
   useEffect(() => {
-    if (!inView || touched) return;
-    const t = setTimeout(() => setPhase("after"), reduce ? 0 : 2000);
+    if (!inView || touched || reduce) return;
+    const t = setTimeout(
+      () => setPhase((p) => (p === "before" ? "after" : "before")),
+      HOLD_MS[phase],
+    );
     return () => clearTimeout(t);
-  }, [inView, touched, reduce]);
+  }, [inView, touched, reduce, phase]);
 
   const pick = (p: Phase) => {
     setTouched(true);
@@ -199,7 +205,7 @@ function SampleReport() {
               <li key={k.term} className="flex items-center justify-between gap-4 py-3">
                 <span className="text-[15px] text-ink">&ldquo;{k.term}&rdquo;</span>
                 <span
-                  className={`shrink-0 rounded-full px-3 py-1 text-sm font-semibold tabular-nums transition-colors duration-500 ${
+                  className={`shrink-0 rounded-full px-3 py-1 text-sm font-semibold tabular-nums transition-colors duration-[1200ms] ${
                     after
                       ? "bg-[#DCFCE7] text-[#15803D]"
                       : ranked
@@ -220,93 +226,6 @@ function SampleReport() {
   );
 }
 
-function AuditForm() {
-  const [status, setStatus] = useState<Status>("idle");
-  const f = audit.form;
-
-  async function onSubmit(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    const form = e.currentTarget;
-    const data = new FormData(form);
-    const website = String(data.get("website") || "").trim();
-    setStatus("sending");
-    try {
-      const res = await fetch("/api/contact", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          name: String(data.get("name") || "").trim(),
-          email: String(data.get("email") || "").trim(),
-          company: website,
-          service: f.service,
-          message: `Free website audit request for ${website}`,
-        }),
-      });
-      if (!res.ok) throw new Error("Request failed");
-      setStatus("sent");
-      form.reset();
-    } catch {
-      setStatus("error");
-    }
-  }
-
-  if (status === "sent") {
-    return (
-      <p className="mt-10 flex items-center gap-3 rounded-2xl bg-white/10 px-5 py-4 text-lg font-medium text-white">
-        <CheckCircle size={26} weight="fill" className="shrink-0 text-neon" aria-hidden />
-        {f.sent}
-      </p>
-    );
-  }
-
-  const field =
-    "h-14 w-full rounded-action border border-white/15 bg-white/10 px-5 text-[17px] text-white placeholder:text-white/55 focus:border-neon focus:outline-none focus:ring-4 focus:ring-neon/25";
-
-  return (
-    <form onSubmit={onSubmit} className="mt-10 grid gap-3 sm:grid-cols-2">
-      <label className="sm:col-span-2">
-        <span className="sr-only">Website</span>
-        <input name="website" type="text" inputMode="url" required placeholder={f.website} className={field} />
-      </label>
-      <label>
-        <span className="sr-only">Name</span>
-        <input name="name" type="text" required autoComplete="name" placeholder={f.name} className={field} />
-      </label>
-      <label>
-        <span className="sr-only">Email</span>
-        <input name="email" type="email" required autoComplete="email" placeholder={f.email} className={field} />
-      </label>
-      <button
-        type="submit"
-        disabled={status === "sending"}
-        className={`${btnPrimary} group/btn h-14 w-full px-7 text-[17px] disabled:opacity-70 sm:col-span-2`}
-      >
-        {status === "sending" ? (
-          <>
-            <CircleNotch size={20} weight="bold" className="animate-spin" aria-hidden />
-            {f.sending}
-          </>
-        ) : (
-          <>
-            {f.submit}
-            <ArrowRight
-              size={20}
-              weight="bold"
-              className="transition-transform duration-200 group-hover/btn:translate-x-0.5"
-              aria-hidden
-            />
-          </>
-        )}
-      </button>
-      {status === "error" && (
-        <p className="text-sm font-medium text-[#FCA5A5] sm:col-span-2" role="alert">
-          {f.error}
-        </p>
-      )}
-    </form>
-  );
-}
-
 /** Free audit offer with a before/after sample report. Sits right under the hero. */
 export function FreeAudit() {
   const reduce = useReducedMotion();
@@ -322,21 +241,32 @@ export function FreeAudit() {
         };
 
   return (
-    <section id="free-audit" className="scroll-mt-24 bg-forest py-20 text-white sm:py-24 lg:py-32">
-      <div className="mx-auto grid max-w-[1280px] items-center gap-12 px-6 sm:px-10 lg:grid-cols-2 lg:gap-16">
+    <section
+      id="free-audit"
+      className="flex min-h-[100dvh] scroll-mt-24 items-center overflow-hidden bg-forest py-20 text-white sm:py-24"
+    >
+      <div className="mx-auto grid w-full max-w-[1280px] items-center gap-12 px-6 sm:px-10 lg:grid-cols-2 lg:gap-16">
         <div>
-          <motion.span
+          <motion.p
             {...reveal(0)}
-            className="inline-flex items-center rounded-full bg-neon px-3.5 py-1.5 text-xs font-semibold uppercase tracking-[0.14em] text-forest"
+            className="text-sm font-semibold uppercase tracking-[0.18em] text-neon sm:text-base"
           >
             {audit.eyebrow}
-          </motion.span>
+          </motion.p>
 
-          <motion.h2
-            {...reveal(0.05)}
-            className="mt-6 font-display text-[48px] uppercase leading-[0.9] tracking-[-0.02em] sm:text-[68px] lg:text-[80px]"
-          >
-            {audit.headline} <span className="text-neon">{audit.headlineEmphasis}</span>
+          <motion.h2 {...reveal(0.05)} className="mt-4 font-display uppercase tracking-[-0.03em]">
+            <span className="relative inline-block text-[30vw] leading-[0.78] text-neon sm:text-[220px] lg:text-[240px]">
+              {audit.freeWord}
+              <span
+                aria-hidden
+                className="absolute left-full top-0 -ml-2 inline-flex h-20 w-20 rotate-12 items-center justify-center rounded-full bg-white font-display text-[34px] tracking-normal text-forest shadow-[0_10px_30px_-10px_rgba(0,0,0,0.5)] sm:-ml-3 sm:h-24 sm:w-24 sm:text-[42px]"
+              >
+                {audit.sticker}
+              </span>
+            </span>
+            <span className="mt-3 block text-[13vw] leading-[0.9] sm:text-[84px] lg:text-[88px]">
+              {audit.headline}
+            </span>
           </motion.h2>
 
           <motion.p {...reveal(0.1)} className="mt-6 max-w-[34rem] text-xl leading-snug text-white/80 sm:text-2xl">
@@ -352,8 +282,19 @@ export function FreeAudit() {
             ))}
           </motion.ul>
 
-          <motion.div {...reveal(0.2)}>
-            <AuditForm />
+          <motion.div {...reveal(0.2)} className="mt-10">
+            <Link
+              href={audit.ctaHref}
+              className={`${btnPrimary} group/btn h-16 w-full px-9 text-lg sm:w-auto`}
+            >
+              {audit.cta}
+              <ArrowRight
+                size={22}
+                weight="bold"
+                className="transition-transform duration-200 group-hover/btn:translate-x-0.5"
+                aria-hidden
+              />
+            </Link>
           </motion.div>
         </div>
 
