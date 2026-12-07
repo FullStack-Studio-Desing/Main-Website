@@ -30,13 +30,16 @@ export function Hero() {
       <div className="relative z-10 mx-auto flex min-h-[100dvh] max-w-[980px] flex-col items-center justify-center px-6 pb-[30vh] pt-28 text-center sm:px-10 sm:pb-[34vh] sm:pt-32 lg:h-full lg:justify-end lg:pb-[54vh] lg:pt-28">
         <motion.h1
           {...enter(0)}
-          className="w-max max-w-[calc(100vw-1.5rem)] shrink-0 font-display text-[clamp(1.45rem,6.45vw,5.85rem)] uppercase leading-[0.88] tracking-[-0.03em] text-forest"
+          className="w-full shrink-0 font-display text-[11.3vw] uppercase leading-[0.88] tracking-[-0.03em] text-forest sm:w-max sm:max-w-[calc(100vw-1.5rem)] sm:text-[clamp(1.45rem,6.45vw,5.85rem)]"
         >
           <span className="block">{hero.headlineStart}</span>
-          <span className="block whitespace-nowrap text-center">
-            {hero.headlineBeforeWord}{" "}
+          {/* Phones: the rotating word gets its own line so the stack never reflows. */}
+          <span className="block text-center sm:whitespace-nowrap">
+            <span className="block whitespace-nowrap sm:inline">
+              {hero.headlineBeforeWord}
+            </span>{" "}
             <HeroTypewriter
-              className="text-leaf"
+              className="block whitespace-nowrap text-leaf sm:inline"
               phrases={hero.headlineRotations}
             />
           </span>
