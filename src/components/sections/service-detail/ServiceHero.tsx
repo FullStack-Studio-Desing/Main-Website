@@ -1,0 +1,177 @@
+"use client";
+
+import { useRef, type CSSProperties } from "react";
+import Image from "next/image";
+import { motion, useInView, useReducedMotion } from "framer-motion";
+import type { Service } from "@/data/site-copy";
+import type { ServiceCrew } from "@/data/service-crew";
+import { crewGroup } from "@/data/crew";
+import { enter } from "@/lib/motion";
+import { cn } from "@/lib/utils";
+import { serviceIcons } from "@/components/graphics/serviceIcons";
+import { CrewMascot } from "@/components/graphics/CrewMascot";
+import { BrandLogoRow } from "@/components/graphics/BrandLogoRow";
+import { StickerBurst } from "@/components/graphics/BrandStickers";
+import { Eyebrow } from "@/components/brand/Eyebrow";
+import { CtaPair } from "@/components/brand/CtaPair";
+
+type HeroProps = { service: Service; crew: ServiceCrew; intro: string };
+
+/** Eyebrow, headline, intro, CTAs and logos; shared by both hero layouts. */
+function HeroCopy({
+  service,
+  crew,
+  intro,
+  centered,
+}: HeroProps & { centered: boolean }) {
+  const reduce = useReducedMotion();
+  const Glyph = serviceIcons[service.icon];
+
+  return (
+    <>
+      <Eyebrow
+        entrance="enter"
+        icon={<Glyph size={20} weight="duotone" style={{ color: crew.accent }} aria-hidden />}
+        className={centered ? "justify-center" : undefined}
+      >
+        {service.category} &middot; {service.shortLabel}
+      </Eyebrow>
+
+      <motion.h1
+        {...enter(reduce, 0.05)}
+        className={cn(
+          "mt-6 font-display uppercase tracking-[-0.025em] text-forest [text-wrap:balance]",
+          centered
+            ? "text-[10.6vw] sm:text-[8.4vw] lg:landscape:text-[min(5.2vw,7.8dvh,80px)]"
+            : "text-[10.6vw] sm:text-[8.4vw] lg:portrait:text-[min(8vw,84px)] lg:landscape:text-[min(5.1vw,8.4dvh,76px)]",
+          "leading-[0.9]",
+        )}
+      >
+        {service.page.headline}{" "}
+        <span style={{ color: crew.accent }}>{service.page.headlineEmphasis}</span>
+      </motion.h1>
+
+      <motion.p
+        {...enter(reduce, 0.1)}
+        className={cn(
+          "mt-5 max-w-[32rem] text-xl leading-snug text-body [text-wrap:pretty] sm:text-2xl lg:landscape:mt-6",
+          centered && "mx-auto",
+        )}
+      >
+        {intro}
+      </motion.p>
+
+      <CtaPair
+        entrance="enter"
+        delay={0.16}
+        align={centered ? "center" : "start"}
+        primary={{ label: "Book a call", href: "/contact" }}
+        secondary={{ label: "See pricing", href: "/#pricing" }}
+        className="mt-8 lg:landscape:mt-9"
+      />
+
+      {crew.logos.length > 0 && (
+        <BrandLogoRow
+          entrance="enter"
+          delay={0.24}
+          label="Works with"
+          logos={crew.logos}
+          align="start"
+          className={cn(
+            "mt-8 gap-x-7",
+            centered ? "sm:justify-center lg:landscape:mt-7" : "lg:landscape:mt-10",
+          )}
+        />
+      )}
+    </>
+  );
+}
+
+/**
+ * One crew member. Phones and portrait tablets: the character rises from the
+ * bottom of the hero, cropped at the waist. Landscape from lg: full body,
+ * sized to the viewport height and standing on the hero's bottom edge, to the
+ * right of the copy (the platform spotlight bleed).
+ */
+function SoloHero({ service, crew, intro }: HeroProps) {
+  const ref = useRef<HTMLElement>(null);
+  // Only bob while the hero has the screen, so it never loops alongside the
+  // before/after card below it.
+  const owned = useInView(ref, { amount: 0.6 });
+  const mascot = crew.mascot === "group" ? "otter" : crew.mascot;
+  const m = { "--m": "min(calc(100dvh - 48px), 64vw, 960px)" } as CSSProperties;
+
+  return (
+    <section
+      ref={ref}
+      data-hero
+      style={m}
+      className="relative flex min-h-[100dvh] flex-col overflow-hidden bg-white text-ink lg:landscape:block lg:landscape:h-[100dvh] lg:landscape:min-h-[620px]"
+    >
+      <div className="relative z-10 mx-auto flex w-full max-w-[1280px] flex-1 flex-col justify-center px-6 pb-8 pt-28 sm:px-10 sm:pt-36 lg:landscape:h-full lg:landscape:pb-6 lg:landscape:pt-24">
+        <div className="max-w-[640px] lg:landscape:max-w-[min(640px,calc(50vw_+_1rem))]">
+          <HeroCopy service={service} crew={crew} intro={intro} centered={false} />
+        </div>
+      </div>
+
+      <div className="relative mx-auto aspect-[1/0.6] w-[min(100%,440px)] shrink-0 overflow-hidden sm:aspect-[1/0.72] sm:w-[min(78vw,620px)] lg:landscape:absolute lg:landscape:bottom-0 lg:landscape:left-[calc(50%_+_min(22vw,300px)_-_var(--m)/2)] lg:landscape:aspect-square lg:landscape:w-[var(--m)] lg:landscape:overflow-visible">
+        <StickerBurst
+          tone="neon"
+          className="absolute right-[24%] top-[6%] z-10 hidden h-12 w-12 lg:landscape:block"
+        />
+        <CrewMascot
+          character={mascot}
+          enterFrom="right"
+          onMount
+          delay={0.12}
+          priority
+          float={owned}
+          sizes="(orientation: landscape) and (min-width: 1024px) min(100vh, 960px), (min-width: 640px) 620px, 440px"
+          className="w-full"
+        />
+      </div>
+    </section>
+  );
+}
+
+/**
+ * The whole crew. Copy centred like the homepage hero, with the group standing
+ * along the bottom edge (phones see the middle two characters).
+ */
+function CrewHero({ service, crew, intro }: HeroProps) {
+  const reduce = useReducedMotion();
+
+  return (
+    <section
+      data-hero
+      className="relative flex min-h-[100dvh] flex-col overflow-hidden bg-white text-ink"
+    >
+      <div className="relative z-10 mx-auto flex w-full max-w-[1040px] flex-1 flex-col justify-center px-6 pb-6 pt-28 text-center sm:px-10 sm:pt-36 lg:landscape:pt-24">
+        <HeroCopy service={service} crew={crew} intro={intro} centered />
+      </div>
+
+      {/* The crew fills the bottom ~52% of the poster, so the image runs at
+          1.92x the strip height and stays anchored to its bottom edge. */}
+      <motion.div
+        {...enter(reduce, 0.2, { y: 40 })}
+        className="relative h-[clamp(240px,calc(100dvh_-_600px),min(440px,34vw))] w-full lg:landscape:h-[clamp(190px,calc(100dvh_-_560px),min(440px,34vw))] shrink-0 overflow-hidden"
+        aria-hidden
+      >
+        <Image
+          src={crewGroup.poster}
+          alt=""
+          width={crewGroup.posterWidth}
+          height={crewGroup.posterHeight}
+          priority
+          sizes="(min-width: 1024px) 1600px, (min-width: 640px) 1200px, 900px"
+          className="absolute bottom-0 left-1/2 h-[192%] w-auto max-w-none -translate-x-1/2 select-none"
+          draggable={false}
+        />
+      </motion.div>
+    </section>
+  );
+}
+
+export function ServiceHero(props: HeroProps) {
+  return props.crew.mascot === "group" ? <CrewHero {...props} /> : <SoloHero {...props} />;
+}
