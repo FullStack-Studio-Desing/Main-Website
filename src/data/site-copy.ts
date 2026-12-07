@@ -5,7 +5,7 @@ export const brand = {
   shortName: "FullStack Studio",
   email: "info@fullstackstudiodesign.com",
   hours: "Monday to Friday, 9:00 AM to 6:00 PM EST",
-  location: "Serving US, Canada & Beyond",
+  location: "Serving US, Canada & beyond",
 } as const;
 
 export const navLinks = [
@@ -721,6 +721,22 @@ export const weeklyReport = {
       detail: "What we ship next. No vague promises.",
     },
   ],
+  /** Sample report card beside the headline. Illustrative numbers. */
+  card: {
+    title: "Weekly report",
+    when: "Mon 9:00",
+    metric: "Qualified leads",
+    value: 42,
+    delta: "+18%",
+    /** Leads per week, oldest first; the last bar is this week. */
+    bars: [18, 22, 20, 27, 25, 31, 36, 42],
+    rows: [
+      { label: "Cost per lead", value: "$38", delta: "-12%" },
+      { label: "Booked calls", value: "11", delta: "+4" },
+    ],
+    next: "Next: shift budget to the top 3 search terms.",
+    footnote: "Illustrative numbers.",
+  },
 } as const;
 
 export const plans = [
@@ -926,10 +942,9 @@ export const footer = {
     {
       label: "Company",
       links: [
+        { href: "/services", label: "All services" },
         { href: "/#faq", label: "FAQ" },
         { href: "/contact", label: "Contact" },
-        { href: "/privacy-policy", label: "Privacy" },
-        { href: "/terms-and-conditions", label: "Terms" },
       ],
     },
   ],

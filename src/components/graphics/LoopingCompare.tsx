@@ -175,7 +175,7 @@ export function LoopingCompare({
               type="button"
               aria-selected={active === p}
               onClick={() => pick(p)}
-              className={`rounded-full px-3 py-1.5 text-sm font-semibold transition-colors duration-200 sm:px-4 ${
+              className={`relative rounded-full px-3 py-1.5 text-sm font-semibold transition-colors duration-200 before:absolute before:inset-x-0 before:-inset-y-2 before:content-[''] sm:px-4 ${
                 active === p ? "bg-ink text-white" : "text-body hover:text-ink"
               }`}
             >

@@ -46,9 +46,9 @@ export function Eyebrow({
             <Image
               src={logo}
               alt=""
-              width={22}
+              width={26}
               height={22}
-              className="h-[22px] w-auto"
+              className="h-[22px] w-[26px] object-contain"
               unoptimized
             />
           ) : (

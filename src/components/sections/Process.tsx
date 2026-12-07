@@ -9,6 +9,7 @@ import {
 } from "@phosphor-icons/react";
 import { process, processSection } from "@/data/site-copy";
 import { reveal, STAGGER } from "@/lib/motion";
+import { CrewMascot } from "@/components/graphics/CrewMascot";
 
 const stepIcons: Record<(typeof process)[number]["icon"], Icon> = {
   audit: MagnifyingGlass,
@@ -22,20 +23,35 @@ export function Process() {
   return (
     <section className="bg-paper py-24 lg:py-32" aria-labelledby="process-heading">
       <div className="mx-auto max-w-[1536px] px-6 sm:px-10">
-        <motion.div {...reveal(reduce)} className="max-w-[720px]">
-          <h2
+        {/* Phone: headline full width, then intro beside the mascot. From sm the
+            mascot stands beside the whole header, on the list's top rule. */}
+        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-x-4 sm:gap-x-10">
+          <motion.h2
+            {...reveal(reduce)}
             id="process-heading"
-            className="text-balance font-display text-[36px] uppercase leading-[0.95] tracking-[-0.0143em] text-ink sm:text-[48px] lg:text-[56px] lg:leading-[48px]"
+            className="col-span-2 max-w-[720px] text-balance font-display text-[36px] uppercase leading-[0.95] tracking-[-0.0143em] text-ink sm:col-span-1 sm:text-[48px] lg:text-[56px] lg:leading-[48px]"
           >
             {processSection.headline}{" "}
             <span className="text-leaf">{processSection.headlineEmphasis}</span>
-          </h2>
-          <p className="mt-6 max-w-[560px] text-pretty text-lg font-medium leading-snug text-ink sm:text-xl">
+          </motion.h2>
+          <motion.p
+            {...reveal(reduce, STAGGER)}
+            className="mt-6 max-w-[560px] self-start text-pretty pb-10 text-lg font-medium leading-snug text-ink sm:col-start-1 sm:pb-14 sm:text-xl lg:pb-20"
+          >
             {processSection.intro}
-          </p>
-        </motion.div>
+          </motion.p>
+          <CrewMascot
+            character="otter"
+            crop="waist"
+            blend
+            enterFrom="bottom"
+            alt=""
+            sizes="(min-width: 1024px) 400px, (min-width: 640px) 290px, 170px"
+            className="w-[120px] shrink-0 self-end sm:col-start-2 sm:row-span-2 sm:row-start-1 sm:w-[200px] lg:w-[280px]"
+          />
+        </div>
 
-        <ol className="mt-14 grid grid-cols-1 border-t border-rule lg:mt-20 lg:grid-cols-3">
+        <ol className="grid grid-cols-1 border-t border-rule lg:grid-cols-3">
           {process.map((step, i) => {
             const Glyph = stepIcons[step.icon];
             return (

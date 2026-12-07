@@ -3,7 +3,8 @@
 import { motion, useReducedMotion } from "framer-motion";
 import { weeklyReport } from "@/data/site-copy";
 import { StickerBurst } from "@/components/graphics/BrandStickers";
-import { reveal } from "@/lib/motion";
+import { reveal, STAGGER } from "@/lib/motion";
+import { ReportCard } from "@/components/graphics/ReportCard";
 
 export function WeeklyReport() {
   const reduce = useReducedMotion();
@@ -20,19 +21,21 @@ export function WeeklyReport() {
       />
 
       <div className="relative mx-auto max-w-[1536px] px-6 sm:px-10">
-        <div className="relative max-w-[720px]">
-          <StickerBurst
-            className="absolute -right-2 -top-5 h-8 w-8 sm:-right-8 sm:-top-3"
-            tone="neon"
-          />
-          <h2 className="text-balance font-display text-[36px] uppercase leading-[0.95] tracking-[-0.0143em] sm:text-[48px] lg:text-[56px] lg:leading-[48px]">
-            {weeklyReport.headline}{" "}
-            <span className="text-neon">{weeklyReport.headlineEmphasis}</span>
-          </h2>
-          <p className="mt-6 max-w-[540px] text-lg font-medium leading-snug text-sage">
-            {weeklyReport.intro}{" "}
-            <span className="text-neon">Every Monday.</span>
-          </p>
+        <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-16">
+          <div className="relative max-w-[720px]">
+            <h2 className="text-balance font-display text-[36px] uppercase leading-[0.95] tracking-[-0.0143em] sm:text-[48px] lg:text-[56px] lg:leading-[48px]">
+              {weeklyReport.headline}{" "}
+              <span className="text-neon">{weeklyReport.headlineEmphasis}</span>
+            </h2>
+            <p className="mt-6 max-w-[540px] text-lg font-medium leading-snug text-sage">
+              {weeklyReport.intro}{" "}
+              <span className="text-neon">Every Monday.</span>
+            </p>
+          </div>
+          <motion.div {...reveal(reduce, STAGGER * 2)} className="relative w-full max-w-[420px] lg:max-w-none">
+            <StickerBurst className="absolute -right-3 -top-4 z-10 h-9 w-9 sm:-right-4 sm:-top-5 sm:h-10 sm:w-10" tone="neon" />
+            <ReportCard data={weeklyReport.card} />
+          </motion.div>
         </div>
 
         <ul className="mt-16 border-t border-white/15 lg:mt-20">

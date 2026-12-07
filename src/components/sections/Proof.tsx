@@ -9,7 +9,7 @@ export function Proof() {
 
   return (
     <section
-      className="border-t border-rule bg-white py-24 lg:py-32"
+      className="bg-paper py-24 lg:py-32"
       aria-label="Results at a glance"
     >
       <div className="mx-auto max-w-[1536px] px-6 sm:px-10">
@@ -26,7 +26,7 @@ export function Proof() {
                     transition: { duration: DUR.base, delay: i * STAGGER * 2, ease: EASE_OUT },
                   })}
               className={`flex items-center justify-center rounded-proof px-6 py-4 sm:px-10 lg:h-[104px] lg:px-12 ${
-                capsule.fill === "neon" ? "bg-neon" : "bg-mint"
+                capsule.fill === "neon" ? "bg-neon" : "bg-white ring-1 ring-rule"
               }`}
             >
               <span className="font-display text-[32px] uppercase leading-[0.9] tracking-[-0.01em] text-ink sm:text-[48px] lg:text-[72px]">

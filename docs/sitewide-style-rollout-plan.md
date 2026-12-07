@@ -362,6 +362,7 @@ Each service needs a character. Four exist; three are needed, plus extra poses.
    - At most **one** continuously looping element visible per viewport. Loops are the looping compare, mascot float, and marquee.
    - Every loop pauses off screen (`useInView`, not `once`).
 2. **Reduced motion:** every new component takes `useReducedMotion()`. Loops show the final ("after") state; entrance animations render immediately; video does not autoplay (poster shown).
+   - **Never branch rendered markup or `initial` on `useReducedMotion()`.** It is `null` on the server and `true` on the client, so a branch causes a hydration mismatch. Use the shared `reveal`/`enter` helpers from `src/lib/motion.ts`, or keep the same `initial` and switch the transition to `duration: 0`. Pausing a loop (`animate`) on the reduced flag is fine.
 3. **Text ceiling per section:** 1 headline + 1 sentence + ≤ 4 short items + CTAs. Longer copy goes in FAQs.
 4. **Chapter rhythm:** no white→white without a divider; no forest→forest adjacency (insert paper).
 5. **Logos are claims:** every logo row must be true for the business. Mark illustrative data with a footnote.

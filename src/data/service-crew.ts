@@ -23,7 +23,7 @@ export const serviceCrew: Record<ServiceSlug, ServiceCrew> = {
   "app-development": {
     mascot: "group",
     accent: "#26A200",
-    logos: [brandLogos.stripe],
+    logos: [],
   },
   marketing: {
     mascot: "fox",

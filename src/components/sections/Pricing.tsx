@@ -13,7 +13,7 @@ export function Pricing() {
   return (
     <section
       id="pricing"
-      className="scroll-mt-24 border-t border-rule bg-white py-24 lg:py-32"
+      className="scroll-mt-24 bg-white py-24 lg:py-32"
       aria-labelledby="pricing-heading"
     >
       <div className="mx-auto max-w-[1536px] px-6 sm:px-10">

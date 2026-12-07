@@ -89,7 +89,7 @@ export function FAQ() {
   return (
     <section
       id="faq"
-      className="scroll-mt-24 border-t border-rule bg-white py-24 lg:py-32"
+      className="scroll-mt-24 bg-white py-24 lg:py-32"
       aria-labelledby="faq-heading"
     >
       <div className="relative mx-auto max-w-[1536px] px-6 sm:px-10">
