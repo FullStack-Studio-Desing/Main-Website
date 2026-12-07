@@ -69,7 +69,7 @@ export const servicePages: Record<ServiceSlug, ServicePage> = {
       emphasis: "too slow to sell?",
       line: "Here is what a rebuild can do in 90 days.",
     },
-    compareCta: { label: "Get my free audit", href: "#free-audit" },
+    compareCta: { label: "Get my free audit", href: "/contact" },
     compare: {
       url: "yourbusiness.com",
       afterLabel: "After 90 days",
@@ -193,7 +193,7 @@ export const servicePages: Record<ServiceSlug, ServicePage> = {
       emphasis: "burning cash?",
       line: "Here is what 90 days of managed campaigns can look like.",
     },
-    compareCta: { label: "Get my free audit", href: "#free-audit" },
+    compareCta: { label: "Get my free audit", href: "/contact" },
     compare: {
       url: "ads.yourbusiness.com",
       afterLabel: "After 90 days",

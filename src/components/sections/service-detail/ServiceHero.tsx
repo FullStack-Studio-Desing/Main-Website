@@ -13,6 +13,8 @@ import { CrewMascot } from "@/components/graphics/CrewMascot";
 import { BrandLogoRow } from "@/components/graphics/BrandLogoRow";
 import { StickerBurst } from "@/components/graphics/BrandStickers";
 import { Eyebrow } from "@/components/brand/Eyebrow";
+import { serviceChannels } from "@/data/services-index";
+import { ServiceChips } from "@/components/sections/services-index/ServiceChips";
 import { CtaPair } from "@/components/brand/CtaPair";
 
 type HeroProps = { service: Service; crew: ServiceCrew; intro: string };
@@ -77,7 +79,7 @@ function HeroCopy({
         )}
       />
 
-      {crew.logos.length > 0 && (
+      {crew.logos.length > 0 ? (
         <BrandLogoRow
           entrance="enter"
           delay={0.24}
@@ -89,7 +91,20 @@ function HeroCopy({
             split ? "lg:landscape:mt-10 lg:landscape:justify-start" : "lg:landscape:mt-7",
           )}
         />
-      )}
+      ) : serviceChannels[service.slug] ? (
+        <motion.div
+          {...enter(reduce, 0.24)}
+          className={cn(
+            "mt-7 flex flex-wrap items-center justify-center gap-x-5 gap-y-3 sm:mt-8",
+            split ? "lg:landscape:mt-10 lg:landscape:justify-start" : "lg:landscape:mt-7",
+          )}
+        >
+          <span className="basis-full text-center text-sm font-semibold uppercase tracking-[0.16em] text-soft sm:basis-auto">
+            {serviceChannels[service.slug]?.label}
+          </span>
+          <ServiceChips slug={service.slug} accent={crew.accent} size="md" className="justify-center" />
+        </motion.div>
+      ) : null}
     </>
   );
 }
@@ -115,27 +130,32 @@ function SoloHero({ service, crew, intro }: HeroProps) {
       style={m}
       className="relative flex min-h-[100dvh] flex-col overflow-hidden bg-white text-ink lg:landscape:block lg:landscape:h-[100dvh] lg:landscape:min-h-[620px]"
     >
-      <div className="relative z-10 mx-auto flex w-full max-w-[1280px] flex-1 flex-col justify-center px-6 pb-6 pt-24 text-center sm:px-10 sm:pb-8 sm:pt-36 lg:landscape:h-full lg:landscape:pb-6 lg:landscape:pt-24 lg:landscape:text-left">
+      <div className="relative z-10 mx-auto flex w-full max-w-[1280px] flex-1 flex-col justify-center px-6 pb-6 pt-24 text-center sm:px-10 sm:pb-8 sm:pt-36 sm:portrait:flex-none sm:portrait:pt-40 lg:landscape:h-full lg:landscape:pb-6 lg:landscape:pt-24 lg:landscape:text-left">
         <div className="mx-auto max-w-[680px] lg:landscape:mx-0 lg:landscape:max-w-[min(640px,calc(50vw_+_1rem))]">
           <HeroCopy service={service} crew={crew} intro={intro} split />
         </div>
       </div>
 
-      <div className="relative mx-auto aspect-[1/0.6] w-[min(100%,440px)] shrink-0 overflow-hidden sm:aspect-[1/0.72] sm:w-[min(78vw,620px)] lg:landscape:absolute lg:landscape:bottom-0 lg:landscape:left-[calc(50%_+_min(22vw,300px)_-_var(--m)/2)] lg:landscape:aspect-square lg:landscape:w-[var(--m)] lg:landscape:overflow-visible">
+      {/* Portrait tablets: the mascot takes all the height the copy leaves,
+          standing from the top of its box and cropped by the hero's bottom
+          edge, so there is no dead white band above the copy. */}
+      <div className="relative mx-auto aspect-[1/0.6] w-[min(100%,440px)] shrink-0 overflow-hidden sm:aspect-[1/0.72] sm:w-[min(78vw,620px)] sm:portrait:aspect-auto sm:portrait:min-h-[340px] sm:portrait:w-full sm:portrait:flex-1 lg:landscape:absolute lg:landscape:bottom-0 lg:landscape:left-[calc(50%_+_min(22vw,300px)_-_var(--m)/2)] lg:landscape:aspect-square lg:landscape:w-[var(--m)] lg:landscape:overflow-visible">
         <StickerBurst
           tone="neon"
           className="absolute right-[24%] top-[6%] z-10 hidden h-12 w-12 lg:landscape:block"
         />
-        <CrewMascot
-          character={mascot}
-          enterFrom="right"
-          onMount
-          delay={0.12}
-          priority
-          float={owned}
-          sizes="(orientation: landscape) and (min-width: 1024px) min(100vh, 960px), (min-width: 640px) 620px, 440px"
-          className="w-full"
-        />
+        <div className="sm:portrait:absolute sm:portrait:left-1/2 sm:portrait:top-0 sm:portrait:w-[min(88vw,800px)] sm:portrait:-translate-x-1/2">
+          <CrewMascot
+            character={mascot}
+            enterFrom="right"
+            onMount
+            delay={0.12}
+            priority
+            float={owned}
+            sizes="(orientation: landscape) and (min-width: 1024px) min(100vh, 960px), (orientation: portrait) and (min-width: 640px) 800px, (min-width: 640px) 620px, 440px"
+            className="w-full"
+          />
+        </div>
       </div>
     </section>
   );

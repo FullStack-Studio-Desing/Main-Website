@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
-import { ArrowRight } from "@phosphor-icons/react";
+import { ArrowRight, SquaresFour } from "@phosphor-icons/react";
 import { Chapter } from "@/components/brand/Chapter";
 import { DisplayHeading } from "@/components/brand/DisplayHeading";
+import { Eyebrow } from "@/components/brand/Eyebrow";
 import { StickerBurst } from "@/components/graphics/BrandStickers";
 import { btnPrimary } from "@/components/buttons";
 import { services } from "@/data/site-copy";
@@ -62,7 +63,12 @@ export function CapabilityGrid() {
   return (
     <Chapter tone="paper" grid width="wide" id="capabilities">
       <div className="max-w-[960px]">
-        <DisplayHeading emphasis={copy.emphasis}>{copy.headline}</DisplayHeading>
+        <Eyebrow icon={<SquaresFour size={20} weight="duotone" className="text-leaf" aria-hidden />}>
+          {copy.eyebrow}
+        </Eyebrow>
+        <DisplayHeading emphasis={copy.emphasis} delay={0.05} className="mt-6">
+          {copy.headline}
+        </DisplayHeading>
         <motion.p
           {...reveal(reduce, 0.08)}
           className="mt-5 max-w-[34rem] text-xl leading-snug text-body sm:text-2xl"

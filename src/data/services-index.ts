@@ -27,6 +27,7 @@ export const heroCrew: readonly { id: CrewId; slug: ServiceSlug }[] = [
 ];
 
 export const servicesGrid = {
+  eyebrow: "All services",
   headline: "Pick your",
   emphasis: "first move",
   intro: "Every service runs on the same team and the same weekly report.",
@@ -51,6 +52,7 @@ export const serviceOneLiners: Record<ServiceSlug, string> = {
 };
 
 export const servicesPillars = {
+  eyebrow: "Three pillars",
   headline: "Build. Grow.",
   emphasis: "Automate.",
   intro: "Three jobs, one crew that hands nothing off.",
@@ -68,3 +70,30 @@ export const servicesClosing = {
   primary: { label: "Book a call", href: "/contact" },
   secondary: { label: "See pricing", href: "/#pricing" },
 } as const;
+
+/** Icon keys for channel chips; mapped to Phosphor in ServiceChips. */
+export type ChannelIcon = "apple" | "android" | "chat" | "mail" | "slack";
+
+/**
+ * Services with no third-party platform to show get text chips instead of
+ * logos: where the work runs. Only list channels the service really ships on.
+ */
+export const serviceChannels: Partial<
+  Record<ServiceSlug, { label: string; items: readonly { name: string; icon: ChannelIcon }[] }>
+> = {
+  "app-development": {
+    label: "Ships to",
+    items: [
+      { name: "iOS", icon: "apple" },
+      { name: "Android", icon: "android" },
+    ],
+  },
+  "ai-employees": {
+    label: "Works in",
+    items: [
+      { name: "Site chat", icon: "chat" },
+      { name: "Inbox", icon: "mail" },
+      { name: "Slack", icon: "slack" },
+    ],
+  },
+};

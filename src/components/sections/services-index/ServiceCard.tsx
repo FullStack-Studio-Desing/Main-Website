@@ -12,6 +12,7 @@ import { serviceOneLiners } from "@/data/services-index";
 import { DUR, EASE_OUT, STAGGER } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 import { CrewBusts, mascotIds } from "./CrewBusts";
+import { ServiceChips } from "./ServiceChips";
 
 /**
  * The one service card, used by the /services grid and the "other services"
@@ -40,7 +41,7 @@ export function ServiceCard({ service }: { service: Service }) {
           ids={ids}
           size={solo ? "w-[88px] sm:w-24" : "w-14 sm:w-16 lg:w-14 xl:w-16"}
           overlap="-ml-4"
-          ring={solo ? sc.accent : "#ffffff"}
+          ring={solo ? sc.accent : "#E4EADB"}
           sizes={solo ? "176px" : "116px"}
           className={cn(
             "transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:-translate-y-0.5",
@@ -62,7 +63,7 @@ export function ServiceCard({ service }: { service: Service }) {
       <h3 className="mt-2 font-display text-[30px] uppercase leading-[0.95] tracking-[-0.01em] text-ink transition-colors duration-200 group-hover:text-moss sm:text-[32px] xl:text-[36px]">
         {service.shortLabel}
       </h3>
-      <p className="mb-6 mt-3 text-base font-medium leading-snug text-body sm:text-[17px]">
+      <p className="mb-6 mt-3 text-base font-medium leading-snug text-body [text-wrap:pretty] sm:text-[17px]">
         {serviceOneLiners[service.slug]}
       </p>
 
@@ -82,7 +83,7 @@ export function ServiceCard({ service }: { service: Service }) {
               />
             ))
           ) : (
-            <span className="text-sm font-medium text-soft">Built in-house</span>
+            <ServiceChips slug={service.slug} accent={sc.accent} />
           )}
         </div>
         <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-ink text-white transition-colors duration-200 group-hover:bg-neon group-hover:text-ink">
@@ -101,6 +102,12 @@ export function ServiceCard({ service }: { service: Service }) {
 const item = {
   hidden: { opacity: 0, y: 24 },
   shown: { opacity: 1, y: 0, transition: { duration: DUR.slow, ease: EASE_OUT } },
+};
+
+/** Reduced motion: same hidden start (hydration), then straight to shown. */
+const itemInstant = {
+  hidden: item.hidden,
+  shown: { opacity: 1, y: 0, transition: { duration: 0 } },
 };
 
 /**
@@ -122,27 +129,29 @@ export function ServiceCardList({
   className?: string;
 }) {
   const reduce = useReducedMotion();
+  const variants = reduce ? itemInstant : item;
   const cell = "w-[82vw] max-w-[360px] shrink-0 snap-center sm:w-auto sm:max-w-none";
 
   return (
     <>
       <motion.ul
-        initial={reduce ? false : "hidden"}
-        whileInView="shown"
-        viewport={{ once: true, amount: 0.15 }}
-        transition={{ staggerChildren: STAGGER * 1.4 }}
+        initial="hidden"
+        {...(reduce
+          ? { animate: "shown" }
+          : { whileInView: "shown", viewport: { once: true, amount: 0.15 } })}
+        transition={{ staggerChildren: reduce ? 0 : STAGGER * 1.4 }}
         className={cn(
           "-mx-6 flex list-none snap-x snap-mandatory gap-4 overflow-x-auto px-6 pb-2 [scrollbar-width:none] sm:mx-0 sm:grid sm:snap-none sm:grid-cols-2 sm:gap-5 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-3 lg:gap-6 [&::-webkit-scrollbar]:hidden",
           className,
         )}
       >
         {items.map((s) => (
-          <motion.li key={s.slug} variants={item} className={cell}>
+          <motion.li key={s.slug} variants={variants} className={cell}>
             <ServiceCard service={s} />
           </motion.li>
         ))}
         {extra && (
-          <motion.li variants={item} className={cn(cell, "lg:col-span-2")}>
+          <motion.li variants={variants} className={cn(cell, "lg:col-span-2")}>
             {extra}
           </motion.li>
         )}

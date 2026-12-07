@@ -34,9 +34,9 @@ export function ServicePoints({ page, crew }: { page: ServicePage; crew: Service
             <ServiceAvatar mascot={crew.mascot} px={240} className="w-28 sm:w-44 lg:w-60" />
             <StickerBurst
               tone="neon"
-              className="absolute -left-3 -top-2 h-8 w-8 sm:-left-4 sm:h-11 sm:w-11"
+              className="absolute -left-3 -top-2 z-10 h-8 w-8 sm:-left-4 sm:h-11 sm:w-11"
             />
-            <div className="absolute -bottom-3 left-1/2 hidden -translate-x-1/2 sm:block">
+            <div className="absolute -bottom-3 left-1/2 z-10 hidden -translate-x-1/2 sm:block">
               <StickerPill tone="forest" className="whitespace-nowrap">
                 One monthly plan
               </StickerPill>

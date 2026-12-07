@@ -5,7 +5,7 @@ import { motion, useInView, useReducedMotion } from "framer-motion";
 import { CalendarCheck, Path } from "@phosphor-icons/react";
 import type { ServicePage } from "@/data/service-pages";
 import type { ServiceCrew } from "@/data/service-crew";
-import { DUR, EASE_OUT } from "@/lib/motion";
+import { DUR, EASE_OUT, reveal } from "@/lib/motion";
 import { StickerPill } from "@/components/graphics/BrandStickers";
 import { Eyebrow } from "@/components/brand/Eyebrow";
 import { DisplayHeading } from "@/components/brand/DisplayHeading";
@@ -32,9 +32,9 @@ function Connector({
   return (
     <motion.span
       aria-hidden
-      initial={reduce ? false : { clipPath: hidden }}
+      initial={{ clipPath: hidden }}
       animate={{ clipPath: show || reduce ? "inset(0% 0% 0% 0%)" : hidden }}
-      transition={{ duration: DUR.slow + 0.1, delay, ease: EASE_OUT }}
+      transition={reduce ? { duration: 0 } : { duration: DUR.slow + 0.1, delay, ease: EASE_OUT }}
       className={className}
       style={{
         backgroundImage: vertical
@@ -94,20 +94,21 @@ export function ServiceSteps({ page, crew }: { page: ServicePage; crew: ServiceC
                 )}
 
                 <motion.span
-                  initial={reduce ? false : { opacity: 0, scale: 0.6 }}
-                  whileInView={{ opacity: 1, scale: 1 }}
-                  viewport={{ once: true, amount: 0.6 }}
-                  transition={{ duration: DUR.base, delay, ease: EASE_OUT }}
+                  initial={{ opacity: 0, scale: 0.6 }}
+                  {...(reduce
+                    ? { animate: { opacity: 1, scale: 1 }, transition: { duration: 0 } }
+                    : {
+                        whileInView: { opacity: 1, scale: 1 },
+                        viewport: { once: true, amount: 0.6 },
+                        transition: { duration: DUR.base, delay, ease: EASE_OUT },
+                      })}
                   className="relative z-10 inline-flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-forest font-display text-[30px] leading-none text-neon shadow-[0_12px_30px_-12px_rgba(18,35,20,0.5)]"
                 >
                   {i + 1}
                 </motion.span>
 
                 <motion.div
-                  initial={reduce ? false : { opacity: 0, x: -16 }}
-                  whileInView={{ opacity: 1, x: 0 }}
-                  viewport={{ once: true, amount: 0.5 }}
-                  transition={{ duration: DUR.slow, delay: delay + 0.08, ease: EASE_OUT }}
+                  {...reveal(reduce, delay + 0.08, { x: -16, y: 0, amount: 0.5 })}
                   className="min-w-0 pt-1 lg:pt-8"
                 >
                   <h3 className="font-display text-[32px] uppercase leading-[0.92] tracking-[-0.01em] text-ink sm:text-[40px] lg:text-[44px] [text-wrap:balance]">

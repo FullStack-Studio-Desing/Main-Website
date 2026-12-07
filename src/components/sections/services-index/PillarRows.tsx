@@ -4,6 +4,8 @@ import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
 import { Chapter } from "@/components/brand/Chapter";
 import { DisplayHeading } from "@/components/brand/DisplayHeading";
+import { Eyebrow } from "@/components/brand/Eyebrow";
+import { Stack } from "@phosphor-icons/react";
 import { serviceIcons } from "@/components/graphics/serviceIcons";
 import { services } from "@/data/site-copy";
 import { serviceCrew } from "@/data/service-crew";
@@ -36,7 +38,12 @@ export function PillarRows() {
   return (
     <Chapter tone="white" divider width="wide">
       <div className="max-w-[760px]">
-        <DisplayHeading emphasis={copy.emphasis}>{copy.headline}</DisplayHeading>
+        <Eyebrow icon={<Stack size={20} weight="duotone" className="text-leaf" aria-hidden />}>
+          {copy.eyebrow}
+        </Eyebrow>
+        <DisplayHeading emphasis={copy.emphasis} delay={0.05} className="mt-6">
+          {copy.headline}
+        </DisplayHeading>
         <motion.p
           {...reveal(reduce, 0.08)}
           className="mt-5 max-w-[34rem] text-xl leading-snug text-body sm:text-2xl"
@@ -77,7 +84,7 @@ export function PillarRows() {
                   <h3 className="font-display text-[48px] uppercase leading-[0.88] tracking-[-0.02em] text-ink transition-colors duration-300 group-hover:text-moss sm:text-[56px] lg:text-[64px] xl:text-[72px]">
                     {pillar.title}
                   </h3>
-                  <p className="mt-3 max-w-[30rem] text-lg font-medium leading-snug text-body sm:text-xl">
+                  <p className="mt-3 max-w-[30rem] text-lg font-medium leading-snug text-body [text-wrap:balance] sm:text-xl">
                     {pillar.line}
                   </p>
                 </div>

@@ -27,6 +27,7 @@ import {
 import { cn } from "@/lib/utils";
 import { crewIds, type CrewId } from "@/data/crew";
 import { CrewMascot } from "@/components/graphics/CrewMascot";
+import { CrewBusts } from "@/components/sections/services-index/CrewBusts";
 import type { PointIcon } from "@/data/service-pages";
 
 export const pointIcons: Record<PointIcon, Icon> = {
@@ -60,9 +61,10 @@ export function tint(accent: string, pct: number) {
 
 /**
  * Round head-and-shoulders portrait for a service: its crew member, or for
- * services fronted by the whole crew, a 2x2 grid of all four busts.
- * Set the width with `className` (e.g. "w-24 lg:w-56"); `px` is the largest
- * rendered width, used for the image `sizes` hint.
+ * services fronted by the whole crew, the four busts overlapping in a row
+ * (the same composition as the service cards).
+ * Set the solo width with `className` (e.g. "w-24 lg:w-56"); `px` is the
+ * largest rendered width, used for the image `sizes` hint.
  */
 export function ServiceAvatar({
   mascot,
@@ -75,17 +77,15 @@ export function ServiceAvatar({
 }) {
   if (mascot === "group") {
     return (
-      <div className={cn("grid aspect-square shrink-0 grid-cols-2 gap-1", className)} aria-hidden>
-        {crewIds.map((id) => (
-          <CrewMascot
-            key={id}
-            character={id}
-            crop="bust"
-            alt=""
-            sizes={`${Math.ceil(px * 0.9)}px`}
-            className="overflow-hidden rounded-full bg-white ring-1 ring-rule"
-          />
-        ))}
+      <div aria-hidden className="shrink-0">
+        <CrewBusts
+          ids={crewIds}
+          size="w-11 sm:w-[72px] lg:w-24"
+          overlap="-ml-3 sm:-ml-5 lg:-ml-7"
+          ring="#E4EADB"
+          sizes="176px"
+          className="pl-[3px]"
+        />
       </div>
     );
   }
