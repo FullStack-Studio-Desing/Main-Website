@@ -151,6 +151,7 @@ function SoloHero({ service, crew, intro }: HeroProps) {
         <div className="sm:portrait:absolute sm:portrait:left-1/2 sm:portrait:top-0 sm:portrait:w-[min(88vw,800px)] sm:portrait:-translate-x-1/2">
           <CrewMascot
             character={mascot}
+            pose={crew.pose}
             enterFrom="right"
             onMount
             delay={0.12}

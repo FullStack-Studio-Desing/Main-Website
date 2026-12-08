@@ -163,6 +163,7 @@ export function LegalPage({
         </div>
         <CrewMascot
           character="owl"
+          pose="owl-phone"
           alt=""
           sizes="(min-width: 1024px) 300px, (min-width: 768px) 280px, 230px"
           className="pointer-events-none absolute bottom-0 right-[max(1.5rem,calc((100vw-1180px)/2+1.5rem))] hidden w-[230px] translate-y-[4%] mix-blend-multiply sm:block md:w-[280px] lg:w-[300px]"

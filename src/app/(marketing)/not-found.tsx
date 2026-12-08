@@ -31,6 +31,7 @@ export default function MarketingNotFound() {
           <div className="relative w-[200px] sm:w-[260px] lg:w-[300px] sm:[@media(max-height:820px)]:w-[190px]">
             <CrewMascot
               character="otter"
+              pose="otter-desk"
               float
               enterFrom="bottom"
               onMount

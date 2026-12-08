@@ -37,6 +37,7 @@ export function Audience() {
           </motion.p>
           <CrewMascot
             character="fox"
+            pose="fox-laptop"
             crop="waist"
             blend
             enterFrom="bottom"

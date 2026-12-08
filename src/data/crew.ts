@@ -1,6 +1,6 @@
 /**
  * The mascot crew. Every still is 1024x1024, full body, on pure white, so it
- * melts into white sections. Add new characters here; components look them up
+ * melts into white sections. Extra poses live in `crewPoses` below. Add new characters here; components look them up
  * by id (`crew.fox`).
  */
 
@@ -56,6 +56,41 @@ export const crew = {
 } as const satisfies Record<string, CrewMember>;
 
 export type CrewId = keyof typeof crew;
+
+/**
+ * Extra poses, so the same character doesn't stand the same way everywhere.
+ * 1024x1024 WebP with a transparent background (no blend needed on any chapter).
+ * Use with `<CrewMascot character="fox" pose="fox-tablet" />`.
+ */
+export const crewPoses = {
+  "fox-tablet": {
+    character: "fox",
+    image: "/images/crew/fox-tablet.webp",
+    alt: "Fox mascot presenting a Google Analytics report on a tablet",
+  },
+  "fox-laptop": {
+    character: "fox",
+    image: "/images/crew/fox-laptop.webp",
+    alt: "Fox mascot working on a laptop",
+  },
+  "owl-phone": {
+    character: "owl",
+    image: "/images/crew/owl-phone.webp",
+    alt: "Owl mascot scrolling on a phone",
+  },
+  "otter-desk": {
+    character: "otter",
+    image: "/images/crew/otter-desk.webp",
+    alt: "Otter mascot thinking at a desk with code on a laptop",
+  },
+  "panda-phone": {
+    character: "panda",
+    image: "/images/crew/panda-phone.webp",
+    alt: "Red panda mascot with headphones on, holding a phone",
+  },
+} as const satisfies Record<string, { character: CrewId; image: string; alt: string }>;
+
+export type CrewPoseId = keyof typeof crewPoses;
 
 /** Ids in lineup order (matches the group poster, left to right). */
 export const crewIds = Object.keys(crew) as CrewId[];

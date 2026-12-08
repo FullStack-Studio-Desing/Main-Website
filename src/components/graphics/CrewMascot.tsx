@@ -4,7 +4,7 @@ import { useRef, type CSSProperties } from "react";
 import Image from "next/image";
 import { motion, useInView, useReducedMotion } from "framer-motion";
 import { cn } from "@/lib/utils";
-import { crew, type CrewId } from "@/data/crew";
+import { crew, crewPoses, type CrewId, type CrewPoseId } from "@/data/crew";
 import { DUR, EASE_OUT, reveal } from "@/lib/motion";
 
 const slide: Record<"left" | "right" | "bottom", { x?: number; y?: number }> = {
@@ -38,6 +38,7 @@ const crops = {
  */
 export function CrewMascot({
   character,
+  pose,
   crop = "full",
   float = false,
   enterFrom,
@@ -51,6 +52,8 @@ export function CrewMascot({
   style,
 }: {
   character: CrewId;
+  /** Swap the standing still for an alternate pose of this character (`crewPoses`). */
+  pose?: CrewPoseId;
   crop?: keyof typeof crops;
   float?: boolean;
   /** Slide in from this side with the fade. Omit for no entrance. */
@@ -72,6 +75,7 @@ export function CrewMascot({
   const ref = useRef<HTMLDivElement>(null);
   const inView = useInView(ref, { amount: 0.2 });
   const c = crew[character];
+  const p = pose ? crewPoses[pose] : null;
   const cropCfg = crops[crop];
   const cropped = crop !== "full";
 
@@ -103,8 +107,8 @@ export function CrewMascot({
         )}
       >
         <Image
-          src={c.image}
-          alt={alt ?? c.alt}
+          src={p?.image ?? c.image}
+          alt={alt ?? p?.alt ?? c.alt}
           width={c.width}
           height={c.height}
           priority={priority}

@@ -1,4 +1,4 @@
-import type { CrewId } from "@/data/crew";
+import type { CrewId, CrewPoseId } from "@/data/crew";
 import type { ServiceSlug } from "@/data/site-copy";
 import { brandLogos, type BrandLogo } from "@/components/graphics/BrandLogoRow";
 
@@ -10,6 +10,8 @@ import { brandLogos, type BrandLogo } from "@/components/graphics/BrandLogoRow";
  */
 export type ServiceCrew = {
   mascot: CrewId | "group";
+  /** Optional alternate pose for the hero (see `crewPoses`). */
+  pose?: CrewPoseId;
   accent: string;
   logos: readonly BrandLogo[];
 };
@@ -27,6 +29,7 @@ export const serviceCrew: Record<ServiceSlug, ServiceCrew> = {
   },
   marketing: {
     mascot: "fox",
+    pose: "fox-laptop",
     accent: "#4285F4",
     logos: [brandLogos.googleAds, brandLogos.meta, brandLogos.google, brandLogos.klaviyo],
   },
@@ -47,6 +50,7 @@ export const serviceCrew: Record<ServiceSlug, ServiceCrew> = {
   },
   "custom-crm": {
     mascot: "panda",
+    pose: "panda-phone",
     accent: "#FF7A59",
     logos: [brandLogos.hubspot, brandLogos.gohighlevel, brandLogos.stripe],
   },
