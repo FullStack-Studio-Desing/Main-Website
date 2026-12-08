@@ -19,7 +19,7 @@ const brands: Brand[] = [
   { name: "Meta Ads", src: mediaUrl("/images/brands/meta.svg"), width: 94, height: 62 },
   { name: "HubSpot", src: mediaUrl("/images/brands/hubspot.svg"), width: 62, height: 62 },
   // Served from /public until mirrored to R2.
-  { name: "GoHighLevel", src: "/images/brands/ghl.svg", width: 62, height: 62 },
+  { name: "GoHighLevel", src: mediaUrl("/images/brands/ghl.svg"), width: 62, height: 62 },
   { name: "Klaviyo", src: mediaUrl("/images/brands/klaviyo.svg"), width: 62, height: 62 },
   { name: "Stripe", src: mediaUrl("/images/brands/stripe.svg"), width: 62, height: 62 },
 ];

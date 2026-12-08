@@ -1,3 +1,4 @@
+import { mediaUrl } from "@/lib/media";
 /**
  * The mascot crew. Every still is 1024x1024, full body, on pure white, so it
  * melts into white sections. Extra poses live in `crewPoses` below. Add new characters here; components look them up
@@ -20,7 +21,7 @@ export const crew = {
   fox: {
     id: "fox",
     name: "Fox",
-    image: "/images/crew/fox-google.jpg",
+    image: mediaUrl("/images/crew/fox-google.jpg"),
     width: 1024,
     height: 1024,
     accent: "#4285F4",
@@ -29,7 +30,7 @@ export const crew = {
   owl: {
     id: "owl",
     name: "Owl",
-    image: "/images/crew/owl-meta.jpg",
+    image: mediaUrl("/images/crew/owl-meta.jpg"),
     width: 1024,
     height: 1024,
     accent: "#0866FF",
@@ -38,7 +39,7 @@ export const crew = {
   otter: {
     id: "otter",
     name: "Otter",
-    image: "/images/crew/otter-web.jpg",
+    image: mediaUrl("/images/crew/otter-web.jpg"),
     width: 1024,
     height: 1024,
     accent: "#2E7D32",
@@ -47,7 +48,7 @@ export const crew = {
   panda: {
     id: "panda",
     name: "Red Panda",
-    image: "/images/crew/panda-hubspot.jpg",
+    image: mediaUrl("/images/crew/panda-hubspot.jpg"),
     width: 1024,
     height: 1024,
     accent: "#FF7A59",
@@ -65,27 +66,27 @@ export type CrewId = keyof typeof crew;
 export const crewPoses = {
   "fox-tablet": {
     character: "fox",
-    image: "/images/crew/fox-tablet.webp",
+    image: mediaUrl("/images/crew/fox-tablet.webp"),
     alt: "Fox mascot presenting a Google Analytics report on a tablet",
   },
   "fox-laptop": {
     character: "fox",
-    image: "/images/crew/fox-laptop.webp",
+    image: mediaUrl("/images/crew/fox-laptop.webp"),
     alt: "Fox mascot working on a laptop",
   },
   "owl-phone": {
     character: "owl",
-    image: "/images/crew/owl-phone.webp",
+    image: mediaUrl("/images/crew/owl-phone.webp"),
     alt: "Owl mascot scrolling on a phone",
   },
   "otter-desk": {
     character: "otter",
-    image: "/images/crew/otter-desk.webp",
+    image: mediaUrl("/images/crew/otter-desk.webp"),
     alt: "Otter mascot thinking at a desk with code on a laptop",
   },
   "panda-phone": {
     character: "panda",
-    image: "/images/crew/panda-phone.webp",
+    image: mediaUrl("/images/crew/panda-phone.webp"),
     alt: "Red panda mascot with headphones on, holding a phone",
   },
 } as const satisfies Record<string, { character: CrewId; image: string; alt: string }>;
@@ -98,9 +99,9 @@ export const crewIds = Object.keys(crew) as CrewId[];
 /** The whole crew standing in a row: still poster plus the hero clip. */
 export const crewGroup = {
   /** 1600x880, white background, characters in the lower half. */
-  poster: "/images/hero-crew-poster.jpg",
+  poster: mediaUrl("/images/hero-crew-poster.jpg"),
   posterWidth: 1600,
   posterHeight: 880,
-  video: "/videos/hero-crew.mp4?v=2",
+  video: mediaUrl("/videos/hero-crew.mp4?v=2"),
   alt: "The crew: fox, owl, otter and red panda mascots standing in a row",
 } as const;

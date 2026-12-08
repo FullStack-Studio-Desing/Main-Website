@@ -7,8 +7,12 @@ function mediaBase() {
   return (fromEnv || DEFAULT_MEDIA_BASE).replace(/\/$/, "");
 }
 
-/** Resolve a public media path (e.g. `/images/logo.png`) to the R2 URL. */
+/**
+ * Resolve a public media path (e.g. `/images/logo.png`) to the R2 URL.
+ * Full URLs pass through unchanged, so wrapping twice is safe.
+ */
 export function mediaUrl(path: string) {
+  if (/^https?:\/\//.test(path)) return path;
   const normalized = path.startsWith("/") ? path : `/${path}`;
   return `${mediaBase()}${normalized}`;
 }

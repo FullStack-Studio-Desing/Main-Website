@@ -4,6 +4,7 @@ import Image from "next/image";
 import { motion, useReducedMotion } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { entrance as entranceProps, type Entrance } from "@/lib/motion";
+import { mediaUrl } from "@/lib/media";
 
 export type BrandLogo = {
   name: string;
@@ -21,18 +22,18 @@ export type BrandLogo = {
  * the business really uses.
  */
 export const brandLogos = {
-  google: { name: "Google", src: "/images/brands/google.svg", width: 62, height: 62, displayHeight: 28 },
-  googleAds: { name: "Google Ads", src: "/images/brands/google-ads.svg", width: 70, height: 62, displayHeight: 28 },
-  meta: { name: "Meta", src: "/images/brands/meta.svg", width: 94, height: 62, displayHeight: 26 },
-  hubspot: { name: "HubSpot", src: "/images/brands/hubspot.svg", width: 62, height: 62, displayHeight: 28 },
-  shopify: { name: "Shopify", src: "/images/brands/shopify.svg", width: 55, height: 62, displayHeight: 30 },
-  wordpress: { name: "WordPress", src: "/images/brands/wordpress.svg", width: 62, height: 62, displayHeight: 28 },
-  stripe: { name: "Stripe", src: "/images/brands/stripe.svg", width: 62, height: 62, displayHeight: 28 },
-  klaviyo: { name: "Klaviyo", src: "/images/brands/klaviyo.svg", width: 62, height: 62, displayHeight: 28 },
-  gohighlevel: { name: "GoHighLevel", src: "/images/brands/ghl.svg", width: 62, height: 62, displayHeight: 28 },
+  google: { name: "Google", src: mediaUrl("/images/brands/google.svg"), width: 62, height: 62, displayHeight: 28 },
+  googleAds: { name: "Google Ads", src: mediaUrl("/images/brands/google-ads.svg"), width: 70, height: 62, displayHeight: 28 },
+  meta: { name: "Meta", src: mediaUrl("/images/brands/meta.svg"), width: 94, height: 62, displayHeight: 26 },
+  hubspot: { name: "HubSpot", src: mediaUrl("/images/brands/hubspot.svg"), width: 62, height: 62, displayHeight: 28 },
+  shopify: { name: "Shopify", src: mediaUrl("/images/brands/shopify.svg"), width: 55, height: 62, displayHeight: 30 },
+  wordpress: { name: "WordPress", src: mediaUrl("/images/brands/wordpress.svg"), width: 62, height: 62, displayHeight: 28 },
+  stripe: { name: "Stripe", src: mediaUrl("/images/brands/stripe.svg"), width: 62, height: 62, displayHeight: 28 },
+  klaviyo: { name: "Klaviyo", src: mediaUrl("/images/brands/klaviyo.svg"), width: 62, height: 62, displayHeight: 28 },
+  gohighlevel: { name: "GoHighLevel", src: mediaUrl("/images/brands/ghl.svg"), width: 62, height: 62, displayHeight: 28 },
   /** White versions, for forest only. */
-  ahrefsWhite: { name: "Ahrefs", src: "/images/brands/ahrefs-white.png", width: 823, height: 231, displayHeight: 30 },
-  semrushWhite: { name: "Semrush", src: "/images/brands/semrush-white.svg", width: 195, height: 26, displayHeight: 22 },
+  ahrefsWhite: { name: "Ahrefs", src: mediaUrl("/images/brands/ahrefs-white.png"), width: 823, height: 231, displayHeight: 30 },
+  semrushWhite: { name: "Semrush", src: mediaUrl("/images/brands/semrush-white.svg"), width: 195, height: 26, displayHeight: 22 },
 } as const satisfies Record<string, BrandLogo>;
 
 /**
