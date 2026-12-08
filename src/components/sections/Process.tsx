@@ -30,14 +30,14 @@ export function Process() {
           <motion.h2
             {...reveal(reduce)}
             id="process-heading"
-            className="col-span-2 max-w-[720px] text-balance font-display text-[36px] uppercase leading-[0.95] tracking-[-0.0143em] text-ink sm:col-span-1 sm:text-[48px] lg:text-[56px] lg:leading-[48px]"
+            className="col-span-2 max-w-[1100px] text-balance font-display text-[44px] uppercase leading-[0.9] tracking-[-0.02em] text-ink sm:col-span-1 sm:text-[64px] lg:text-[88px] xl:text-[104px]"
           >
             {processSection.headline}{" "}
             <span className="text-leaf">{processSection.headlineEmphasis}</span>
           </motion.h2>
           <motion.p
             {...reveal(reduce, STAGGER)}
-            className="mt-6 max-w-[560px] self-start text-pretty pb-10 text-lg font-medium leading-snug text-ink sm:col-start-1 sm:pb-14 sm:text-xl lg:pb-20"
+            className="mt-6 max-w-[720px] self-start text-pretty pb-10 text-xl font-medium leading-snug text-ink sm:col-start-1 sm:pb-14 sm:text-2xl lg:mt-8 lg:pb-20 lg:text-[30px]"
           >
             {processSection.intro}
           </motion.p>
@@ -47,8 +47,8 @@ export function Process() {
             blend
             enterFrom="bottom"
             alt=""
-            sizes="(min-width: 1024px) 400px, (min-width: 640px) 290px, 170px"
-            className="w-[120px] shrink-0 self-end sm:col-start-2 sm:row-span-2 sm:row-start-1 sm:w-[200px] lg:w-[280px]"
+            sizes="(min-width: 1280px) 480px, (min-width: 1024px) 420px, (min-width: 640px) 290px, 170px"
+            className="w-[120px] shrink-0 self-end sm:col-start-2 sm:row-span-2 sm:row-start-1 sm:w-[200px] lg:w-[300px] xl:w-[340px]"
           />
         </div>
 
