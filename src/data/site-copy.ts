@@ -586,6 +586,9 @@ export const platforms = [
     logo: "/images/brands/google.svg",
     image: "/images/crew/fox-tablet.webp",
     imageAlt: "Fox mascot presenting a Google Analytics report on a tablet",
+    /** Short clip that replaces the still; 544x544 on white. */
+    video: "/videos/fox-tablet.mp4",
+    videoPoster: "/images/crew/fox-tablet-poster.jpg",
     accent: "#4285F4",
     headline: "Show up the moment",
     headlineEmphasis: "they\u00A0search",
