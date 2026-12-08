@@ -15,8 +15,9 @@ import { CtaPair } from "@/components/brand/CtaPair";
 type Platform = (typeof platforms)[number];
 
 /**
- * Looping mascot clip for a spotlight. Plays only while on screen; reduced
- * motion keeps the poster frame. Multiply blend melts its near-white
+ * Mascot clip for a spotlight. Plays once each time the section scrolls into
+ * view (from the start) and rests on its last frame; reduced motion keeps the
+ * poster frame. Multiply blend melts its near-white
  * background into the white section.
  */
 function SpotlightVideo({ src, poster, label }: { src: string; poster: string; label: string }) {
@@ -27,8 +28,12 @@ function SpotlightVideo({ src, poster, label }: { src: string; poster: string; l
   useEffect(() => {
     const video = ref.current;
     if (!video) return;
-    if (inView && !reduce) void video.play().catch(() => {});
-    else video.pause();
+    if (inView && !reduce) {
+      video.currentTime = 0;
+      void video.play().catch(() => {});
+    } else {
+      video.pause();
+    }
   }, [inView, reduce]);
 
   return (
@@ -37,7 +42,6 @@ function SpotlightVideo({ src, poster, label }: { src: string; poster: string; l
       src={src}
       poster={poster}
       muted
-      loop
       playsInline
       preload="metadata"
       disablePictureInPicture
