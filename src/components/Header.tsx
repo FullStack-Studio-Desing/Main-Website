@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { CaretDown, List, X } from "@phosphor-icons/react";
 import { useScroll, useMotionValueEvent } from "framer-motion";
 import { brand, navLinks, services } from "@/data/site-copy";
-import { LogoMark } from "@/components/LogoMark";
+import { AnimatedLogo } from "@/components/graphics/AnimatedLogo";
 
 /**
  * Every marketing page (and the marketing 404 for unknown URLs) opens on a
@@ -130,14 +130,7 @@ export function Header() {
           className={`flex items-center gap-2.5 ${light ? "text-forest" : "text-white"}`}
           onClick={closeAll}
         >
-          <LogoMark
-            className="h-7 w-7 shrink-0 sm:h-8 sm:w-8"
-            tone={light ? "ink" : "neon"}
-          />
-          <span className="text-xl font-bold tracking-tight sm:text-2xl">
-            {brand.shortName}
-            <span className={light ? "text-leaf" : "text-neon"}>.</span>
-          </span>
+          <AnimatedLogo onDark={!light} className="h-10 sm:h-11" />
         </Link>
 
         <nav className="hidden items-center gap-1 lg:flex">
