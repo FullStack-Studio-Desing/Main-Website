@@ -129,6 +129,16 @@ html.dark .studio-app {
     scroll-behavior: smooth;
   }
 
+  /* Marketing pages: no lone words. Section headings balance their lines;
+     body copy, list items and labels avoid a one-word last line. Hero h1s are
+     left alone (they set their own breaks, and the homepage one rotates). */
+  .mkt-type :is(h2, h3, h4) {
+    text-wrap: balance;
+  }
+  .mkt-type :is(p, li, dd, dt, blockquote, figcaption, button, summary, label) {
+    text-wrap: pretty;
+  }
+
   @media (prefers-reduced-motion: reduce) {
     html {
       scroll-behavior: auto;

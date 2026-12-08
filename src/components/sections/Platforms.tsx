@@ -22,7 +22,7 @@ function Spotlight({ platform, flip }: { platform: Platform; flip: boolean }) {
       className="scroll-mt-24 overflow-hidden bg-white py-20 sm:py-24 lg:py-32"
     >
       <div
-        className={`mx-auto grid max-w-[1280px] items-center gap-10 px-6 sm:px-10 lg:gap-20 ${
+        className={`mx-auto grid max-w-[1280px] items-center gap-10 px-6 sm:px-10 lg:gap-12 xl:gap-20 ${
           flip ? "lg:grid-cols-[6fr_5fr]" : "lg:grid-cols-[5fr_6fr]"
         }`}
       >
@@ -57,7 +57,7 @@ function Spotlight({ platform, flip }: { platform: Platform; flip: boolean }) {
             emphasis={platform.headlineEmphasis}
             accent={platform.accent}
             delay={0.1}
-            className="mt-6"
+            className="mt-6 text-[min(48px,12.5vw)] lg:text-[64px] xl:text-[84px]"
           >
             {platform.headline}
           </DisplayHeading>

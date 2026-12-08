@@ -66,13 +66,13 @@ export function CtaPair({
     >
       <div
         className={cn(
-          "w-full sm:flex sm:w-auto sm:flex-row sm:items-center sm:gap-4",
+          "w-full sm:flex sm:w-auto sm:flex-row sm:flex-wrap sm:items-center sm:gap-4",
           pairGrid ? "grid grid-cols-2 gap-3" : "flex flex-col gap-3",
         )}
       >
         <Link
           href={primary.href}
-          className={cn(btnPrimary, "group/btn w-full sm:w-auto", primarySizes[size], pad)}
+          className={cn(btnPrimary, "group/btn w-full sm:w-auto sm:whitespace-nowrap", primarySizes[size], pad)}
         >
           {primary.label}
           <ArrowRight
@@ -87,7 +87,7 @@ export function CtaPair({
             href={secondary.href}
             className={cn(
               dark ? btnGlass : outline,
-              "w-full sm:w-auto",
+              "w-full sm:w-auto sm:whitespace-nowrap",
               secondarySizes[size],
               pad,
             )}

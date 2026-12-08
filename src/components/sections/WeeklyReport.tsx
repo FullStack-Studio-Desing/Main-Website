@@ -21,18 +21,18 @@ export function WeeklyReport() {
       />
 
       <div className="relative mx-auto max-w-[1536px] px-6 sm:px-10">
-        <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-16">
+        <div className="grid items-center gap-10 md:grid-cols-[minmax(0,1fr)_340px] md:gap-10 lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-16">
           <div className="relative max-w-[720px]">
-            <h2 className="text-balance font-display text-[36px] uppercase leading-[0.95] tracking-[-0.0143em] sm:text-[48px] lg:text-[56px] lg:leading-[48px]">
+            <h2 className="text-balance font-display text-[36px] uppercase leading-[0.95] tracking-[-0.0143em] sm:text-[48px] md:text-[44px] lg:text-[56px] lg:leading-[48px]">
               {weeklyReport.headline}{" "}
               <span className="text-neon">{weeklyReport.headlineEmphasis}</span>
             </h2>
             <p className="mt-6 max-w-[540px] text-lg font-medium leading-snug text-sage">
               {weeklyReport.intro}{" "}
-              <span className="text-neon">Every Monday.</span>
+              <span className="whitespace-nowrap text-neon">Every Monday.</span>
             </p>
           </div>
-          <motion.div {...reveal(reduce, STAGGER * 2)} className="relative w-full max-w-[420px] lg:max-w-none">
+          <motion.div {...reveal(reduce, STAGGER * 2)} className="relative w-full max-w-[420px] md:max-w-none">
             <StickerBurst className="absolute -right-3 -top-4 z-10 h-9 w-9 sm:-right-4 sm:-top-5 sm:h-10 sm:w-10" tone="neon" />
             <ReportCard data={weeklyReport.card} />
           </motion.div>

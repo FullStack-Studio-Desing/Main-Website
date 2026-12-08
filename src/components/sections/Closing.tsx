@@ -1,17 +1,24 @@
 "use client";
 
-import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
-import { ArrowRight, CalendarCheck } from "@phosphor-icons/react";
+import { CalendarCheck } from "@phosphor-icons/react";
 import { closing } from "@/data/site-copy";
-import { btnPrimary } from "@/components/buttons";
+import type { CrewId } from "@/data/crew";
+import { CtaPair } from "@/components/brand/CtaPair";
+import { CrewMascot } from "@/components/graphics/CrewMascot";
 import {
   StickerBurst,
   StickerPill,
 } from "@/components/graphics/BrandStickers";
 import { DUR, EASE_OUT, reveal } from "@/lib/motion";
 
-export function Closing() {
+/**
+ * Forest closing card for the homepage and every service page. Copy on the
+ * left, a crew mascot rising out of a white arch on the right (white, so the
+ * JPG background melts away on forest). From md the two sit side by side;
+ * on phones the arch closes the card under the buttons.
+ */
+export function Closing({ mascot = "panda" }: { mascot?: CrewId } = {}) {
   const reduce = useReducedMotion();
 
   return (
@@ -36,10 +43,6 @@ export function Closing() {
             "radial-gradient(circle, rgba(62,91,67,0.7) 0%, transparent 70%)",
         }}
       />
-      <StickerBurst
-        className="pointer-events-none absolute right-[8%] top-16 hidden h-10 w-10 sm:block lg:right-[12%] lg:top-20"
-        tone="neon"
-      />
 
       <motion.div
         initial={{ opacity: 0, y: 22, filter: "blur(4px)" }}
@@ -47,7 +50,7 @@ export function Closing() {
           ? { animate: { opacity: 1, y: 0, filter: "blur(0px)" }, transition: { duration: 0 } }
           : {
               whileInView: { opacity: 1, y: 0, filter: "blur(0px)" },
-              viewport: { once: true, amount: 0.45 },
+              viewport: { once: true, amount: 0.3 },
               transition: { duration: DUR.slow, ease: EASE_OUT },
             })}
         className="relative mx-auto max-w-[1536px] px-6 sm:px-10"
@@ -58,39 +61,61 @@ export function Closing() {
             className="pointer-events-none absolute inset-y-0 left-0 w-[3px] origin-top scale-y-0 bg-neon transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-y-100"
           />
 
-          <div className="grid grid-cols-1 gap-10 px-6 py-12 sm:px-10 sm:py-14 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end lg:gap-12 lg:px-12 lg:py-16">
-            <div className="min-w-0">
+          <div className="grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_auto] md:items-end md:gap-8 lg:gap-12">
+            <div className="min-w-0 px-6 pt-12 sm:px-10 sm:pt-14 md:self-center md:pb-14 md:pr-0 lg:px-12 lg:pr-0 lg:py-16 xl:px-16 xl:pr-0">
               <StickerPill tone="neon">
                 <CalendarCheck size={16} weight="duotone" />
                 Ready when you are
               </StickerPill>
 
+              {/* One phrase per line, sized so each phrase fits its line (no lone words). */}
               <h2
                 id="closing-heading"
-                className="mt-6 max-w-[640px] font-display text-[40px] uppercase leading-[0.88] tracking-[-0.02em] text-white sm:text-[52px] lg:text-[64px] lg:leading-[0.85] xl:text-[72px]"
+                className="mt-6 font-display text-[min(40px,calc((100vw-6rem)/8))] uppercase leading-[0.9] tracking-[-0.02em] text-white sm:text-[56px] md:text-[clamp(36px,5.3vw,48px)] lg:text-[clamp(56px,5.5vw,72px)] lg:leading-[0.88] xl:text-[80px]"
               >
-                {closing.lineStart}{" "}
-                <span className="text-neon">{closing.lineEmphasis}</span>
+                <span className="block">{closing.lineStart}</span>
+                <span className="block text-neon">{closing.lineEmphasis}</span>
               </h2>
+
+              <motion.p
+                {...reveal(reduce, 0.06)}
+                className="mt-5 max-w-[30rem] text-lg leading-snug text-white/75 sm:text-xl"
+              >
+                {closing.line}
+              </motion.p>
+
+              <CtaPair
+                tone="dark"
+                primary={{ label: closing.cta, href: "/contact" }}
+                secondary={{ label: closing.secondaryCta, href: closing.secondaryHref }}
+                stack
+                delay={0.12}
+                className="mt-8 lg:mt-10"
+              />
             </div>
 
-            <motion.div
-              {...reveal(reduce, 0.08, { y: 12, amount: 0.6, duration: 0.55 })}
-              className="flex shrink-0 lg:justify-end lg:pb-1"
-            >
-              <Link
-                href="/contact"
-                className={`${btnPrimary} group/btn w-full sm:w-auto`}
-              >
-                {closing.cta}
-                <ArrowRight
-                  size={20}
-                  weight="bold"
-                  className="transition-transform duration-200 group-hover/btn:translate-x-0.5"
-                  aria-hidden
+            <div className="relative mx-auto mt-12 w-[220px] sm:w-[250px] md:mx-0 md:mr-10 md:mt-12 lg:mr-12 lg:w-[300px] xl:mr-16 xl:w-[340px]">
+              <StickerBurst
+                className="pointer-events-none absolute -right-3 top-[6%] z-10 h-9 w-9 lg:-right-4 lg:h-11 lg:w-11"
+                tone="neon"
+              />
+              <StickerBurst
+                className="pointer-events-none absolute -left-2 top-[34%] z-10 h-5 w-5"
+                tone="sage"
+              />
+              {/* Arch doorway: the mascot rises out of it, cropped at the waist. */}
+              <div className="relative aspect-[10/11] overflow-hidden rounded-t-full bg-white shadow-[0_0_90px_-24px_rgba(104,239,63,0.5)]">
+                <CrewMascot
+                  character={mascot}
+                  crop="waist"
+                  alt=""
+                  enterFrom="bottom"
+                  delay={0.1}
+                  sizes="(min-width: 1280px) 480px, (min-width: 1024px) 420px, 350px"
+                  className="absolute inset-x-0 bottom-0"
                 />
-              </Link>
-            </motion.div>
+              </div>
+            </div>
           </div>
         </div>
       </motion.div>

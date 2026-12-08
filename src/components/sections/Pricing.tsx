@@ -80,7 +80,7 @@ export function Pricing() {
                         className={`mt-0.5 shrink-0 ${dark ? "text-neon" : "text-leaf"}`}
                       />
                       <span
-                        className={`text-base leading-snug ${
+                        className={`text-balance text-base leading-snug ${
                           dark ? "text-white/90" : "text-body"
                         }`}
                       >

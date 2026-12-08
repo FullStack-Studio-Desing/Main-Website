@@ -109,7 +109,7 @@ export function Header() {
       className={`fixed inset-x-0 top-0 z-40 pt-[env(safe-area-inset-top)] lg:pt-4 ${
         light
           ? moved
-            ? "bg-white/85 shadow-[0_1px_0_rgba(39,63,43,0.08)] backdrop-blur-md lg:bg-transparent lg:shadow-none lg:backdrop-blur-none"
+            ? "bg-white/[0.96] shadow-[0_1px_0_rgba(39,63,43,0.1)] backdrop-blur-xl backdrop-saturate-150 lg:bg-transparent lg:shadow-none lg:backdrop-filter-none"
             : "bg-transparent"
           : "bg-forest lg:bg-transparent"
       }`}
@@ -120,7 +120,7 @@ export function Header() {
             ? "bg-forest"
             : light
               ? moved
-                ? "lg:bg-white/85 lg:shadow-[0_8px_30px_rgba(18,35,20,0.08)] lg:ring-1 lg:ring-ink/5 lg:backdrop-blur-md"
+                ? "lg:bg-white/[0.94] lg:shadow-[0_8px_30px_rgba(18,35,20,0.1)] lg:ring-1 lg:ring-ink/5 lg:backdrop-blur-xl lg:backdrop-saturate-150"
                 : "bg-transparent"
               : "bg-forest lg:bg-transparent"
         }`}

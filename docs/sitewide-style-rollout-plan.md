@@ -373,6 +373,7 @@ Each service needs a character. Four exist; three are needed, plus extra poses.
 8. **Sizes:** buttons stay `h-14` (marketing heroes) or `h-12` (sections); radius `rounded-action`.
 9. **Icons:** Phosphor only in Tiers A and B; Lucide stays inside shadcn app screens.
 10. **Breakpoints:** test the same 6 viewports as the homepage (§11.2).
+11. **No lone words:** the marketing layout wraps pages in `.mkt-type` (globals.css): h2–h4 get `text-wrap: balance`, body copy/list items/buttons get `text-wrap: pretty`. Hero h1s set their own breaks. When a two-word phrase must never split (an emphasis tail like "they search"), join it with ` ` in the copy, and only where the pair fits the narrowest phone line.
 
 ---
 

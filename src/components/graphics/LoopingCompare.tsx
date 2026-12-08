@@ -158,16 +158,18 @@ export function LoopingCompare({
     >
       {/* Browser chrome: dots, address bar, before/after toggle. */}
       <div className="relative flex items-center gap-3 border-b border-rule bg-paper px-4 py-3 sm:px-5">
-        <span className="hidden gap-1.5 sm:flex" aria-hidden>
+        {/* Phones: window dots + tabs only (a truncated URL reads as broken);
+            the address bar joins from sm. */}
+        <span className="flex shrink-0 gap-1.5" aria-hidden>
           <span className="h-3 w-3 rounded-full bg-[#FF5F57]" />
           <span className="h-3 w-3 rounded-full bg-[#FEBC2E]" />
           <span className="h-3 w-3 rounded-full bg-[#28C840]" />
         </span>
-        <span className="flex min-w-0 flex-1 items-center gap-2 rounded-full bg-white px-3.5 py-2 text-sm text-body ring-1 ring-rule">
+        <span className="hidden min-w-0 flex-1 items-center gap-2 rounded-full bg-white px-3.5 py-2 text-sm text-body ring-1 ring-rule sm:flex">
           <Lock size={14} weight="bold" className="shrink-0" aria-hidden />
           <span className="truncate">{url}</span>
         </span>
-        <div role="tablist" aria-label="Before or after" className="inline-flex shrink-0 rounded-full bg-fog p-1">
+        <div role="tablist" aria-label="Before or after" className="ml-auto inline-flex shrink-0 rounded-full bg-fog p-1">
           {(["before", "after"] as const).map((p) => (
             <button
               key={p}

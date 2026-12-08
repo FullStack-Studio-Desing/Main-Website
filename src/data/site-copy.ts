@@ -588,7 +588,7 @@ export const platforms = [
     imageAlt: "Fox mascot in a blue Google hoodie",
     accent: "#4285F4",
     headline: "Show up the moment",
-    headlineEmphasis: "they search",
+    headlineEmphasis: "they\u00A0search",
     intro: "Campaigns built around the searches that turn into customers.",
     items: ["Search ads", "Local Services Ads", "Performance Max", "Shopping and YouTube"],
     cta: "Get a Google Ads plan",
@@ -604,7 +604,7 @@ export const platforms = [
     imageAlt: "Owl mascot in a white Meta hoodie",
     accent: "#0866FF",
     headline: "Reach them",
-    headlineEmphasis: "where they scroll",
+    headlineEmphasis: "where they\u00A0scroll",
     intro: "Facebook and Instagram ads that turn scrollers into leads.",
     items: ["Lead ads", "Reels and Stories", "Retargeting", "Lookalike audiences"],
     cta: "Get a Meta Ads plan",
@@ -619,8 +619,8 @@ export const platforms = [
     image: "/images/crew/otter-web.jpg",
     imageAlt: "Otter mascot in a green hoodie with a code symbol",
     accent: "#2E7D32",
-    headline: "Custom built,",
-    headlineEmphasis: "built to convert",
+    headline: "Custom\u00A0built",
+    headlineEmphasis: "to\u00A0convert",
     intro: "Designed and coded from scratch to load fast and turn visits into bookings.",
     items: ["Custom design", "Fast loading", "SEO ready", "Hosting and care"],
     cta: "Start your website",
@@ -636,7 +636,7 @@ export const platforms = [
     imageAlt: "Red panda mascot in an orange HubSpot hoodie",
     accent: "#FF7A59",
     headline: "HubSpot,",
-    headlineEmphasis: "set up to sell",
+    headlineEmphasis: "set up to\u00A0sell",
     intro: "Set up so every lead gets followed up and every deal gets tracked.",
     items: ["Setup and migration", "Pipelines", "Workflows", "Reporting"],
     cta: "Get HubSpot set up",
@@ -649,7 +649,7 @@ export const platforms = [
 export const audience = {
   headline: "Who this is",
   headlineEmphasis: "for",
-  intro: "For businesses that already sell and want more of the right customers.",
+  intro: "You already sell. You want more of the right\u00A0customers.",
   fits: [
     {
       label: "You run",
@@ -904,7 +904,11 @@ export const faq = [
 export const closing = {
   lineStart: "Less guesswork,",
   lineEmphasis: "more growth",
+  /** One short line under the headline. */
+  line: "One call, then a clear plan.",
   cta: "Book a call",
+  secondaryCta: "See pricing",
+  secondaryHref: "/#pricing",
 } as const;
 
 export const contact = {

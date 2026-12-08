@@ -64,7 +64,7 @@ export function Audience() {
                   </span>
                 </div>
 
-                <h3 className="mt-6 font-display text-[32px] uppercase leading-[0.95] tracking-[-0.01em] text-ink sm:text-[40px] lg:text-[44px]">
+                <h3 className="mt-6 font-display text-[32px] uppercase leading-[0.95] tracking-[-0.01em] text-ink sm:text-[40px] lg:text-[36px] xl:text-[44px]">
                   {item.title}
                 </h3>
 

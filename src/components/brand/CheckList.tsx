@@ -32,7 +32,7 @@ export function CheckList({
   return (
     <ul
       className={cn(
-        "grid gap-x-8 gap-y-5",
+        "grid gap-x-8 gap-y-5 lg:gap-x-6 xl:gap-x-8",
         columns === 2 && "sm:grid-cols-2",
         className,
       )}
@@ -42,7 +42,7 @@ export function CheckList({
           key={item}
           {...entranceProps(entrance, reduce, delay + i * STAGGER)}
           className={cn(
-            "flex items-center gap-3 text-xl font-semibold sm:text-[22px]",
+            "flex items-center gap-3 text-xl font-semibold sm:text-[22px] lg:text-xl xl:text-[22px]",
             tone === "dark" ? "text-white" : "text-ink",
           )}
         >
