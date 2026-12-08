@@ -5,8 +5,8 @@ import { useReducedMotion } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { LOGO_DARK, LOGO_LIGHT } from "@/components/graphics/logo-markup";
 
-/** The build-in animation runs ~2.1s (the dot pops last); then a 2s rest. */
-const CYCLE_MS = 2100 + 2000;
+/** The build-in animation runs ~2.1s (the dot pops last); then a 5s rest. */
+const CYCLE_MS = 2100 + 5000;
 
 /**
  * Animated wordmark that replays every CYCLE_MS. Both colourways stay mounted
