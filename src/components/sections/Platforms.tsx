@@ -56,6 +56,7 @@ function SpotlightVideo({ src, poster, label }: { src: string; poster: string; l
 
 function Spotlight({ platform, flip }: { platform: Platform; flip: boolean }) {
   const reduce = useReducedMotion();
+  const media: Platform & { video?: string; videoPoster?: string } = platform;
 
   return (
     <section
@@ -75,8 +76,9 @@ function Spotlight({ platform, flip }: { platform: Platform; flip: boolean }) {
             flip ? "lg:order-2" : ""
           }`}
         >
-          {"video" in platform ? (
-            <SpotlightVideo src={platform.video} poster={platform.videoPoster} label={platform.imageAlt} />
+          {/* Every spotlight has a clip today; the still covers any added without one. */}
+          {media.video ? (
+            <SpotlightVideo src={media.video} poster={media.videoPoster} label={platform.imageAlt} />
           ) : (
             <Image
               src={platform.image}

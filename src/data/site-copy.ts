@@ -643,6 +643,9 @@ export const platforms = [
     logo: "/images/brands/hubspot.svg",
     image: "/images/crew/panda-phone.webp",
     imageAlt: "Red panda mascot with headphones on, holding a phone",
+    /** Short clip that replaces the still; 544x544 on white. */
+    video: "/videos/panda-phone.mp4",
+    videoPoster: "/images/crew/panda-phone-poster.jpg",
     accent: "#FF7A59",
     headline: "HubSpot,",
     headlineEmphasis: "set up to\u00A0sell",
