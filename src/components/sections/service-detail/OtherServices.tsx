@@ -9,12 +9,13 @@ import { reveal } from "@/lib/motion";
 import { Eyebrow } from "@/components/brand/Eyebrow";
 import { DisplayHeading } from "@/components/brand/DisplayHeading";
 import { ServiceCardList } from "@/components/sections/services-index/ServiceCard";
+import { onLight } from "./shared";
 
 /** The six other services, in the same cards as the /services grid. */
 export function OtherServices({ current }: { current: ServiceSlug }) {
   const reduce = useReducedMotion();
   const others = services.filter((s) => s.slug !== current);
-  const accent = serviceCrew[current].accent;
+  const accent = onLight(serviceCrew[current].accent);
 
   return (
     <section className="relative overflow-hidden bg-paper py-20 sm:py-24 lg:py-32">

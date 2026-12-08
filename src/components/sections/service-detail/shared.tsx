@@ -54,6 +54,21 @@ export const pointIcons: Record<PointIcon, Icon> = {
   shield: ShieldCheck,
 };
 
+/**
+ * Text-safe shade of a service accent, for anything drawn in the accent on
+ * white or paper (headline tails, eyebrow and tile icons). Accents that fall
+ * under 3:1 on paper get a deeper shade of the same hue; the rest pass as is
+ * (leaf 3.4:1, Google blue 3.6:1, otter green 5.1:1 on white).
+ */
+const onLightShade: Record<string, string> = {
+  // HubSpot orange is 2.6:1 on white; this is 4.0:1 on white, 3.6:1 on paper.
+  "#FF7A59": "#D9532E",
+};
+
+export function onLight(accent: string) {
+  return onLightShade[accent.toUpperCase()] ?? accent;
+}
+
 /** Accent at a given strength, for tinted chips and rules. */
 export function tint(accent: string, pct: number) {
   return `color-mix(in srgb, ${accent} ${pct}%, transparent)`;

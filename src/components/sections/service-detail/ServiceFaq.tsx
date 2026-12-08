@@ -10,6 +10,7 @@ import { DUR, EASE_OUT, STAGGER, reveal } from "@/lib/motion";
 import { StickerQuote } from "@/components/graphics/BrandStickers";
 import { Eyebrow } from "@/components/brand/Eyebrow";
 import { DisplayHeading } from "@/components/brand/DisplayHeading";
+import { onLight } from "./shared";
 
 /** Three or four short questions in the homepage accordion. */
 export function ServiceFaq({ page, crew }: { page: ServicePage; crew: ServiceCrew }) {
@@ -25,10 +26,10 @@ export function ServiceFaq({ page, crew }: { page: ServicePage; crew: ServiceCre
             tone="mint"
             className="pointer-events-none absolute -top-6 right-0 h-20 w-24 sm:h-24 sm:w-28 lg:-top-10 lg:right-auto lg:left-[62%]"
           />
-          <Eyebrow icon={<Question size={20} weight="duotone" style={{ color: crew.accent }} aria-hidden />}>
+          <Eyebrow icon={<Question size={20} weight="duotone" style={{ color: onLight(crew.accent) }} aria-hidden />}>
             FAQ
           </Eyebrow>
-          <DisplayHeading emphasis="answers" accent={crew.accent} delay={0.05} className="relative mt-6">
+          <DisplayHeading emphasis="answers" accent={onLight(crew.accent)} delay={0.05} className="relative mt-6">
             Straight
           </DisplayHeading>
           <motion.div {...reveal(reduce, 0.1)} className="mt-8 hidden lg:block">

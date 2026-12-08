@@ -13,6 +13,7 @@ import { crewIds, type CrewId } from "@/data/crew";
 import { servicesPillars as copy } from "@/data/services-index";
 import { STAGGER, reveal } from "@/lib/motion";
 import { CrewBusts } from "./CrewBusts";
+import { onLight } from "@/components/sections/service-detail/shared";
 
 /**
  * The faces behind a pillar: each service's own mascot, and when a service is
@@ -110,7 +111,7 @@ export function PillarRows() {
                           >
                             <span
                               className="inline-flex h-7 w-7 items-center justify-center rounded-full"
-                              style={{ color: accent, backgroundColor: `color-mix(in srgb, ${accent} 12%, white)` }}
+                              style={{ color: onLight(accent), backgroundColor: `color-mix(in srgb, ${accent} 12%, white)` }}
                             >
                               <Glyph size={16} weight="duotone" aria-hidden />
                             </span>

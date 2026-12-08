@@ -16,6 +16,7 @@ import { Eyebrow } from "@/components/brand/Eyebrow";
 import { serviceChannels } from "@/data/services-index";
 import { ServiceChips } from "@/components/sections/services-index/ServiceChips";
 import { CtaPair } from "@/components/brand/CtaPair";
+import { onLight } from "./shared";
 
 type HeroProps = { service: Service; crew: ServiceCrew; intro: string };
 
@@ -37,7 +38,7 @@ function HeroCopy({
     <>
       <Eyebrow
         entrance="enter"
-        icon={<Glyph size={20} weight="duotone" style={{ color: crew.accent }} aria-hidden />}
+        icon={<Glyph size={20} weight="duotone" style={{ color: onLight(crew.accent) }} aria-hidden />}
         className={cn("justify-center", split && "lg:landscape:justify-start")}
       >
         {service.category} &middot; {service.shortLabel}
@@ -55,7 +56,7 @@ function HeroCopy({
         )}
       >
         {service.page.headline}{" "}
-        <span style={{ color: crew.accent }}>{service.page.headlineEmphasis}</span>
+        <span style={{ color: onLight(crew.accent) }}>{service.page.headlineEmphasis}</span>
       </motion.h1>
 
       <motion.p
@@ -102,7 +103,7 @@ function HeroCopy({
           <span className="basis-full text-center text-sm font-semibold uppercase tracking-[0.16em] text-soft sm:basis-auto">
             {serviceChannels[service.slug]?.label}
           </span>
-          <ServiceChips slug={service.slug} accent={crew.accent} size="md" className="justify-center" />
+          <ServiceChips slug={service.slug} accent={onLight(crew.accent)} size="md" className="justify-center" />
         </motion.div>
       ) : null}
     </>
@@ -121,7 +122,10 @@ function SoloHero({ service, crew, intro }: HeroProps) {
   // before/after card below it.
   const owned = useInView(ref, { amount: 0.6 });
   const mascot = crew.mascot === "group" ? "otter" : crew.mascot;
-  const m = { "--m": "min(calc(100dvh - 48px), 64vw, 960px)" } as CSSProperties;
+  // Sized to leave the header band clear above the ears (~100px), and
+  // nudged 2.5% below the bottom edge, where the square has empty margin
+  // under the shoes.
+  const m = { "--m": "min(calc(100dvh - 104px), 62vw, 960px)" } as CSSProperties;
 
   return (
     <section
@@ -139,7 +143,7 @@ function SoloHero({ service, crew, intro }: HeroProps) {
       {/* Portrait tablets: the mascot takes all the height the copy leaves,
           standing from the top of its box and cropped by the hero's bottom
           edge, so there is no dead white band above the copy. */}
-      <div className="relative mx-auto aspect-[1/0.6] w-[min(100%,440px)] shrink-0 overflow-hidden sm:aspect-[1/0.72] sm:w-[min(78vw,620px)] sm:portrait:aspect-auto sm:portrait:min-h-[340px] sm:portrait:w-full sm:portrait:flex-1 lg:landscape:absolute lg:landscape:bottom-0 lg:landscape:left-[calc(50%_+_min(22vw,300px)_-_var(--m)/2)] lg:landscape:aspect-square lg:landscape:w-[var(--m)] lg:landscape:overflow-visible">
+      <div className="relative mx-auto aspect-[1/0.6] w-[min(100%,440px)] shrink-0 overflow-hidden sm:aspect-[1/0.72] sm:w-[min(78vw,620px)] sm:portrait:aspect-auto sm:portrait:min-h-[340px] sm:portrait:w-full sm:portrait:flex-1 lg:landscape:absolute lg:landscape:bottom-[calc(var(--m)*-0.025)] lg:landscape:left-[calc(50%_+_min(24vw,330px)_-_var(--m)/2)] lg:landscape:aspect-square lg:landscape:w-[var(--m)] lg:landscape:overflow-visible">
         <StickerBurst
           tone="neon"
           className="absolute right-[24%] top-[6%] z-10 hidden h-12 w-12 lg:landscape:block"
@@ -177,11 +181,10 @@ function CrewHero({ service, crew, intro }: HeroProps) {
         <HeroCopy service={service} crew={crew} intro={intro} split={false} />
       </div>
 
-      {/* The crew fills the bottom ~52% of the poster, so the image runs at
-          1.92x the strip height and stays anchored to its bottom edge. */}
+      {/* The crew fills the bottom ~52% of the poster (heads at ~49%). */}
       <motion.div
         {...enter(reduce, 0.2, { y: 40 })}
-        className="relative h-[clamp(240px,calc(100dvh_-_600px),min(440px,34vw))] w-full sm:portrait:h-[clamp(240px,calc(100dvh_-_640px),min(540px,56vw))] lg:landscape:h-[clamp(190px,calc(100dvh_-_560px),min(440px,34vw))] shrink-0 overflow-hidden"
+        className="relative h-[clamp(216px,calc(100dvh_-_590px),82vw)] w-full shrink-0 overflow-hidden sm:portrait:h-[37vw] sm:landscape:h-[clamp(240px,calc(100dvh_-_600px),min(440px,34vw))] lg:landscape:h-[clamp(190px,calc(100dvh_-_560px),min(440px,34vw))]"
         aria-hidden
       >
         <Image
@@ -190,8 +193,15 @@ function CrewHero({ service, crew, intro }: HeroProps) {
           width={crewGroup.posterWidth}
           height={crewGroup.posterHeight}
           priority
-          sizes="(min-width: 1024px) 1600px, (min-width: 640px) 1200px, 900px"
-          className="absolute bottom-0 left-1/2 h-[192%] w-auto max-w-none -translate-x-1/2 select-none"
+          sizes="(orientation: landscape) and (min-width: 640px) 1600px, (min-width: 640px) 128vw, 285vw"
+          className={cn(
+            "absolute left-1/2 max-w-none -translate-x-1/2 select-none",
+            // Portrait: sized by width and hung from the heads. Phones see the
+            // middle two (285vw, like the homepage); tablets see all four.
+            "top-[-73.5vw] h-auto w-[285vw] sm:portrait:top-[-33vw] sm:portrait:w-[128vw]",
+            // Landscape: sized by the strip height, standing on its bottom edge.
+            "sm:landscape:bottom-0 sm:landscape:top-auto sm:landscape:h-[192%] sm:landscape:w-auto",
+          )}
           draggable={false}
         />
       </motion.div>

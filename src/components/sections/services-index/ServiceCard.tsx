@@ -13,6 +13,7 @@ import { DUR, EASE_OUT, STAGGER } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 import { CrewBusts, mascotIds } from "./CrewBusts";
 import { ServiceChips } from "./ServiceChips";
+import { onLight } from "@/components/sections/service-detail/shared";
 
 /**
  * The one service card, used by the /services grid and the "other services"
@@ -50,7 +51,7 @@ export function ServiceCard({ service }: { service: Service }) {
         />
         <span
           className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full ring-1 ring-rule transition-transform duration-200 group-hover:scale-[1.04]"
-          style={{ color: sc.accent, backgroundColor: `color-mix(in srgb, ${sc.accent} 10%, white)` }}
+          style={{ color: onLight(sc.accent), backgroundColor: `color-mix(in srgb, ${sc.accent} 10%, white)` }}
         >
           <Glyph size={22} weight="duotone" aria-hidden />
         </span>
@@ -83,7 +84,7 @@ export function ServiceCard({ service }: { service: Service }) {
               />
             ))
           ) : (
-            <ServiceChips slug={service.slug} accent={sc.accent} />
+            <ServiceChips slug={service.slug} accent={onLight(sc.accent)} />
           )}
         </div>
         <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-ink text-white transition-colors duration-200 group-hover:bg-neon group-hover:text-ink">

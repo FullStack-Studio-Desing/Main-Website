@@ -9,6 +9,7 @@ import { DUR, EASE_OUT, reveal } from "@/lib/motion";
 import { StickerPill } from "@/components/graphics/BrandStickers";
 import { Eyebrow } from "@/components/brand/Eyebrow";
 import { DisplayHeading } from "@/components/brand/DisplayHeading";
+import { onLight } from "./shared";
 
 /** Time between one step and the next; the connector draws in that gap. */
 const STEP = 0.32;
@@ -57,10 +58,10 @@ export function ServiceSteps({ page, crew }: { page: ServicePage; crew: ServiceC
       <div className="relative mx-auto max-w-[1280px] px-6 sm:px-10">
         <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <Eyebrow icon={<Path size={20} weight="duotone" style={{ color: crew.accent }} aria-hidden />}>
+            <Eyebrow icon={<Path size={20} weight="duotone" style={{ color: onLight(crew.accent) }} aria-hidden />}>
               How it works
             </Eyebrow>
-            <DisplayHeading emphasis="zero mystery" accent={crew.accent} delay={0.05} className="mt-6 [text-wrap:balance]">
+            <DisplayHeading emphasis="zero mystery" accent={onLight(crew.accent)} delay={0.05} className="mt-6 [text-wrap:balance]">
               Three steps,
             </DisplayHeading>
           </div>
