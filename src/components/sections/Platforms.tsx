@@ -1,7 +1,8 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import Image from "next/image";
-import { motion, useReducedMotion } from "framer-motion";
+import { motion, useInView, useReducedMotion } from "framer-motion";
 import { Code } from "@phosphor-icons/react";
 import { platforms } from "@/data/site-copy";
 import { mediaUrl } from "@/lib/media";
@@ -12,6 +13,42 @@ import { CheckList } from "@/components/brand/CheckList";
 import { CtaPair } from "@/components/brand/CtaPair";
 
 type Platform = (typeof platforms)[number];
+
+/**
+ * Looping mascot clip for a spotlight. Plays only while on screen; reduced
+ * motion keeps the poster frame. Multiply blend melts its near-white
+ * background into the white section.
+ */
+function SpotlightVideo({ src, poster, label }: { src: string; poster: string; label: string }) {
+  const ref = useRef<HTMLVideoElement>(null);
+  const inView = useInView(ref, { amount: 0.3 });
+  const reduce = useReducedMotion();
+
+  useEffect(() => {
+    const video = ref.current;
+    if (!video) return;
+    if (inView && !reduce) void video.play().catch(() => {});
+    else video.pause();
+  }, [inView, reduce]);
+
+  return (
+    <video
+      ref={ref}
+      src={src}
+      poster={poster}
+      muted
+      loop
+      playsInline
+      preload="metadata"
+      disablePictureInPicture
+      role="img"
+      aria-label={label}
+      width={544}
+      height={544}
+      className="block aspect-square h-auto w-full select-none mix-blend-multiply"
+    />
+  );
+}
 
 function Spotlight({ platform, flip }: { platform: Platform; flip: boolean }) {
   const reduce = useReducedMotion();
@@ -34,14 +71,18 @@ function Spotlight({ platform, flip }: { platform: Platform; flip: boolean }) {
             flip ? "lg:order-2" : ""
           }`}
         >
-          <Image
-            src={platform.image}
-            alt={platform.imageAlt}
-            width={1024}
-            height={1024}
-            sizes="(min-width: 1024px) 940px, (min-width: 640px) 400px, 300px"
-            className="h-auto w-full select-none"
-          />
+          {"video" in platform ? (
+            <SpotlightVideo src={platform.video} poster={platform.videoPoster} label={platform.imageAlt} />
+          ) : (
+            <Image
+              src={platform.image}
+              alt={platform.imageAlt}
+              width={1024}
+              height={1024}
+              sizes="(min-width: 1024px) 940px, (min-width: 640px) 400px, 300px"
+              className="h-auto w-full select-none"
+            />
+          )}
         </motion.div>
 
         <div className={`relative z-10 ${flip ? "lg:order-1" : ""}`}>

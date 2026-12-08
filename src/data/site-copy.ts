@@ -618,6 +618,9 @@ export const platforms = [
     logo: null,
     image: "/images/crew/otter-desk.webp",
     imageAlt: "Otter mascot thinking at a desk with code on a laptop",
+    /** Short loop that replaces the still; 544x544 on white. */
+    video: "/videos/otter-desk.mp4",
+    videoPoster: "/images/crew/otter-desk-poster.jpg",
     accent: "#2E7D32",
     headline: "Custom\u00A0built",
     headlineEmphasis: "to\u00A0convert",
