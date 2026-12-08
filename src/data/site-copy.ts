@@ -587,8 +587,8 @@ export const platforms = [
     image: "/images/crew/fox-tablet.webp",
     imageAlt: "Fox mascot presenting a Google Analytics report on a tablet",
     /** Short clip that replaces the still; 544x544 on white. */
-    video: "/videos/fox-tablet.mp4",
-    videoPoster: "/images/crew/fox-tablet-poster.jpg",
+    video: "/videos/fox-tablet.mp4?v=2",
+    videoPoster: "/images/crew/fox-tablet-poster.jpg?v=2",
     accent: "#4285F4",
     headline: "Show up the moment",
     headlineEmphasis: "they\u00A0search",
@@ -605,6 +605,9 @@ export const platforms = [
     logo: "/images/brands/meta.svg",
     image: "/images/crew/owl-phone.webp",
     imageAlt: "Owl mascot scrolling on a phone",
+    /** Short clip that replaces the still; 544x544 on white. */
+    video: "/videos/owl-phone.mp4?v=2",
+    videoPoster: "/images/crew/owl-phone-poster.jpg?v=2",
     accent: "#0866FF",
     headline: "Reach them",
     headlineEmphasis: "where they\u00A0scroll",
@@ -622,8 +625,8 @@ export const platforms = [
     image: "/images/crew/otter-desk.webp",
     imageAlt: "Otter mascot thinking at a desk with code on a laptop",
     /** Short loop that replaces the still; 544x544 on white. */
-    video: "/videos/otter-desk.mp4",
-    videoPoster: "/images/crew/otter-desk-poster.jpg",
+    video: "/videos/otter-desk.mp4?v=2",
+    videoPoster: "/images/crew/otter-desk-poster.jpg?v=2",
     accent: "#2E7D32",
     headline: "Custom\u00A0built",
     headlineEmphasis: "to\u00A0convert",
