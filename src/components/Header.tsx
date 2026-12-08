@@ -91,6 +91,22 @@ export function Header() {
 
   const solid = scrolled || open || servicesOpen;
   const light = lightHero && !solid;
+
+  // Phones: iOS Safari tints the status-bar strip from whatever sits at the
+  // very top. A transparent header lets the paper page background through,
+  // so at the top it takes the hero's own colour instead (white or paper).
+  const [heroBg, setHeroBg] = useState("#ffffff");
+  useEffect(() => {
+    const hero = document.querySelector<HTMLElement>("[data-hero]") ?? document.querySelector<HTMLElement>("main section");
+    const bg = hero ? getComputedStyle(hero).backgroundColor : "";
+    setHeroBg(!bg || bg === "rgba(0, 0, 0, 0)" || bg === "transparent" ? "#ffffff" : bg);
+  }, [pathname]);
+
+  // Keep the browser chrome colour in step with the header.
+  useEffect(() => {
+    const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+    if (meta) meta.content = !light ? "#122314" : moved ? "#ffffff" : heroBg;
+  }, [light, moved, heroBg]);
   const linkTone = light
     ? "text-ink/85 hover:text-forest"
     : "text-white/85 hover:text-neon";
@@ -110,9 +126,10 @@ export function Header() {
         light
           ? moved
             ? "bg-white/[0.96] shadow-[0_1px_0_rgba(39,63,43,0.1)] backdrop-blur-xl backdrop-saturate-150 lg:bg-transparent lg:shadow-none lg:backdrop-filter-none"
-            : "bg-transparent"
+            : "bg-[var(--hero-bg)] lg:bg-transparent"
           : "bg-forest lg:bg-transparent"
       }`}
+      style={{ "--hero-bg": heroBg } as React.CSSProperties}
     >
       <div
         className={`mx-auto flex h-16 max-w-[1536px] items-center justify-between px-6 py-3 transition-colors duration-300 sm:px-10 lg:h-20 lg:rounded-capsule ${
