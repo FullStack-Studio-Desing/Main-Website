@@ -4,6 +4,7 @@ import { PlatformSpotlight } from "@/components/sections/Platforms";
 import { Audience } from "@/components/sections/Audience";
 import { Process } from "@/components/sections/Process";
 import { WeeklyReport } from "@/components/sections/WeeklyReport";
+import { ClientApp } from "@/components/sections/ClientApp";
 import { Pricing } from "@/components/sections/Pricing";
 import { Proof } from "@/components/sections/Proof";
 import { Testimonials } from "@/components/sections/Testimonials";
@@ -23,6 +24,7 @@ export default function Home() {
       <Testimonials />
       <PlatformSpotlight id="hubspot" />
       <Audience />
+      <ClientApp />
       <Pricing />
       <Proof />
       <FAQ />

@@ -690,6 +690,53 @@ export const processSection = {
   intro: "Live in a month, measured every week.",
 } as const;
 
+/** Client app showcase on the homepage. Screens are 705x1440 iPhone mockups on transparent. */
+export const clientApp = {
+  badge: "Included on every plan",
+  headline: "Your whole project,",
+  headlineEmphasis: "in one app",
+  intro: "Projects, support, meetings, and payments in your pocket.",
+  platforms: ["iPhone app", "Web portal"],
+  /** Fan order, left to right; the middle one is the hero screen. */
+  screens: [
+    {
+      id: "support",
+      label: "Support",
+      detail: "Ask for a change. We reply within one business day.",
+      src: mediaUrl("/images/app/support.webp"),
+      alt: "Support screen with open tickets",
+    },
+    {
+      id: "projects",
+      label: "Projects",
+      detail: "Live progress, tasks, and contracts.",
+      src: mediaUrl("/images/app/project.webp"),
+      alt: "Project screen at 29% done with tasks by status",
+    },
+    {
+      id: "home",
+      label: "Home",
+      detail: "Everything that needs you, the moment you sign in.",
+      src: mediaUrl("/images/app/home.webp"),
+      alt: "App home screen showing two things that need the client",
+    },
+    {
+      id: "payments",
+      label: "Payments",
+      detail: "Pay invoices in a tap and download any PDF.",
+      src: mediaUrl("/images/app/payments.webp"),
+      alt: "Payments screen with the amount due",
+    },
+    {
+      id: "meetings",
+      label: "Meetings",
+      detail: "Suggest times. We send a Google Meet invite.",
+      src: mediaUrl("/images/app/meeting.webp"),
+      alt: "Request a meeting form",
+    },
+  ],
+} as const;
+
 export const process = [
   {
     title: "Audit",
