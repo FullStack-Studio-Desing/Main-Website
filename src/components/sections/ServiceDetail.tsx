@@ -29,7 +29,8 @@ export function ServiceDetail({ service }: { service: Service }) {
       <ServiceSteps page={page} crew={crew} />
       <ServiceFaq page={page} crew={crew} />
       <OtherServices current={service.slug} />
-      <Closing />
+      {/* Never end on the same character the hero opened with. */}
+      <Closing mascot={crew.mascot === "panda" ? "owl" : "panda"} />
     </main>
   );
 }
