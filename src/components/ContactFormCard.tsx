@@ -1,11 +1,13 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { ArrowRight, Check, CircleNotch, WarningCircle } from "@phosphor-icons/react";
 import { brand, contact } from "@/data/site-copy";
 import { btnPrimary } from "@/components/buttons";
 import { GoogleSchedulingButton } from "@/components/GoogleSchedulingButton";
 import { StickerBurst, StickerPill, StickerStack } from "@/components/graphics/BrandStickers";
+import { CrewMascot } from "@/components/graphics/CrewMascot";
 import { cn } from "@/lib/utils";
 
 type Status = "idle" | "sending" | "sent" | "error";
@@ -45,6 +47,12 @@ export function ContactFormCard({
   const cardRef = useRef<HTMLDivElement>(null);
   /** Card height when the form was sent, so the thank-you state doesn't collapse the layout. */
   const [sentHeight, setSentHeight] = useState<number>();
+  const sentHeadingRef = useRef<HTMLHeadingElement>(null);
+
+  // The submit button disappears with the form, so hand focus to the confirmation.
+  useEffect(() => {
+    if (status === "sent") sentHeadingRef.current?.focus({ preventScroll: true });
+  }, [status]);
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -87,18 +95,44 @@ export function ContactFormCard({
         )}
       >
         {status === "sent" ? (
-          <div role="status" className="flex flex-col items-start py-6 sm:py-10">
-            <span className="relative inline-flex h-16 w-16 items-center justify-center rounded-full bg-neon text-ink">
-              <Check size={30} weight="bold" aria-hidden />
-              <StickerBurst className="absolute -right-6 -top-5 h-9 w-9" tone="neon" />
-            </span>
-            <h3 className="mt-6 font-display text-[32px] uppercase leading-[0.95] text-ink sm:text-[40px]">
-              Got it. Talk soon.
+          <div role="status" className="flex flex-col items-center py-8 text-center sm:py-10">
+            <div className="relative">
+              <CrewMascot
+                character="panda"
+                crop="bust"
+                enterFrom="bottom"
+                onMount
+                alt=""
+                sizes="(min-width: 640px) 274px, 230px"
+                className="w-[128px] rounded-full bg-white ring-1 ring-rule sm:w-[152px]"
+              />
+              <span className="absolute -bottom-1 -right-1 inline-flex h-12 w-12 items-center justify-center rounded-full bg-neon text-ink ring-4 ring-white">
+                <Check size={24} weight="bold" aria-hidden />
+              </span>
+              <StickerBurst className="absolute -left-5 top-1 h-9 w-9" tone="neon" />
+            </div>
+            <h3
+              ref={sentHeadingRef}
+              tabIndex={-1}
+              className="mt-7 font-display text-[34px] uppercase leading-[0.95] text-ink outline-none sm:text-[44px]"
+            >
+              Got it. <span className="text-leaf">Talk soon.</span>
             </h3>
-            <p className="mt-4 max-w-[34ch] text-lg leading-snug text-body">
-              Your message is in our inbox. Expect a reply within one business
-              day.
+            <p className="mt-4 max-w-[30ch] text-balance text-lg leading-snug text-body">
+              Your message is in our inbox. Expect a reply within one business day.
             </p>
+            <Link
+              href="/services"
+              className="group/link mt-8 inline-flex h-12 items-center justify-center gap-2 rounded-action border border-ink/15 bg-white px-6 text-base font-medium text-ink transition-colors duration-200 hover:bg-paper focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-neon"
+            >
+              Explore our services
+              <ArrowRight
+                size={18}
+                weight="bold"
+                className="transition-transform duration-200 group-hover/link:translate-x-0.5"
+                aria-hidden
+              />
+            </Link>
           </div>
         ) : (
           <div className="flex flex-col gap-6">

@@ -24,11 +24,12 @@ const brands: Brand[] = [
   { name: "Stripe", src: mediaUrl("/images/brands/stripe.svg"), width: 62, height: 62 },
 ];
 
-function BrandIcon({ name, src, width, height }: Brand) {
+function BrandIcon({ name, src, width, height, hidden = false }: Brand & { hidden?: boolean }) {
   return (
     <span
       className="inline-flex w-[6.175rem] shrink-0 flex-col items-center justify-center gap-1.5 md:w-[7.15rem]"
-      aria-label={name}
+      aria-label={hidden ? undefined : name}
+      aria-hidden={hidden || undefined}
     >
       <span className="inline-flex h-[3.25rem] w-full items-center justify-center md:h-[3.9rem]">
         <Image
@@ -77,20 +78,26 @@ export function TechMarquee({
     <div ref={ref} role="group" className={`relative overflow-hidden ${className}`} aria-label={label}>
       <div
         aria-hidden
-        className={`pointer-events-none absolute inset-y-0 left-0 z-10 w-10 bg-gradient-to-r ${fades[fade]} to-transparent`}
+        className={`pointer-events-none absolute inset-y-0 left-0 z-10 w-10 bg-gradient-to-r ${fades[fade]} to-transparent motion-reduce:hidden`}
       />
       <div
         aria-hidden
-        className={`pointer-events-none absolute inset-y-0 right-0 z-10 w-10 bg-gradient-to-l ${fades[fade]} to-transparent`}
+        className={`pointer-events-none absolute inset-y-0 right-0 z-10 w-10 bg-gradient-to-l ${fades[fade]} to-transparent motion-reduce:hidden`}
       />
+      {/* Server and client always render both layouts, so markup matches; CSS picks one:
+          the looping track normally, a wrapped static grid of every logo under reduced motion
+          (3 per row on phones, 5 + 4 from sm up). */}
       <div
-        // Always render the animation class and style so server and client markup match;
-        // globals.css switches the animation off under prefers-reduced-motion.
-        className="flex w-max animate-marquee items-end gap-6 md:gap-8"
+        className="flex w-max animate-marquee items-end gap-6 md:gap-8 motion-reduce:hidden"
         style={{ animationDuration: "28s", animationPlayState: onScreen ? "running" : "paused" }}
       >
         {row.map((brand, i) => (
-          <BrandIcon key={`${brand.name}-${i}`} {...brand} />
+          <BrandIcon key={`${brand.name}-${i}`} {...brand} hidden={i >= brands.length} />
+        ))}
+      </div>
+      <div className="mx-auto hidden max-w-[580px] flex-wrap items-end justify-center gap-x-2 gap-y-6 px-6 pb-1 motion-reduce:flex md:max-w-[700px] md:gap-x-4">
+        {brands.map((brand) => (
+          <BrandIcon key={`grid-${brand.name}`} {...brand} />
         ))}
       </div>
     </div>
