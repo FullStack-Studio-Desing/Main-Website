@@ -49,7 +49,7 @@ export function WeeklyReport() {
         {/* Phones swipe through the four tiles; 2 columns from sm, 4 from lg. */}
         <motion.ul
           {...reveal(reduce, 0, { y: 20, amount: 0.2 })}
-          className="-mx-6 mt-14 flex list-none snap-x snap-mandatory scroll-pl-6 gap-4 overflow-x-auto px-6 pb-2 [scrollbar-width:none] sm:mx-0 sm:grid sm:snap-none sm:grid-cols-2 sm:gap-5 sm:overflow-visible sm:px-0 sm:pb-0 lg:mt-20 lg:grid-cols-4 [&::-webkit-scrollbar]:hidden"
+          className="-mx-6 mt-14 flex list-none snap-x snap-mandatory scroll-pl-6 gap-4 overflow-x-auto px-6 pb-2 pt-3 [scrollbar-width:none] sm:mx-0 sm:grid sm:snap-none sm:grid-cols-2 sm:gap-5 sm:overflow-visible sm:px-0 sm:pb-0 sm:pt-0 lg:mt-20 lg:grid-cols-4 [&::-webkit-scrollbar]:hidden"
         >
           {weeklyReport.items.map((item, i) => {
             const Glyph = TILE_ICONS[i % TILE_ICONS.length]!;
