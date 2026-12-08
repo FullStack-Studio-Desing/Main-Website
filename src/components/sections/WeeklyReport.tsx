@@ -29,18 +29,24 @@ export function WeeklyReport() {
       />
 
       <div className="relative mx-auto max-w-[1536px] px-6 sm:px-10">
-        <div className="grid items-center gap-10 md:grid-cols-[minmax(0,1fr)_340px] md:gap-10 lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-16">
-          <div className="relative max-w-[720px]">
-            <h2 className="text-balance font-display text-[36px] uppercase leading-[0.95] tracking-[-0.0143em] sm:text-[48px] md:text-[44px] lg:text-[56px] lg:leading-[48px]">
+        <div className="grid items-center gap-10 pb-12 md:grid-cols-[minmax(0,1fr)_340px] md:gap-10 lg:grid-cols-[minmax(0,1fr)_420px] lg:gap-16 lg:pb-16 xl:grid-cols-[minmax(0,1fr)_460px]">
+          <div className="relative max-w-[1000px]">
+            <motion.h2
+              {...reveal(reduce)}
+              className="text-balance font-display text-[44px] uppercase leading-[0.9] tracking-[-0.02em] sm:text-[64px] md:text-[56px] lg:text-[80px] xl:text-[96px]"
+            >
               {weeklyReport.headline}{" "}
               <span className="text-neon">{weeklyReport.headlineEmphasis}</span>
-            </h2>
-            <p className="mt-6 max-w-[540px] text-lg font-medium leading-snug text-sage">
+            </motion.h2>
+            <motion.p
+              {...reveal(reduce, STAGGER)}
+              className="mt-6 max-w-[720px] text-pretty text-xl font-medium leading-snug text-sage sm:text-2xl lg:mt-8 lg:text-[30px]"
+            >
               {weeklyReport.intro}{" "}
               <span className="whitespace-nowrap text-neon">Every Monday.</span>
-            </p>
+            </motion.p>
           </div>
-          <motion.div {...reveal(reduce, STAGGER * 2)} className="relative w-full max-w-[420px] md:max-w-none">
+          <motion.div {...reveal(reduce, STAGGER * 2)} className="relative w-full max-w-[460px] md:max-w-none">
             <StickerBurst className="absolute -right-3 -top-4 z-10 h-9 w-9 sm:-right-4 sm:-top-5 sm:h-10 sm:w-10" tone="neon" />
             <ReportCard data={weeklyReport.card} />
           </motion.div>
@@ -49,7 +55,7 @@ export function WeeklyReport() {
         {/* Phones swipe through the four tiles; 2 columns from sm, 4 from lg. */}
         <motion.ul
           {...reveal(reduce, 0, { y: 20, amount: 0.2 })}
-          className="-mx-6 mt-14 flex list-none snap-x snap-mandatory scroll-pl-6 gap-4 overflow-x-auto px-6 pb-2 pt-3 [scrollbar-width:none] sm:mx-0 sm:grid sm:snap-none sm:grid-cols-2 sm:gap-5 sm:overflow-visible sm:px-0 sm:pb-0 sm:pt-0 lg:mt-20 lg:grid-cols-4 [&::-webkit-scrollbar]:hidden"
+          className="-mx-6 flex list-none border-t border-white/15 pt-10 lg:pt-12 snap-x snap-mandatory scroll-pl-6 gap-4 overflow-x-auto px-6 pb-2 [scrollbar-width:none] sm:mx-0 sm:grid sm:snap-none sm:grid-cols-2 sm:gap-5 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-4 [&::-webkit-scrollbar]:hidden"
         >
           {weeklyReport.items.map((item, i) => {
             const Glyph = TILE_ICONS[i % TILE_ICONS.length]!;
@@ -67,14 +73,14 @@ export function WeeklyReport() {
                   <span className="flex h-11 w-11 items-center justify-center rounded-full bg-neon text-forest">
                     <Glyph size={22} weight="duotone" aria-hidden />
                   </span>
-                  <span aria-hidden className="font-mono text-sm tracking-[0.08em] text-white/40">
+                  <span aria-hidden className="rounded-full bg-white/[0.08] px-3 py-1 font-mono text-xs tracking-[0.08em] text-white/70">
                     {String(i + 1).padStart(2, "0")}
                   </span>
                 </div>
-                <h3 className="mt-5 text-[20px] font-semibold leading-tight tracking-[-0.01em] text-white">
+                <h3 className="mt-5 text-balance font-display text-[28px] uppercase leading-[0.95] tracking-[-0.01em] text-white xl:text-[32px]">
                   {item.title}
                 </h3>
-                <p className="mt-2 text-[15px] leading-snug text-fog/80">{item.detail}</p>
+                <p className="mt-3 text-pretty text-base leading-snug text-fog/80">{item.detail}</p>
                 <div aria-hidden className="mt-6 flex-1 content-end">
                   <Visual />
                 </div>
