@@ -31,10 +31,15 @@ const screenIcons: Record<ScreenId, Icon> = {
  * how far it sits below the centre, and stacking. Phones stay upright.
  */
 const FAN = [
-  { width: "min(21vw, 300px)", drop: 0, z: 30 },
-  { width: "min(17.5vw, 250px)", drop: 7, z: 20 },
-  { width: "min(14.5vw, 208px)", drop: 14, z: 10 },
+  { width: "min(19vw, 280px)", drop: 0, z: 30 },
+  { width: "min(16vw, 236px)", drop: 7, z: 20 },
+  { width: "min(13vw, 196px)", drop: 14, z: 10 },
 ] as const;
+
+/** Hover: lift and grow from the base. The gap between phones (2vw, max
+ *  32px) is wider than the growth, so a hovered phone never touches its
+ *  neighbours. */
+const HOVER = { y: -18, scale: 1.08 } as const;
 
 /**
  * The client app, on every plan. Desktop/tablet: five upright phones fanned
@@ -101,7 +106,7 @@ export function ClientApp() {
       {/* md+: the fan. */}
       <ul
         ref={fanRef}
-        className="relative mx-auto mt-14 hidden max-w-[1360px] list-none items-start justify-center px-10 md:flex lg:mt-20"
+        className="relative mx-auto mt-14 hidden max-w-[1360px] list-none items-start justify-center gap-[min(2vw,32px)] px-10 md:flex lg:mt-20"
       >
         {screens.map((screen, i) => {
           const dist = Math.abs(i - mid);
@@ -111,10 +116,10 @@ export function ClientApp() {
           return (
             <motion.li
               key={screen.id}
-              className="relative -mx-[1.4vw] flex flex-col items-center"
+              className="relative flex flex-col items-center"
               style={{ width: fan.width, zIndex: lifted ? 40 : fan.z }}
               initial={{ opacity: 0, y: 80 }}
-              animate={on ? { opacity: 1, y: lifted ? -14 : 0 } : { opacity: 0, y: 80 }}
+              animate={on ? { opacity: 1, y: lifted ? HOVER.y : 0 } : { opacity: 0, y: 80 }}
               transition={
                 reduce
                   ? { duration: 0 }
@@ -123,17 +128,22 @@ export function ClientApp() {
               onHoverStart={() => setHover(i)}
               onHoverEnd={() => setHover(null)}
             >
-              <div style={{ marginTop: `${fan.drop}%` }} className="w-full drop-shadow-[0_30px_50px_rgba(0,0,0,0.5)]">
+              <motion.div
+                style={{ marginTop: `${fan.drop}%`, transformOrigin: "50% 100%" }}
+                className="w-full drop-shadow-[0_30px_50px_rgba(0,0,0,0.5)]"
+                animate={{ scale: lifted ? HOVER.scale : 1 }}
+                transition={reduce ? { duration: 0 } : { duration: 0.35, ease: EASE_OUT }}
+              >
                 <Image
                   src={screen.src}
                   alt={screen.alt}
                   width={705}
                   height={1440}
-                  sizes={`(min-width: 1440px) ${dist === 0 ? 300 : dist === 1 ? 250 : 210}px, ${dist === 0 ? 21 : dist === 1 ? 18 : 15}vw`}
+                  sizes={`(min-width: 1440px) ${dist === 0 ? 300 : dist === 1 ? 256 : 212}px, ${dist === 0 ? 21 : dist === 1 ? 18 : 15}vw`}
                   className="h-auto w-full select-none"
                   draggable={false}
                 />
-              </div>
+              </motion.div>
               <span
                 className={`mt-5 inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-sm font-semibold transition-colors duration-300 ${
                   dist === 0 || lifted ? "bg-neon text-forest" : "bg-white/[0.08] text-white/85 ring-1 ring-white/10"
@@ -143,7 +153,7 @@ export function ClientApp() {
                 {screen.label}
               </span>
               <span
-                className={`mt-2 max-w-[220px] text-pretty text-center text-sm leading-snug text-fog/80 transition-opacity duration-300 ${
+                className={`mt-2 max-w-full text-pretty text-center text-sm leading-snug text-fog/80 transition-opacity duration-300 ${
                   dist === 0 || lifted ? "opacity-100" : "opacity-0"
                 }`}
               >
