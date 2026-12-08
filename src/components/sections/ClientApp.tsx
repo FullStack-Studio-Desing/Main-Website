@@ -165,15 +165,14 @@ export function ClientApp() {
       </ul>
 
       {/* Phones: swipe through the screens, home first. */}
-      <ul className="mt-12 flex list-none snap-x snap-mandatory gap-5 overflow-x-auto px-[19vw] pb-2 [scrollbar-width:none] md:hidden [&::-webkit-scrollbar]:hidden">
-        {[screens[mid]!, ...screens.filter((_, i) => i !== mid)].map((screen, i) => {
+      <motion.ul
+        {...reveal(reduce, STAGGER * 4, { y: 0, amount: 0.2 })}
+        className="mt-12 flex list-none snap-x snap-mandatory gap-5 overflow-x-auto overflow-y-hidden overscroll-x-contain px-[19vw] pb-10 [scrollbar-width:none] md:hidden [&::-webkit-scrollbar]:hidden"
+      >
+        {[screens[mid]!, ...screens.filter((_, i) => i !== mid)].map((screen) => {
           const Glyph = screenIcons[screen.id];
           return (
-            <motion.li
-              key={screen.id}
-              {...reveal(reduce, i * STAGGER, { y: 30, amount: 0.2 })}
-              className="flex w-[62vw] shrink-0 snap-center flex-col items-center text-center"
-            >
+            <li key={screen.id} className="flex w-[62vw] shrink-0 snap-center flex-col items-center text-center">
               <div className="w-full drop-shadow-[0_24px_40px_rgba(0,0,0,0.5)]">
                 <Image
                   src={screen.src}
@@ -190,11 +189,11 @@ export function ClientApp() {
                 {screen.label}
               </span>
               <span className="mt-2 text-pretty text-sm leading-snug text-fog/80">{screen.detail}</span>
-            </motion.li>
+            </li>
           );
         })}
-      </ul>
-      <p className="mt-4 text-center text-xs font-medium uppercase tracking-[0.14em] text-white/40 md:hidden">
+      </motion.ul>
+      <p className="-mt-4 text-center text-xs font-medium uppercase tracking-[0.14em] text-white/40 md:hidden">
         Swipe through the app
       </p>
     </section>

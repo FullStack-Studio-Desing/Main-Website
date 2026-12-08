@@ -100,7 +100,7 @@ export function Testimonials() {
           className={`relative mt-12 sm:mt-16 lg:mt-20 ${
             loop
               ? "overflow-hidden"
-              : "-mx-6 snap-x snap-mandatory scroll-px-6 overflow-x-auto px-6 py-4 [scrollbar-width:none] sm:-mx-10 sm:scroll-px-10 sm:px-10 [&::-webkit-scrollbar]:hidden"
+              : "-mx-6 snap-x snap-mandatory scroll-px-6 overflow-x-auto overflow-y-hidden overscroll-x-contain px-6 py-4 [scrollbar-width:none] sm:-mx-10 sm:scroll-px-10 sm:px-10 [&::-webkit-scrollbar]:hidden"
           }`}
         >
           {loop && (

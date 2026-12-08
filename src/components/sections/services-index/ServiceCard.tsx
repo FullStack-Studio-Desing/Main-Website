@@ -142,7 +142,7 @@ export function ServiceCardList({
           : { whileInView: "shown", viewport: { once: true, amount: 0.15 } })}
         transition={{ staggerChildren: reduce ? 0 : STAGGER * 1.4 }}
         className={cn(
-          "-mx-6 flex list-none snap-x snap-mandatory gap-4 overflow-x-auto px-6 pb-2 [scrollbar-width:none] sm:mx-0 sm:grid sm:snap-none sm:grid-cols-2 sm:gap-5 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-3 lg:gap-6 [&::-webkit-scrollbar]:hidden",
+          "-mx-6 flex list-none snap-x snap-mandatory gap-4 overflow-x-auto overflow-y-hidden overscroll-x-contain px-6 pb-2 [scrollbar-width:none] sm:mx-0 sm:grid sm:snap-none sm:grid-cols-2 sm:gap-5 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-3 lg:gap-6 [&::-webkit-scrollbar]:hidden",
           className,
         )}
       >
