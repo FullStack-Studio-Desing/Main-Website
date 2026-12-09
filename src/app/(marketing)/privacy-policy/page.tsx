@@ -1,13 +1,16 @@
-import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { LegalPage } from "@/components/legal/LegalPage";
+import { JsonLd } from "@/components/seo/JsonLd";
 import { brand } from "@/data/site-copy";
+import { pageMetadata, SITE_NAME, webPageStructuredData } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: `Privacy Policy | ${brand.name}`,
-  description: `How ${brand.name} collects, uses, and protects your information on our website, client portal, and iPhone app.`,
-  alternates: { canonical: "/privacy-policy" },
-};
+const description = `How ${brand.name} collects, uses, and protects your information on our website, client portal, and iPhone app.`;
+
+export const metadata = pageMetadata({
+  title: "Privacy Policy",
+  description,
+  path: "/privacy-policy",
+});
 
 const LAST_UPDATED = "December 3, 2026";
 
@@ -34,6 +37,14 @@ function Mail() {
 
 export default function PrivacyPolicyPage() {
   return (
+    <>
+    <JsonLd
+      data={webPageStructuredData({
+        path: "/privacy-policy",
+        name: `Privacy Policy | ${SITE_NAME}`,
+        description,
+      })}
+    />
     <LegalPage
       title="Privacy"
       emphasis="Policy"
@@ -318,5 +329,6 @@ export default function PrivacyPolicyPage() {
         },
       ]}
     />
+    </>
   );
 }

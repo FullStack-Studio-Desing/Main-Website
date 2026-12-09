@@ -1,3 +1,5 @@
+import { JsonLd } from "@/components/seo/JsonLd";
+import { HOME_DESCRIPTION, HOME_TITLE, homeStructuredData, pageMetadata } from "@/lib/seo";
 import { Hero } from "@/components/sections/Hero";
 import { FreeAudit } from "@/components/sections/FreeAudit";
 import { PlatformSpotlight } from "@/components/sections/Platforms";
@@ -11,9 +13,17 @@ import { Testimonials } from "@/components/sections/Testimonials";
 import { FAQ } from "@/components/sections/FAQ";
 import { Closing } from "@/components/sections/Closing";
 
+export const metadata = pageMetadata({
+  title: HOME_TITLE,
+  description: HOME_DESCRIPTION,
+  path: "/",
+  absoluteTitle: true,
+});
+
 export default function Home() {
   return (
     <main>
+      <JsonLd data={homeStructuredData()} />
       <Hero />
       <FreeAudit />
       <PlatformSpotlight id="google-ads" />

@@ -23,6 +23,7 @@ const nextConfig: NextConfig = {
     ],
   },
   async redirects() {
+    const www = { type: "host" as const, value: "www.fullstackstudiodesign.com" };
     // Routes removed in the 2026 redesign; keep old indexed URLs alive.
     return [
       { source: "/packages", destination: "/#pricing", permanent: true },
@@ -31,6 +32,45 @@ const nextConfig: NextConfig = {
       { source: "/service", destination: "/services", permanent: true },
       { source: "/privacy", destination: "/privacy-policy", permanent: true },
       { source: "/terms", destination: "/terms-and-conditions", permanent: true },
+      {
+        source: "/:path*",
+        has: [www],
+        destination: "https://fullstackstudiodesign.com/:path*",
+        permanent: true,
+      },
+      {
+        source: "/",
+        has: [www],
+        destination: "https://fullstackstudiodesign.com",
+        permanent: true,
+      },
+    ];
+  },
+  async headers() {
+    const noindex = [{ key: "X-Robots-Tag", value: "noindex, nofollow" }];
+    const privateSources = [
+      "/admin",
+      "/admin/:path*",
+      "/portal",
+      "/portal/:path*",
+      "/api/:path*",
+      "/auth/:path*",
+      "/pay/:path*",
+      "/checkout",
+      "/login",
+      "/forgot-password",
+      "/reset-password",
+    ];
+    return [
+      {
+        source: "/:path*",
+        headers: [
+          { key: "Content-Language", value: "en" },
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+        ],
+      },
+      ...privateSources.map((source) => ({ source, headers: noindex })),
     ];
   },
 };

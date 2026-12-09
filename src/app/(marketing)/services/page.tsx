@@ -1,16 +1,20 @@
-import type { Metadata } from "next";
-import { brand } from "@/data/site-copy";
+import { JsonLd } from "@/components/seo/JsonLd";
 import { ServicesIndex } from "@/components/sections/ServicesIndex";
+import { pageMetadata, servicesIndexStructuredData } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: `Services | ${brand.name}`,
-  description:
-    "Websites, native apps, marketing, sales growth, AI automation, AI employees, and custom CRMs. Seven capabilities, one team.",
-};
+const description =
+  "Websites, native apps, marketing, sales growth, AI automation, AI employees, and custom CRMs. Seven capabilities, one team.";
+
+export const metadata = pageMetadata({
+  title: "Services",
+  description,
+  path: "/services",
+});
 
 export default function ServicesIndexPage() {
   return (
     <main>
+      <JsonLd data={servicesIndexStructuredData(description)} />
       <ServicesIndex />
     </main>
   );

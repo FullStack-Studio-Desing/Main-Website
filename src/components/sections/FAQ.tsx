@@ -67,11 +67,9 @@ function FaqColumn({
               aria-labelledby={buttonId}
               hidden={!isOpen}
             >
-              {isOpen && (
-                <p className="pb-6 text-base leading-relaxed text-body">
-                  {item.a}
-                </p>
-              )}
+              <p className="pb-6 text-base leading-relaxed text-body">
+                {item.a}
+              </p>
             </div>
           </motion.li>
         );

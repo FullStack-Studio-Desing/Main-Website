@@ -2,7 +2,7 @@
 
 import { useId, useState } from "react";
 import Link from "next/link";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { ArrowRight, Minus, Plus, Question } from "@phosphor-icons/react";
 import type { ServicePage } from "@/data/service-pages";
 import type { ServiceCrew } from "@/data/service-crew";
@@ -75,23 +75,18 @@ export function ServiceFaq({ page, crew }: { page: ServicePage; crew: ServiceCre
                     {isOpen ? <Minus size={18} weight="bold" /> : <Plus size={18} weight="bold" />}
                   </span>
                 </button>
-                <AnimatePresence initial={false}>
-                  {isOpen && (
-                    <motion.div
-                      id={panelId}
-                      role="region"
-                      aria-labelledby={buttonId}
-                      key="answer"
-                      initial={reduce ? { opacity: 1 } : { opacity: 0, height: 0 }}
-                      animate={{ opacity: 1, height: "auto" }}
-                      exit={reduce ? { opacity: 0 } : { opacity: 0, height: 0 }}
-                      transition={{ duration: DUR.fast, ease: EASE_OUT }}
-                      className="overflow-hidden"
-                    >
-                      <p className="max-w-[40rem] pb-7 text-lg leading-relaxed text-body">{item.a}</p>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
+                <motion.div
+                  id={panelId}
+                  role="region"
+                  aria-labelledby={buttonId}
+                  initial={false}
+                  animate={isOpen ? { height: "auto", opacity: 1 } : { height: 0, opacity: 0 }}
+                  transition={{ duration: reduce ? 0 : DUR.fast, ease: EASE_OUT }}
+                  className="overflow-hidden"
+                  aria-hidden={!isOpen}
+                >
+                  <p className="max-w-[40rem] pb-7 text-lg leading-relaxed text-body">{item.a}</p>
+                </motion.div>
               </motion.li>
             );
           })}

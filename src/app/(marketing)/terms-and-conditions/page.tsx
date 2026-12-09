@@ -1,14 +1,17 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { LegalPage } from "@/components/legal/LegalPage";
+import { JsonLd } from "@/components/seo/JsonLd";
 import { brand } from "@/data/site-copy";
+import { pageMetadata, SITE_NAME, webPageStructuredData } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: `Terms and Conditions | ${brand.name}`,
-  description: `The terms that apply to ${brand.name}'s services, website, client portal, and iPhone app.`,
-  alternates: { canonical: "/terms-and-conditions" },
-};
+const description = `The terms that apply to ${brand.name}'s services, website, client portal, and iPhone app.`;
+
+export const metadata = pageMetadata({
+  title: "Terms and Conditions",
+  description,
+  path: "/terms-and-conditions",
+});
 
 const LAST_UPDATED = "December 3, 2026";
 
@@ -35,6 +38,14 @@ function Mail() {
 
 export default function TermsAndConditionsPage() {
   return (
+    <>
+    <JsonLd
+      data={webPageStructuredData({
+        path: "/terms-and-conditions",
+        name: `Terms and Conditions | ${SITE_NAME}`,
+        description,
+      })}
+    />
     <LegalPage
       title="Terms and"
       emphasis="Conditions"
@@ -280,5 +291,6 @@ export default function TermsAndConditionsPage() {
         },
       ]}
     />
+    </>
   );
 }
