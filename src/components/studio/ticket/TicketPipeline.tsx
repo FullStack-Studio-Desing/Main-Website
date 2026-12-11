@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useOptimistic, useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
-import { LifeBuoy } from "lucide-react";
+import { ChevronLeft, ChevronRight, LifeBuoy } from "lucide-react";
 import { FilterBar, matches } from "@/components/studio/FilterBar";
 import { EmptyState } from "@/components/studio/ui";
 import { TICKET_PIPELINE, ticketPipelineColumn } from "@/components/studio/ticket/pipeline";
@@ -23,6 +23,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 const FILTER_STATUSES = TICKET_PIPELINE.map((column) => ({
@@ -31,6 +32,11 @@ const FILTER_STATUSES = TICKET_PIPELINE.map((column) => ({
 }));
 
 const DRAG_TYPE = "application/x-ticket-number";
+
+function resolveDetail(number: string, loaded: TicketDetail | null): TicketDetail | null {
+  if (loaded) return loaded;
+  return sampleTicketDetail(number);
+}
 
 export function TicketPipeline({ tickets }: { tickets: TicketListItem[] }) {
   const [query, setQuery] = useState("");
@@ -42,6 +48,8 @@ export function TicketPipeline({ tickets }: { tickets: TicketListItem[] }) {
   const [detailLoading, setDetailLoading] = useState(false);
   const [detailError, setDetailError] = useState<string | null>(null);
   const dragged = useRef(false);
+  const detailCache = useRef(new Map<string, TicketDetail>());
+  const inflight = useRef(new Map<string, Promise<TicketDetail | null>>());
   const [optimistic, setOptimistic] = useOptimistic(
     tickets,
     (current, update: { number: string; status: TicketStatus }) =>
@@ -87,44 +95,127 @@ export function TicketPipeline({ tickets }: { tickets: TicketListItem[] }) {
     [filtered],
   );
 
-  useEffect(() => {
-    if (!selectedNumber) {
-      setDetail(null);
+  /** Board order for prev/next inside the open dialog. */
+  const browseOrder = useMemo(
+    () => columns.flatMap((column) => column.tickets.map((ticket) => ticket.number)),
+    [columns],
+  );
+  const selectedIndex = selectedNumber ? browseOrder.indexOf(selectedNumber) : -1;
+  const prevNumber = selectedIndex > 0 ? browseOrder[selectedIndex - 1] : null;
+  const nextNumber =
+    selectedIndex >= 0 && selectedIndex < browseOrder.length - 1
+      ? browseOrder[selectedIndex + 1]
+      : null;
+
+  function remember(number: string, loaded: TicketDetail) {
+    detailCache.current.set(number, loaded);
+  }
+
+  function fetchDetail(number: string): Promise<TicketDetail | null> {
+    const existing = inflight.current.get(number);
+    if (existing) return existing;
+
+    const request = loadAdminTicketDetail(number)
+      .then((loaded) => {
+        const resolved = resolveDetail(number, loaded);
+        if (resolved) remember(number, resolved);
+        return resolved;
+      })
+      .catch(() => null)
+      .finally(() => {
+        inflight.current.delete(number);
+      });
+
+    inflight.current.set(number, request);
+    return request;
+  }
+
+  function prefetchDetail(number: string) {
+    if (detailCache.current.has(number) || inflight.current.has(number)) return;
+    void fetchDetail(number);
+  }
+
+  function openTicket(number: string) {
+    const cached = detailCache.current.get(number);
+    if (cached) {
+      setDetail(cached);
       setDetailError(null);
       setDetailLoading(false);
+    } else if (detail?.ticket.number !== number) {
+      // Keep the previous ticket visible while the next one loads so close→open
+      // (or in-dialog next) does not flash an empty dialog.
+      setDetailLoading(true);
+      setDetailError(null);
+    }
+    setSelectedNumber(number);
+  }
+
+  useEffect(() => {
+    if (!selectedNumber) {
+      setDetailLoading(false);
+      setDetailError(null);
       return;
     }
 
     let cancelled = false;
-    setDetail(null);
-    setDetailError(null);
-    setDetailLoading(true);
+    const cached = detailCache.current.get(selectedNumber);
+    if (cached) {
+      setDetail(cached);
+      setDetailLoading(false);
+      setDetailError(null);
+    } else {
+      setDetailLoading(true);
+      setDetailError(null);
+    }
 
-    void loadAdminTicketDetail(selectedNumber)
-      .then((loaded) => {
-        if (cancelled) return;
-        if (loaded) {
-          setDetail(loaded);
-          return;
-        }
-        const preview = sampleTicketDetail(selectedNumber);
-        if (preview) {
-          setDetail(preview);
-          return;
-        }
-        setDetailError("Couldn’t load this ticket.");
-      })
-      .catch(() => {
-        if (!cancelled) setDetailError("Couldn’t load this ticket.");
-      })
-      .finally(() => {
-        if (!cancelled) setDetailLoading(false);
-      });
+    void fetchDetail(selectedNumber).then((loaded) => {
+      if (cancelled) return;
+      if (loaded) {
+        setDetail(loaded);
+        setDetailError(null);
+        return;
+      }
+      setDetailError("Couldn’t load this ticket.");
+      if (!detailCache.current.has(selectedNumber)) setDetail(null);
+    }).finally(() => {
+      if (!cancelled) setDetailLoading(false);
+    });
 
     return () => {
       cancelled = true;
     };
+    // fetchDetail / cache are stable refs; only re-run when the open ticket changes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- intentional
   }, [selectedNumber]);
+
+  // Warm the neighbors so next/prev (or the next board click) feels instant.
+  useEffect(() => {
+    if (!selectedNumber) return;
+    if (prevNumber) prefetchDetail(prevNumber);
+    if (nextNumber) prefetchDetail(nextNumber);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- intentional
+  }, [selectedNumber, prevNumber, nextNumber]);
+
+  useEffect(() => {
+    if (!selectedNumber) return;
+    function onKey(event: KeyboardEvent) {
+      if (event.defaultPrevented) return;
+      const target = event.target as HTMLElement | null;
+      if (target && (target.tagName === "TEXTAREA" || target.tagName === "INPUT" || target.isContentEditable)) {
+        return;
+      }
+      if (event.key === "ArrowLeft" && prevNumber) {
+        event.preventDefault();
+        openTicket(prevNumber);
+      } else if (event.key === "ArrowRight" && nextNumber) {
+        event.preventDefault();
+        openTicket(nextNumber);
+      }
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- intentional
+  }, [selectedNumber, prevNumber, nextNumber]);
 
   function moveTicket(ticket: TicketListItem, nextColumn: TicketPipelineColumn) {
     const column = TICKET_PIPELINE.find((item) => item.id === nextColumn);
@@ -150,6 +241,10 @@ export function TicketPipeline({ tickets }: { tickets: TicketListItem[] }) {
     if (!ticket) return;
     moveTicket(ticket, columnId);
   }
+
+  const activeDetail =
+    detail && selectedNumber && detail.ticket.number === selectedNumber ? detail : null;
+  const pendingTicket = selectedNumber ? byNumber.get(selectedNumber) : null;
 
   if (tickets.length === 0) {
     return (
@@ -225,6 +320,8 @@ export function TicketPipeline({ tickets }: { tickets: TicketListItem[] }) {
                           role="button"
                           tabIndex={0}
                           draggable
+                          onPointerEnter={() => prefetchDetail(ticket.number)}
+                          onFocus={() => prefetchDetail(ticket.number)}
                           onDragStart={(event) => {
                             dragged.current = true;
                             event.dataTransfer.setData(DRAG_TYPE, ticket.number);
@@ -241,12 +338,12 @@ export function TicketPipeline({ tickets }: { tickets: TicketListItem[] }) {
                           }}
                           onClick={() => {
                             if (dragged.current || draggingNumber) return;
-                            setSelectedNumber(ticket.number);
+                            openTicket(ticket.number);
                           }}
                           onKeyDown={(event) => {
                             if (event.key === "Enter" || event.key === " ") {
                               event.preventDefault();
-                              setSelectedNumber(ticket.number);
+                              openTicket(ticket.number);
                             }
                           }}
                           className={cn(
@@ -278,7 +375,14 @@ export function TicketPipeline({ tickets }: { tickets: TicketListItem[] }) {
       <Dialog
         open={Boolean(selectedNumber)}
         onOpenChange={(open) => {
-          if (!open) setSelectedNumber(null);
+          if (!open) {
+            setSelectedNumber(null);
+            // Keep cached details; only drop the visible panel so the next open is warm.
+            setDetail(null);
+            setDetailLoading(false);
+            setDetailError(null);
+            document.body.style.pointerEvents = "";
+          }
         }}
       >
         <DialogContent className="studio-app flex h-[min(92dvh,44rem)] w-[min(96vw,72rem)] max-w-6xl flex-col gap-0 overflow-hidden p-0 sm:rounded-xl">
@@ -286,24 +390,72 @@ export function TicketPipeline({ tickets }: { tickets: TicketListItem[] }) {
             <DialogTitle>Ticket details</DialogTitle>
             <DialogDescription>Full ticket conversation and details</DialogDescription>
           </DialogHeader>
-          <div className="min-h-0 flex-1 overflow-hidden p-6 pt-10">
-            {detailLoading ? (
-              <p className="text-sm text-muted-foreground">Loading ticket…</p>
-            ) : detailError ? (
+          {(prevNumber || nextNumber) && selectedNumber ? (
+            <div className="absolute left-4 top-3 z-10 flex items-center gap-1">
+              <Button
+                type="button"
+                size="icon"
+                variant="ghost"
+                className="size-8"
+                disabled={!prevNumber}
+                aria-label="Previous ticket"
+                onClick={() => prevNumber && openTicket(prevNumber)}
+              >
+                <ChevronLeft className="size-4" />
+              </Button>
+              <Button
+                type="button"
+                size="icon"
+                variant="ghost"
+                className="size-8"
+                disabled={!nextNumber}
+                aria-label="Next ticket"
+                onClick={() => nextNumber && openTicket(nextNumber)}
+              >
+                <ChevronRight className="size-4" />
+              </Button>
+              <span className="ml-1 font-mono text-[11px] text-muted-foreground">
+                {selectedNumber}
+                {selectedIndex >= 0 ? (
+                  <span className="text-muted-foreground/70">
+                    {" "}
+                    · {selectedIndex + 1}/{browseOrder.length}
+                  </span>
+                ) : null}
+              </span>
+            </div>
+          ) : null}
+          <div className="relative min-h-0 flex-1 overflow-hidden p-6 pt-10">
+            {detailError && !activeDetail ? (
               <p className="text-sm text-destructive">{detailError}</p>
-            ) : detail ? (
-              <TicketConversation
-                detail={detail}
-                backHref="/admin/tickets"
-                mode="admin"
-                embedded
-                onUpdated={() => {
-                  if (!selectedNumber) return;
-                  void loadAdminTicketDetail(selectedNumber).then((loaded) => {
-                    if (loaded) setDetail(loaded);
-                  });
-                }}
-              />
+            ) : activeDetail ? (
+              <div className={cn("h-full", detailLoading && "pointer-events-none opacity-60")}>
+                <TicketConversation
+                  key={activeDetail.ticket.number}
+                  detail={activeDetail}
+                  backHref="/admin/tickets"
+                  mode="admin"
+                  embedded
+                  onUpdated={() => {
+                    if (!selectedNumber) return;
+                    detailCache.current.delete(selectedNumber);
+                    inflight.current.delete(selectedNumber);
+                    void fetchDetail(selectedNumber).then((loaded) => {
+                      if (loaded && selectedNumber) setDetail(loaded);
+                    });
+                  }}
+                />
+              </div>
+            ) : detailLoading ? (
+              <div className="space-y-2">
+                {pendingTicket ? (
+                  <>
+                    <p className="font-mono text-[11px] text-muted-foreground">{pendingTicket.number}</p>
+                    <h2 className="text-lg font-semibold tracking-tight">{pendingTicket.title}</h2>
+                  </>
+                ) : null}
+                <p className="text-sm text-muted-foreground">Loading ticket…</p>
+              </div>
             ) : null}
           </div>
         </DialogContent>

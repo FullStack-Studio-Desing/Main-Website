@@ -403,12 +403,20 @@ export async function getAdminTicket(number: string): Promise<QueryResult<Ticket
   if (!ticketRes.data) return { ok: true, data: null };
 
   const ticket = mapTicket(ticketRes.data as TicketRow);
-  const messagesRes = await supabase
-    .from("ticket_messages")
-    .select(MESSAGE_COLUMNS)
-    .eq("ticket_id", ticket.id)
-    .order("created_at", { ascending: true })
-    .limit(50);
+  const [messagesRes, sessionsRes] = await Promise.all([
+    supabase
+      .from("ticket_messages")
+      .select(MESSAGE_COLUMNS)
+      .eq("ticket_id", ticket.id)
+      .order("created_at", { ascending: true })
+      .limit(50),
+    supabase
+      .from("ticket_time_sessions")
+      .select(TIME_SESSION_COLUMNS)
+      .eq("ticket_id", ticket.id)
+      .order("started_at", { ascending: false })
+      .limit(100),
+  ]);
   if (messagesRes.error) return failed(messagesRes.error);
 
   const messageIds = (messagesRes.data ?? []).map((row) => String((row as TicketRow).id));
@@ -431,12 +439,6 @@ export async function getAdminTicket(number: string): Promise<QueryResult<Ticket
     byMessage.set(file.message_id, list);
   }
 
-  const sessionsRes = await supabase
-    .from("ticket_time_sessions")
-    .select(TIME_SESSION_COLUMNS)
-    .eq("ticket_id", ticket.id)
-    .order("started_at", { ascending: false })
-    .limit(100);
   const sessionsMissing = Boolean(sessionsRes.error && isSchemaError(sessionsRes.error));
   if (sessionsRes.error && !sessionsMissing) return failed(sessionsRes.error);
 
