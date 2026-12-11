@@ -136,7 +136,18 @@ function EmailInbox({
             <Link href="/admin/email/setup">Finish setup</Link>
           </Button>
         </div>
-      ) : null}
+      ) : (
+        <div className="flex flex-wrap items-center gap-3 rounded-[20px] border bg-muted/40 px-4 py-3 text-sm">
+          <p className="min-w-0 flex-1 text-muted-foreground">
+            Replies to mail you send land here automatically. New mail to tech@ / sales@ / info@ only appears if each
+            Hostinger mailbox forwards to the reply subdomain — if only Sales works, add the Tech and Info forwards in
+            Setup.
+          </p>
+          <Button asChild size="sm" variant="outline">
+            <Link href="/admin/email/setup">Mailbox forwards</Link>
+          </Button>
+        </div>
+      )}
 
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <div className="-mx-4 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:px-0">
