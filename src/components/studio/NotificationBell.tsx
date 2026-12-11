@@ -19,6 +19,7 @@ import {
   CreditCard,
   FileSignature,
   LifeBuoy,
+  Mail,
   MessageCircle,
   MessageSquareReply,
   Wallet,
@@ -191,6 +192,8 @@ export function NotificationBell({ className, align = "end" }: { className?: str
   );
 }
 
+const fallbackLook = { icon: <Bell />, tone: "slate" as Tone, label: "Other" };
+
 const kindLook: Record<AdminNotificationKind, { icon: ReactNode; tone: Tone; label: string }> = {
   ticket_opened: { icon: <LifeBuoy />, tone: "violet", label: "Tickets" },
   ticket_reply: { icon: <MessageSquareReply />, tone: "amber", label: "Replies" },
@@ -199,10 +202,16 @@ const kindLook: Record<AdminNotificationKind, { icon: ReactNode; tone: Tone; lab
   contract: { icon: <FileSignature />, tone: "violet", label: "Contracts" },
   feedback: { icon: <MessageCircle />, tone: "amber", label: "Feedback" },
   card: { icon: <Wallet />, tone: "slate", label: "Cards" },
+  email: { icon: <Mail />, tone: "sky", label: "Email" },
 };
 
+function lookFor(kind: string | null | undefined) {
+  if (!kind) return fallbackLook;
+  return kindLook[kind as AdminNotificationKind] ?? fallbackLook;
+}
+
 export function notificationKindLabel(kind: AdminNotificationKind) {
-  return kindLook[kind].label;
+  return lookFor(kind).label;
 }
 
 /** Rows shared by the bell and the notifications page. Opening one marks it read. */
@@ -212,7 +221,7 @@ export function NotificationList({ items, onNavigate }: { items: AdminNotificati
   return (
     <ul className="divide-y divide-border">
       {items.map((item) => {
-        const look = item.kind ? kindLook[item.kind] : { icon: <Bell />, tone: "slate" as Tone };
+        const look = lookFor(item.kind);
         const unread = !item.read_at;
         return (
           <li key={item.id}>

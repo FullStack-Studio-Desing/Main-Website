@@ -17,6 +17,7 @@ const kinds: AdminNotificationKind[] = [
   "contract",
   "feedback",
   "card",
+  "email",
 ];
 
 /** Full notification history: filters by state and kind, grouped by day. */

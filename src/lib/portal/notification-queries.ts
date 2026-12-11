@@ -11,7 +11,8 @@ export type AdminNotificationKind =
   | "payment"
   | "contract"
   | "feedback"
-  | "card";
+  | "card"
+  | "email";
 
 export type AdminNotification = {
   id: string;
