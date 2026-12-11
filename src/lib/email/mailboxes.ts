@@ -51,7 +51,7 @@ export function displayName(value: string) {
   return match ? match[1].trim() || null : null;
 }
 
-/** Inverse of replyAddress; also accepts "Name <x@reply…>". Null for any other domain. */
+/** Inverse of replyAddress; also accepts "Name <x@reply…>" and plain "sales@reply…". Null for any other domain. */
 export function parseReplyAddress(address: string): { mailbox: Mailbox; threadKey: string | null } | null {
   const email = addressOnly(address);
   const [local, domain] = email.split("@");
@@ -60,6 +60,26 @@ export function parseReplyAddress(address: string): { mailbox: Mailbox; threadKe
   if (!isMailbox(box)) return null;
   const key = tag?.match(/^t([0-9a-f]{12})$/)?.[1] ?? null;
   return { mailbox: box, threadKey: key };
+}
+
+/**
+ * Map tech@ / sales@ / info@ (root domain) or the matching reply addresses to a mailbox.
+ * Used when Hostinger forwards inbox mail onto the reply subdomain.
+ */
+export function mailboxFromAddresses(addresses: string[]): Mailbox | null {
+  for (const value of addresses) {
+    const routed = parseReplyAddress(value);
+    if (routed) return routed.mailbox;
+    const email = addressOnly(value);
+    const match = MAILBOXES.find((box) => box.address === email);
+    if (match) return match.id;
+  }
+  return null;
+}
+
+/** Where Hostinger should forward each root mailbox so Resend (and this CRM) receive it. */
+export function forwardTarget(mailbox: Mailbox) {
+  return `${mailbox}@${REPLY_DOMAIN}`;
 }
 
 /** Comma, semicolon, or newline separated addresses → valid, lowercased, deduped. */

@@ -4,6 +4,7 @@ import {
   addressOnly,
   displayName,
   isMailbox,
+  mailboxFromAddresses,
   parseReplyAddress,
   stripSubjectPrefixes,
   threadKey,
@@ -101,8 +102,11 @@ async function handleReceived(db: Db, resend: NonNullable<ReturnType<typeof rese
 
   const fromAddress = addressOnly(email.from);
   const fromName = displayName(email.from);
-  const recipients = [...(email.received_for ?? []), ...(email.to ?? [])];
+  const recipients = [...(email.received_for ?? []), ...(email.to ?? []), ...(email.cc ?? [])];
   const route = recipients.map(parseReplyAddress).find((item) => item !== null) ?? null;
+  // Hostinger forwards (tech@ → tech@reply…) often keep the root address in To while
+  // received_for is the reply subdomain — either form should pick the right mailbox.
+  const mailbox: Mailbox = route?.mailbox ?? mailboxFromAddresses(recipients) ?? "info";
   const subject = (email.subject || "(no subject)").slice(0, 200);
   const inReplyTo = messageIds(headerValue(email.headers, "In-Reply-To"))[0] ?? null;
   const references = [...messageIds(headerValue(email.headers, "References")), ...(inReplyTo ? [inReplyTo] : [])];
@@ -125,7 +129,6 @@ async function handleReceived(db: Db, resend: NonNullable<ReturnType<typeof rese
     const match = await db.from("email_messages").select("thread_id").in("message_id", references).limit(1);
     threadId = (match.data?.[0]?.thread_id as string | undefined) ?? null;
   }
-  const mailbox: Mailbox = route?.mailbox ?? "info";
   if (!threadId) {
     const since = new Date(Date.now() - 30 * 86_400_000).toISOString();
     const recent = await db
