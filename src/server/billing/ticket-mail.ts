@@ -367,3 +367,30 @@ export async function notifyClientMeetingDecision(input: {
     text: `${subject}\n${input.meetLink ?? ""}\n${input.reason ?? ""}\n${url}`,
   });
 }
+
+export async function notifyStudioAccountDeleted(input: {
+  email: string;
+  fullName?: string | null;
+  companyName?: string | null;
+}) {
+  const who = input.fullName?.trim() || input.email;
+  const company = input.companyName?.trim() || "No company linked";
+  await sendMail({
+    to: supportInbox(),
+    cooldownKey: `studio:account-deleted:${input.email}`,
+    subject: `${who} deleted their app login`,
+    email: {
+      audience: "studio",
+      preheader: `${input.email} deleted their login from the iPhone app.`,
+      eyebrow: "Login deleted",
+      title: `${who} deleted their login`,
+      body:
+        p(`<strong>${escapeHtml(input.email)}</strong> deleted their login from the iPhone app.`) +
+        details([
+          ["Company", company],
+        ]) +
+        p("The company record, projects, tickets, invoices and payments were kept."),
+    },
+    text: `${input.email} (${company}) deleted their login from the iPhone app. Company records were kept.`,
+  });
+}

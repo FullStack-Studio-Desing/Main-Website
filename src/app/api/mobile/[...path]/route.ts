@@ -28,6 +28,8 @@ import { confirmClientProjectUploads, requestClientProjectUploads } from "@/lib/
 import { cancelMeetingRequest, requestMeeting } from "@/lib/portal/meeting-actions";
 import { updateCompanyContacts } from "@/lib/portal/company-actions";
 import { removePaymentMethod, savePortalPaymentMethod } from "@/lib/portal/billing-actions";
+import { createAdminClient, hasServiceRole } from "@/lib/supabase/admin";
+import { notifyStudioAccountDeleted } from "@/server/billing/ticket-mail";
 
 /**
  * JSON API for the native client app. Every call carries `Authorization: Bearer <supabase jwt>`;
@@ -321,8 +323,48 @@ export async function GET(request: NextRequest, { params }: Ctx) {
   }
 }
 
+/**
+ * In-app account deletion (App Store Guideline 5.1.1(v)). Runs before gate() so logins that are
+ * not linked to a company yet can delete themselves too. Only the signed-in client's own auth user
+ * is removed; the company, projects, tickets, invoices and payments stay with the studio.
+ */
+async function deleteOwnAccount(body: Record<string, unknown>): Promise<NextResponse> {
+  const session = await getSession();
+  if (session.kind === "unconfigured" || session.kind === "schema") {
+    return fail("The portal is not available right now.", 503);
+  }
+  if (session.kind !== "ready") return fail("Sign in required.", 401);
+  if (session.profile.role !== "client") {
+    return fail("Studio accounts can't be deleted from the app.", 403);
+  }
+  if (body.confirm !== true) return fail("Confirm the deletion to continue.", 400);
+  if (!hasServiceRole()) return fail("Account deletion is not available right now. Try again later.", 503);
+
+  const admin = createAdminClient();
+  let companyName: string | null = null;
+  if (session.profile.client_id) {
+    const { data } = await admin
+      .from("clients")
+      .select("company_name")
+      .eq("id", session.profile.client_id)
+      .maybeSingle();
+    companyName = (data as { company_name?: string | null } | null)?.company_name ?? null;
+  }
+
+  const removed = await admin.auth.admin.deleteUser(session.userId);
+  if (removed.error) {
+    console.error("[mobile] account delete failed", removed.error.message);
+    return fail("We couldn't delete your account. Try again.", 500);
+  }
+
+  const notice = { email: session.email, fullName: session.profile.full_name, companyName };
+  after(() => notifyStudioAccountDeleted(notice).catch((error) => console.warn("[mobile] delete notice", error)));
+  return json({ ok: true });
+}
+
 export async function POST(request: NextRequest, { params }: Ctx) {
   const path = (await params).path;
+  if (path.join("/") === "account/delete") return deleteOwnAccount(await readBody(request));
   const who = await gate();
   if (who instanceof NextResponse) return who;
   const body = await readBody(request);
