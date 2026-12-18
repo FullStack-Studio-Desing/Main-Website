@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { brand, faq, plans, services, type Service } from "@/data/site-copy";
 import { servicePages } from "@/data/service-pages";
+import { getAllPosts } from "@/lib/blog";
 
 /**
  * Canonical production origin. Titles, canonicals, the sitemap, and structured
@@ -28,6 +29,7 @@ export function absoluteUrl(path: string): string {
 
 export type IndexableRoute = {
   path: string;
+  lastModified?: string;
   changeFrequency: "weekly" | "monthly" | "yearly";
   priority: number;
 };
@@ -42,6 +44,15 @@ export function indexableRoutes(): IndexableRoute[] {
         path: `/services/${service.slug}`,
         changeFrequency: "monthly",
         priority: 0.8,
+      }),
+    ),
+    { path: "/blog", changeFrequency: "weekly", priority: 0.8 },
+    ...getAllPosts().map(
+      (post): IndexableRoute => ({
+        path: `/blog/${post.slug}`,
+        lastModified: post.updated ?? post.date,
+        changeFrequency: "monthly",
+        priority: 0.7,
       }),
     ),
     { path: "/contact", changeFrequency: "monthly", priority: 0.7 },
