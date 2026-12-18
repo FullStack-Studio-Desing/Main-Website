@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import * as Dialog from "@radix-ui/react-dialog";
@@ -27,38 +27,76 @@ import { cn } from "@/lib/utils";
 
 type Example = (typeof interactiveShowcase.examples)[number];
 
-const VISIBLE_THRESHOLD = 0.45;
+const IN_VIEW_THRESHOLD = 0.01;
+
+/** Reads the system motion preference after mount so playback stays off when it is reduce. */
+function usePrefersReducedMotion() {
+  const [reduce, setReduce] = useState<boolean | null>(null);
+
+  useEffect(() => {
+    const query = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const update = () => setReduce(query.matches);
+    update();
+    query.addEventListener("change", update);
+    return () => query.removeEventListener("change", update);
+  }, []);
+
+  return reduce;
+}
 
 /**
- * Muted looping preview. The file is not requested until this card is the one
- * that should play, and reduced motion keeps the poster.
+ * Muted looping preview. Loads and plays once the card is in view, unless
+ * reduced motion is on or the browser blocks playback.
  */
 function LoopingPreview({
   src,
   poster,
   play,
+  onPlayingChange,
+  onBlockedChange,
 }: {
   src: string;
   poster: string;
   play: boolean;
+  onPlayingChange: (playing: boolean) => void;
+  onBlockedChange: (blocked: boolean) => void;
 }) {
   const ref = useRef<HTMLVideoElement>(null);
+  const playRef = useRef(play);
   const [ready, setReady] = useState(false);
   const [broken, setBroken] = useState(false);
+  const [loaded, setLoaded] = useState(false);
+  playRef.current = play;
+
+  useEffect(() => {
+    if (play) setLoaded(true);
+  }, [play]);
 
   useEffect(() => {
     const video = ref.current;
     if (!video) return;
+    video.muted = true;
+    video.defaultMuted = true;
     if (!play || broken) {
       video.pause();
+      onPlayingChange(false);
       return;
     }
     let cancelled = false;
     const start = () => {
       if (cancelled) return;
-      void video.play().catch(() => {
-        if (!cancelled) setBroken(true);
-      });
+      void video.play().then(
+        () => {
+          if (cancelled) return;
+          onBlockedChange(false);
+          onPlayingChange(true);
+        },
+        () => {
+          if (cancelled) return;
+          onPlayingChange(false);
+          onBlockedChange(true);
+        },
+      );
     };
     if (video.readyState >= 2) start();
     else video.addEventListener("loadeddata", start, { once: true });
@@ -66,15 +104,33 @@ function LoopingPreview({
       cancelled = true;
       video.removeEventListener("loadeddata", start);
     };
-  }, [play, broken, src]);
+  }, [play, broken, src, loaded, onPlayingChange, onBlockedChange]);
 
   useEffect(() => {
     const onHide = () => {
-      if (document.hidden) ref.current?.pause();
+      const video = ref.current;
+      if (!video) return;
+      if (document.hidden) {
+        video.pause();
+        onPlayingChange(false);
+        return;
+      }
+      if (play && !broken) {
+        void video.play().then(
+          () => {
+            onBlockedChange(false);
+            onPlayingChange(true);
+          },
+          () => {
+            onPlayingChange(false);
+            onBlockedChange(true);
+          },
+        );
+      }
     };
     document.addEventListener("visibilitychange", onHide);
     return () => document.removeEventListener("visibilitychange", onHide);
-  }, []);
+  }, [play, broken, onPlayingChange, onBlockedChange]);
 
   return (
     <>
@@ -88,20 +144,37 @@ function LoopingPreview({
           play && ready && !broken ? "opacity-0" : "opacity-100",
         )}
       />
-      {play && !broken && (
+      {loaded && !broken && (
         <video
           ref={ref}
           src={src}
           poster={poster}
+          autoPlay={play}
           muted
           loop
           playsInline
-          preload="metadata"
+          preload="auto"
           disablePictureInPicture
           aria-hidden
           onLoadedData={() => setReady(true)}
-          onPlaying={() => setReady(true)}
-          onError={() => setBroken(true)}
+          onPlaying={() => {
+            setReady(true);
+            onBlockedChange(false);
+            onPlayingChange(true);
+          }}
+          onPause={() => {
+            onPlayingChange(false);
+            requestAnimationFrame(() => {
+              const video = ref.current;
+              if (!video) return;
+              if (playRef.current && !document.hidden && video.paused) onBlockedChange(true);
+            });
+          }}
+          onError={() => {
+            setBroken(true);
+            onPlayingChange(false);
+            onBlockedChange(true);
+          }}
           className={cn(
             "absolute inset-0 h-full w-full object-cover transition-opacity duration-300",
             ready ? "opacity-100" : "opacity-0",
@@ -112,60 +185,38 @@ function LoopingPreview({
   );
 }
 
-function useMostVisible() {
-  const ratios = useRef(new Map<string, number>());
-  const [visibleId, setVisibleId] = useState<string | null>(null);
-
-  const report = useCallback((id: string, ratio: number) => {
-    if (ratio <= 0) ratios.current.delete(id);
-    else ratios.current.set(id, ratio);
-    let best: string | null = null;
-    let bestRatio = VISIBLE_THRESHOLD;
-    for (const [key, value] of ratios.current) {
-      if (value > bestRatio) {
-        best = key;
-        bestRatio = value;
-      }
-    }
-    setVisibleId((current) => (current === best ? current : best));
-  }, []);
-
-  return { visibleId, report };
-}
-
 function StyleCard({
   example,
-  play,
+  allowPlayback,
   onOpen,
-  onHover,
-  onRatio,
 }: {
   example: Example;
-  play: boolean;
+  allowPlayback: boolean;
   onOpen: () => void;
-  onHover: (id: string | null) => void;
-  onRatio: (id: string, ratio: number) => void;
 }) {
-  const reduce = useReducedMotion();
+  const reduce = usePrefersReducedMotion();
   const frameRef = useRef<HTMLDivElement>(null);
+  const [inView, setInView] = useState(false);
+  const [playing, setPlaying] = useState(false);
+  const [blocked, setBlocked] = useState(false);
 
   useEffect(() => {
     const el = frameRef.current;
     if (!el) return;
     const observer = new IntersectionObserver(
-      ([entry]) => onRatio(example.id, entry?.isIntersecting ? entry.intersectionRatio : 0),
-      { threshold: [0, 0.25, 0.5, 0.75, 1] },
+      ([entry]) => setInView(Boolean(entry?.isIntersecting)),
+      { threshold: [0, IN_VIEW_THRESHOLD, 0.5, 1] },
     );
     observer.observe(el);
-    return () => {
-      observer.disconnect();
-      onRatio(example.id, 0);
-    };
-  }, [example.id, onRatio]);
+    return () => observer.disconnect();
+  }, []);
+
+  const play = allowPlayback && reduce === false && inView;
+  const showPlay = reduce === true || blocked;
 
   return (
     <motion.li
-      layout={!reduce}
+      layout={reduce !== true}
       initial={{ opacity: 0, y: 18 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: 10 }}
@@ -175,12 +226,6 @@ function StyleCard({
       <button
         type="button"
         onClick={onOpen}
-        onPointerEnter={(event) => {
-          if (event.pointerType === "mouse") onHover(example.id);
-        }}
-        onPointerLeave={(event) => {
-          if (event.pointerType === "mouse") onHover(null);
-        }}
         className="group block w-full rounded-panel text-left focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-neon"
         aria-label={`${example.name}, ${example.category} style concept. ${example.style}`}
       >
@@ -189,17 +234,23 @@ function StyleCard({
           className={cn(
             "relative aspect-video overflow-hidden rounded-panel bg-black ring-1 ring-white/10 transition duration-300",
             "group-hover:ring-neon/80 group-focus-visible:ring-neon",
-            play && "ring-neon/70",
+            playing && "ring-neon/70",
           )}
         >
-          <LoopingPreview src={example.video} poster={example.poster} play={play} />
+          <LoopingPreview
+            src={example.video}
+            poster={example.poster}
+            play={play}
+            onPlayingChange={setPlaying}
+            onBlockedChange={setBlocked}
+          />
           <span className="absolute left-3 top-3 rounded-full bg-forest/80 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-white backdrop-blur-md">
             Style concept
           </span>
           <span
             className={cn(
               "pointer-events-none absolute inset-0 grid place-items-center transition-opacity duration-300",
-              play ? "opacity-0" : "opacity-100 group-hover:opacity-100",
+              showPlay && !playing ? "opacity-100" : "opacity-0",
             )}
           >
             <span className="grid h-14 w-14 place-items-center rounded-full bg-neon text-forest shadow-cinematic-glow transition-transform duration-300 group-hover:scale-105">
@@ -230,9 +281,9 @@ function PreviewDialog({
   onNext: () => void;
   showNav: boolean;
 }) {
-  const reduce = useReducedMotion();
+  const reduce = usePrefersReducedMotion();
   const [optIn, setOptIn] = useState(false);
-  const play = !reduce || optIn;
+  const play = reduce === false || optIn;
 
   useEffect(() => {
     setOptIn(false);
@@ -368,20 +419,13 @@ function PreviewDialog({
 export function InteractiveShowcase() {
   const reduce = useReducedMotion();
   const [filter, setFilter] = useState<InteractiveFilterId>("all");
-  const [hoverId, setHoverId] = useState<string | null>(null);
   const [openId, setOpenId] = useState<string | null>(null);
-  const { visibleId, report } = useMostVisible();
 
   const visible = interactiveShowcase.examples.filter(
     (example) => filter === "all" || example.filter === filter,
   );
   const openIndex = visible.findIndex((example) => example.id === openId);
   const openExample = openIndex >= 0 ? visible[openIndex] : null;
-  const playingId = openExample || reduce ? null : (hoverId ?? visibleId);
-
-  useEffect(() => {
-    setHoverId(null);
-  }, [filter]);
 
   function step(delta: number) {
     if (!visible.length || openIndex < 0) return;
@@ -482,10 +526,8 @@ export function InteractiveShowcase() {
               <StyleCard
                 key={example.id}
                 example={example}
-                play={playingId === example.id}
+                allowPlayback={openExample == null}
                 onOpen={() => setOpenId(example.id)}
-                onHover={setHoverId}
-                onRatio={report}
               />
             ))}
           </AnimatePresence>
