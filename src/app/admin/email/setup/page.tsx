@@ -50,7 +50,7 @@ function SetupView({ status }: { status: EmailSetupStatus }) {
       <BackLink href="/admin/email">← Email</BackLink>
       <PageIntro
         title="Email setup"
-        lede="Sending from Tech, Sales, and Info works right away. Receiving replies needs one DNS record for the reply subdomain."
+        lede="Sending from Tech, Sales, and Info works right away. Replies need the reply subdomain DNS; new mail to those addresses also needs Hostinger forwards onto that subdomain."
       />
       <SetupSteps status={status} />
     </div>

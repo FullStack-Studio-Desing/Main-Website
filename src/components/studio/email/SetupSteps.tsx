@@ -2,9 +2,9 @@
 
 import { useActionState, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Check, Copy, KeyRound, Globe, RefreshCw, Webhook, Send, type LucideIcon } from "lucide-react";
+import { Check, Copy, Forward, KeyRound, Globe, RefreshCw, Webhook, Send, type LucideIcon } from "lucide-react";
 import { setupEmailReceiving, verifyEmailDomain } from "@/lib/portal/email-actions";
-import { MAILBOXES } from "@/lib/email/mailboxes";
+import { MAILBOXES, forwardTarget } from "@/lib/email/mailboxes";
 import type { ActionState } from "@/lib/portal/types";
 import type { EmailSetupStatus } from "@/server/email/store";
 import { SubmitButton } from "@/components/studio/SubmitButton";
@@ -181,6 +181,48 @@ export function SetupSteps({ status }: { status: EmailSetupStatus }) {
             {status.webhook
               ? "Resend tells the site about new replies and delivery updates (delivered, opened, bounced)."
               : "Created with the receiving setup above."}
+          </p>
+        </Step>
+
+        <Step icon={Forward} title="Forward Tech, Sales, and Info at Hostinger" done={false}>
+          <p className="text-sm text-muted-foreground">
+            Root MX stays at Hostinger, so mail to tech@ / sales@ / info@ never reaches this CRM unless you forward each
+            mailbox onto the reply subdomain. If only Sales shows up here, Tech and Info are missing those forwards.
+          </p>
+          <div className="overflow-x-auto rounded-xl border">
+            <table className="w-full min-w-[28rem] text-left text-xs">
+              <thead className="bg-muted/50 text-muted-foreground">
+                <tr>
+                  <th className="px-3 py-2 font-medium">Hostinger mailbox</th>
+                  <th className="px-3 py-2 font-medium">Forward to</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y">
+                {MAILBOXES.map((box) => {
+                  const target = forwardTarget(box.id);
+                  return (
+                    <tr key={box.id}>
+                      <td className="px-3 py-2">
+                        <span className="flex items-center gap-1 font-mono">
+                          <span className="break-all">{box.address}</span>
+                          <CopyValue value={box.address} />
+                        </span>
+                      </td>
+                      <td className="px-3 py-2">
+                        <span className="flex items-center gap-1 font-mono">
+                          <span className="break-all">{target}</span>
+                          <CopyValue value={target} />
+                        </span>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+          <p className="text-sm text-muted-foreground">
+            In Hostinger → Emails → each mailbox → Forwarders, add the matching target above (keep a copy in Hostinger if
+            you still want webmail). Replies to CRM-sent mail already use the reply subdomain and do not need a forward.
           </p>
         </Step>
       </ol>
