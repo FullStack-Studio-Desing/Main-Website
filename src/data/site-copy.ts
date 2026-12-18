@@ -658,6 +658,100 @@ export const platforms = [
   },
 ] as const;
 
+/**
+ * Homepage (and websites service page) concept gallery. These are style
+ * references, not client work. Media lives in `public/` so the previews do
+ * not depend on third-party URLs that 404.
+ */
+export const interactiveFilters = [
+  { id: "all", label: "All" },
+  { id: "travel", label: "Travel" },
+  { id: "food", label: "Food" },
+  { id: "tech", label: "Tech" },
+  { id: "retail", label: "Retail" },
+  { id: "luxury", label: "Luxury" },
+] as const;
+
+export type InteractiveFilterId = (typeof interactiveFilters)[number]["id"];
+
+export const interactiveShowcase = {
+  id: "interactive-websites",
+  eyebrow: "Motion & 3D",
+  headline: "Interactive sites",
+  headlineEmphasis: "we can build",
+  intro:
+    "Cinematic scroll, 3D tours, and product motion. The kind of website that makes a brand feel alive.",
+  note: "Style concepts. Illustrative examples of interactive sites we can design and build. Not past client projects.",
+  sourceLabel: "MotionSites.ai",
+  sourceHref: "https://motionsites.ai/",
+  cta: "Want a site like this? Book a call",
+  ctaHref: "/contact",
+  secondaryCta: "Website services",
+  secondaryHref: "/services/websites",
+  examples: [
+    {
+      id: "deepfrost",
+      name: "Deepfrost",
+      filter: "travel",
+      category: "Hospitality & travel",
+      style: "Atmospheric hero with cinematic scroll and dark-mode typography.",
+      video: "/videos/showcase/deepfrost.mp4",
+      poster: "/images/showcase/deepfrost.jpg",
+      reference: "https://motionsites.ai/design/cabin-tour",
+    },
+    {
+      id: "bakery-tour",
+      name: "Bakery Tour",
+      filter: "food",
+      category: "Food & interactive 3D",
+      style: "Interactive 3D architectural tour with lighting and room-by-room exploration.",
+      video: "/videos/showcase/bakery-tour.mp4",
+      poster: "/images/showcase/bakery-tour.jpg",
+      reference: "https://motionsites.ai/design/bakery-tour",
+    },
+    {
+      id: "synapticforge",
+      name: "SynapticForge",
+      filter: "tech",
+      category: "AI & tech",
+      style: "Clean 3D motion hero with sculptural product storytelling.",
+      video: "/videos/showcase/synapticforge.mp4",
+      poster: "/images/showcase/synapticforge.jpg",
+      reference: "https://motionsites.ai/design/synapticforge",
+    },
+    {
+      id: "kicklab",
+      name: "Kicklab",
+      filter: "retail",
+      category: "Ecommerce & retail",
+      style: "Interactive colorway selector and high-energy product showcase.",
+      video: "/videos/showcase/kicklab.mp4",
+      poster: "/images/showcase/kicklab.jpg",
+      reference: "https://motionsites.ai/design/sneaker-colourway-selector",
+    },
+    {
+      id: "yacht-charter",
+      name: "Yacht Charter",
+      filter: "luxury",
+      category: "Luxury",
+      style: "Cinematic scroll-driven camera flythrough for high-ticket bookings.",
+      video: "/videos/showcase/yacht-charter.mp4",
+      poster: "/images/showcase/yacht-charter.jpg",
+      reference: "https://motionsites.ai/design/yacht-charter",
+    },
+    {
+      id: "emberbun",
+      name: "Emberbun",
+      filter: "food",
+      category: "Restaurant",
+      style: "Bold editorial typography paired with high-contrast food motion.",
+      video: "/videos/showcase/emberbun.mp4",
+      poster: "/images/showcase/emberbun.jpg",
+      reference: "https://motionsites.ai/design/burger-stack",
+    },
+  ],
+} as const;
+
 export const audience = {
   headline: "Who this is",
   headlineEmphasis: "for",
@@ -1006,6 +1100,7 @@ export const footer = {
       label: "Company",
       links: [
         { href: "/services", label: "All services" },
+        { href: "/#interactive-websites", label: "Interactive sites" },
         { href: "/#faq", label: "FAQ" },
         { href: "/contact", label: "Contact" },
       ],
