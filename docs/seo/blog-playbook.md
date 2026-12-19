@@ -35,8 +35,8 @@ night and pushed to the `seo` branch.
 
 - [x] small business website cost: how-much-does-a-small-business-website-cost
 - [x] google ads vs meta ads: google-ads-vs-meta-ads-for-small-business
-- [ ] how to get more customers for a small business
-- [ ] how much does SEO cost per month (US)
+- [x] how to get more customers for a small business: how-to-get-more-customers-for-a-small-business
+- [x] how much does SEO cost per month (US): how-much-does-seo-cost-per-month
 - [ ] local SEO checklist for small businesses
 - [ ] how much should a small business spend on marketing
 - [ ] why your website is not getting leads

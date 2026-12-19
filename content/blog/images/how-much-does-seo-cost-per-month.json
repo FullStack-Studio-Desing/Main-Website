@@ -1,0 +1,44 @@
+{
+  "slug": "how-much-does-seo-cost-per-month",
+  "images": [
+    {
+      "file": "hero.webp",
+      "kind": "hero",
+      "kicker": "US SEO pricing guide, 2026",
+      "title": "How much does SEO cost *per month*?",
+      "titleSize": 96,
+      "chips": [
+        { "value": "$500–$1k", "label": "most common agency retainer" },
+        { "value": "$3,209", "label": "average agency retainer" },
+        { "value": "4–12 mo", "label": "Google's typical SEO timeline" }
+      ]
+    },
+    {
+      "file": "average-retainers.webp",
+      "kind": "bars",
+      "kicker": "Average monthly SEO retainer by provider",
+      "title": "Who you hire changes the *price*",
+      "gap": 26,
+      "rows": [
+        { "label": "Freelancer", "bars": [{ "value": 1349, "text": "$1,349" }] },
+        { "label": "Local-market provider", "bars": [{ "value": 1557, "text": "$1,557" }] },
+        { "label": "Agency", "bars": [{ "value": 3209, "text": "$3,209" }] },
+        { "label": "Consultancy", "bars": [{ "value": 3250, "text": "$3,250" }] },
+        { "label": "5 to 10 years' experience", "bars": [{ "value": 3648, "text": "$3,648" }] }
+      ],
+      "source": "Source: Ahrefs survey of 439 SEO providers"
+    },
+    {
+      "file": "budget-tiers.webp",
+      "kind": "steps",
+      "kicker": "What a monthly SEO budget usually buys",
+      "title": "Match the budget to the *goal*",
+      "steps": [
+        { "label": "Under $500", "value": "Basics", "size": 62, "note": "Profile cleanup, citations and a few on-page fixes. Little new content." },
+        { "label": "$500–$1,500", "value": "Local", "size": 62, "note": "One-location local SEO, review growth and 1 to 2 new pages a month" },
+        { "label": "$1,500–$5,000", "value": "Full program", "size": 50, "note": "Technical SEO, weekly content, links and conversion tracking" },
+        { "label": "$5,000+", "value": "National", "size": 62, "note": "Many locations, ecommerce or competitive national keywords" }
+      ]
+    }
+  ]
+}

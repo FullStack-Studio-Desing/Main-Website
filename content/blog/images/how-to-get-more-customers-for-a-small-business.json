@@ -1,0 +1,42 @@
+{
+  "slug": "how-to-get-more-customers-for-a-small-business",
+  "images": [
+    {
+      "file": "hero.webp",
+      "kind": "hero",
+      "kicker": "Small business growth playbook",
+      "title": "How to get more *customers* for a small business",
+      "titleSize": 92,
+      "chips": [
+        { "value": "63%", "label": "of growing SMBs credit word of mouth" },
+        { "value": "42%", "label": "trust reviews like a friend's advice" },
+        { "value": "7x", "label": "likelier to qualify a lead in 1 hour" }
+      ]
+    },
+    {
+      "file": "lead-response.webp",
+      "kind": "bars",
+      "kicker": "How fast 2,241 US companies answered web leads",
+      "title": "Most businesses answer leads too *slowly*",
+      "rows": [
+        { "label": "Within 1 hour", "bars": [{ "value": 37, "text": "37%" }] },
+        { "label": "1 to 24 hours", "bars": [{ "value": 16, "text": "16%" }] },
+        { "label": "More than 24 hours", "bars": [{ "value": 24, "text": "24%" }] },
+        { "label": "Never responded", "bars": [{ "value": 23, "text": "23%" }] }
+      ],
+      "source": "Source: Harvard Business Review, The Short Life of Online Sales Leads"
+    },
+    {
+      "file": "customer-loop.webp",
+      "kind": "steps",
+      "kicker": "The four-step customer loop",
+      "title": "Fix the steps in *order*",
+      "steps": [
+        { "label": "1. Get found", "value": "Google", "note": "Business Profile, local SEO and search ads for buyers already looking" },
+        { "label": "2. Convert", "value": "Website", "note": "One clear offer, a phone number and a short form on every page" },
+        { "label": "3. Respond", "value": "< 1 hour", "size": 62, "note": "Call or text every lead fast, with automation for nights and weekends" },
+        { "label": "4. Multiply", "value": "Reviews", "size": 62, "note": "Ask every happy customer for a review and a referral" }
+      ]
+    }
+  ]
+}
