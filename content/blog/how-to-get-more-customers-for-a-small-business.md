@@ -6,12 +6,14 @@ author: FullStack Studio Design
 category: Sales growth
 keywords: how to get more customers, how to get more customers for a small business, small business customer acquisition, how to attract new customers, local business growth
 image: /blog/how-to-get-more-customers-for-a-small-business/hero.webp
-imageAlt: "How to get more customers for a small business: word of mouth, reviews and lead response statistics"
+imageAlt: "Bakery owner handing a boxed order to a happy customer at the counter"
 ---
 
 If you want to know how to get more customers for a small business, start with the customers you are already losing. Most owners jump straight to "we need more ads." But in most local businesses we audit, the bigger leaks come first: a Google listing nobody updates, a website with no clear next step, and leads that wait a day or more for a reply.
 
 This guide covers nine ways to win more customers, in the order we would fix them. Each one is backed by current US research, and each is something a small team can start this month.
+
+![How to get more customers for a small business: word of mouth, reviews and lead response statistics](/blog/how-to-get-more-customers-for-a-small-business/overview.webp "At a glance")
 
 ## The short answer
 

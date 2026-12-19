@@ -6,12 +6,14 @@ author: FullStack Studio Design
 category: Advertising
 keywords: google ads vs facebook ads, google ads vs meta ads, best advertising for small business, cost per lead benchmarks 2026, small business advertising
 image: /blog/google-ads-vs-meta-ads-for-small-business/hero.webp
-imageAlt: "Side-by-side comparison of Google Ads and Meta Ads cost per lead and cost per click benchmarks"
+imageAlt: "Home renovation business owner checking ad results on his phone and laptop"
 ---
 
 Every small business owner who decides to "try ads" hits the same fork in the road: Google or Facebook and Instagram? Pick wrong and you can burn a few thousand dollars and conclude that "ads don't work for us." Pick right and paid traffic becomes the most predictable growth lever you have.
 
 The honest answer is that they do different jobs. Google Ads captures people who are already looking for you. Meta Ads creates demand among people who did not know they needed you yet. Below is how each performs in 2026 benchmarks, when each one wins, and how we would split a first budget.
+
+![2026 Google Ads and Meta Ads benchmarks: cost per lead and cost per click](/blog/google-ads-vs-meta-ads-for-small-business/overview.webp "At a glance")
 
 ## The short answer
 

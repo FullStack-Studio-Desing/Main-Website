@@ -6,12 +6,14 @@ author: FullStack Studio Design
 category: Websites
 keywords: small business website cost, how much does a website cost, website design cost, website cost for small business 2027, web design pricing US
 image: /blog/how-much-does-a-small-business-website-cost/hero.webp
-imageAlt: "Chart of small business website cost ranges in the US, from DIY builders to custom agency builds"
+imageAlt: "Small business owner reviewing her shop's website design and budget on a laptop"
 ---
 
 If you have asked three web designers for a quote, you probably got three answers that look like they came from different planets: $800, $6,500, and "let's hop on a call." That spread is normal, and it is not because someone is lying to you. A "website" can mean a one-page brochure on a builder template, or a fast, custom sales machine wired into your ads, CRM, and booking calendar.
 
 This guide gives you the real ranges US small businesses pay in 2027, what you actually get at each price point, the monthly costs nobody puts in the first quote, and a simple way to decide what your business should spend.
+
+![Website cost ranges for US small businesses: DIY builder, freelancer, agency or studio, and custom build](/blog/how-much-does-a-small-business-website-cost/overview.webp "At a glance")
 
 ## The short answer: what a small business website costs
 

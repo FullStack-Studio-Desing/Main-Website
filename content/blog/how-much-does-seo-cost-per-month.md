@@ -6,12 +6,14 @@ author: FullStack Studio Design
 category: SEO
 keywords: how much does seo cost per month, seo pricing, seo cost for small business, local seo cost, monthly seo retainer
 image: /blog/how-much-does-seo-cost-per-month/hero.webp
-imageAlt: "How much does SEO cost per month: most common and average monthly SEO retainer prices in the US"
+imageAlt: "Marketing consultant showing a dental practice owner rising search traffic on a laptop"
 ---
 
 How much does SEO cost per month? For most US small businesses, a professional SEO program costs between $500 and $5,000 a month, and a solid local SEO program for a single-location business usually lands between $1,000 and $2,500. Freelancers charge less, agencies charge more, and competitive national campaigns can run well past $5,000.
 
 Those ranges are wide because "SEO" can mean anything from fixing a Google listing to publishing new content every week. Below are the current survey numbers, what each budget level actually buys, and how to tell whether a quote is fair.
+
+![How much does SEO cost per month: most common and average monthly SEO retainer prices in the US](/blog/how-much-does-seo-cost-per-month/overview.webp "At a glance")
 
 ## The short answer
 

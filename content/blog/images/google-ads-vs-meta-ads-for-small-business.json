@@ -2,16 +2,28 @@
   "slug": "google-ads-vs-meta-ads-for-small-business",
   "images": [
     {
-      "file": "hero.webp",
+      "file": "overview.webp",
       "kind": "hero",
       "kicker": "Small business advertising, 2026 data",
       "title": "Google Ads vs. Meta Ads: which one brings *customers*?",
       "titleSize": 88,
       "chips": [
-        { "value": "$66.69", "label": "Google cost per lead" },
-        { "value": "$27.39", "label": "Meta cost per lead" },
-        { "value": "$5.42", "label": "Google cost per click" },
-        { "value": "$1.80", "label": "Meta cost per click" }
+        {
+          "value": "$66.69",
+          "label": "Google cost per lead"
+        },
+        {
+          "value": "$27.39",
+          "label": "Meta cost per lead"
+        },
+        {
+          "value": "$5.42",
+          "label": "Google cost per click"
+        },
+        {
+          "value": "$1.80",
+          "label": "Meta cost per click"
+        }
       ]
     },
     {
@@ -19,11 +31,38 @@
       "kind": "bars",
       "kicker": "US all-industry medians, 2026",
       "title": "Cheaper leads are not always cheaper *customers*",
-      "legend": ["Google Ads (search)", "Meta Ads (lead campaigns)"],
+      "legend": [
+        "Google Ads (search)",
+        "Meta Ads (lead campaigns)"
+      ],
       "gap": 70,
       "rows": [
-        { "label": "Cost per lead", "bars": [{ "value": 66.69, "text": "$66.69" }, { "value": 27.39, "text": "$27.39" }] },
-        { "label": "Cost per customer (1 in 3 vs. 1 in 10 close)", "bars": [{ "value": 200, "text": "≈ $200" }, { "value": 274, "text": "≈ $274" }] }
+        {
+          "label": "Cost per lead",
+          "bars": [
+            {
+              "value": 66.69,
+              "text": "$66.69"
+            },
+            {
+              "value": 27.39,
+              "text": "$27.39"
+            }
+          ]
+        },
+        {
+          "label": "Cost per customer (1 in 3 vs. 1 in 10 close)",
+          "bars": [
+            {
+              "value": 200,
+              "text": "≈ $200"
+            },
+            {
+              "value": 274,
+              "text": "≈ $274"
+            }
+          ]
+        }
       ],
       "source": "Source: WordStream by LocalIQ 2026 benchmarks; close rates illustrative"
     },
@@ -33,10 +72,27 @@
       "kicker": "Starter split for a local service business",
       "title": "A $3,000 a month *ad budget*",
       "steps": [
-        { "label": "Google search", "value": "$2,000", "note": "Exact and phrase match on high-intent local searches" },
-        { "label": "Meta retargeting", "value": "$600", "note": "Everyone who visited your site but did not call or book" },
-        { "label": "Meta prospecting", "value": "$400", "note": "Test one strong offer to lookalike audiences" },
-        { "label": "Weekly review", "value": "Cost per customer", "size": 46, "note": "Move budget toward what closes, not what clicks" }
+        {
+          "label": "Google search",
+          "value": "$2,000",
+          "note": "Exact and phrase match on high-intent local searches"
+        },
+        {
+          "label": "Meta retargeting",
+          "value": "$600",
+          "note": "Everyone who visited your site but did not call or book"
+        },
+        {
+          "label": "Meta prospecting",
+          "value": "$400",
+          "note": "Test one strong offer to lookalike audiences"
+        },
+        {
+          "label": "Weekly review",
+          "value": "Cost per customer",
+          "size": 46,
+          "note": "Move budget toward what closes, not what clicks"
+        }
       ]
     }
   ]
