@@ -9,6 +9,7 @@ import { GoogleSchedulingButton } from "@/components/GoogleSchedulingButton";
 import { StickerBurst, StickerPill, StickerStack } from "@/components/graphics/BrandStickers";
 import { CrewMascot } from "@/components/graphics/CrewMascot";
 import { cn } from "@/lib/utils";
+import { trackLead } from "@/lib/analytics";
 
 type Status = "idle" | "sending" | "sent" | "error";
 
@@ -67,6 +68,7 @@ export function ContactFormCard({
         body: JSON.stringify(data),
       });
       if (!res.ok) throw new Error("Request failed");
+      trackLead("contact_form");
       setSentHeight(cardRef.current?.offsetHeight);
       setStatus("sent");
       form.reset();
