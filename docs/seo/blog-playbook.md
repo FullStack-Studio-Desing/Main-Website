@@ -13,12 +13,15 @@ night and pushed to the `seo` branch.
 2. Images are 1600x900 WebP in `public/blog/<slug>/`. On-brand graphics come from a JSON spec in
    `content/blog/images/<slug>.json` rendered with `node scripts/blog-images/render.mjs <spec>`
    (kinds: `hero`, `bars`, `steps`). Every post has a hero plus at least two in-body images.
-   The hero (`hero.webp`) should be a realistic photo when Canva is available: Canva
+   **Covers are never text only (Diego's rule).** The cover (`hero.webp`, shown on the blog page
+   cards and at the top of the post) must be a picture. Make it a realistic photo with Canva:
    `generate-image` (16:9, editorial photo of a US small business owner in the post's industry, no
    text or logos), then `create-design` with that media id as the only reference and a brief of
    "only the referenced photo, full-bleed, no text", then `export-design` as JPG 1600x900, download
    the URL with curl and convert to WebP. Put the rendered `hero` graphic in the body as
-   `overview.webp` right after the intro. If Canva fails, use the rendered graphic as the hero.
+   `overview.webp` right after the intro. If Canva fails, retry up to 3 times. Only if it still
+   fails, use the rendered `hero` graphic as the cover (it includes a chart illustration), and say
+   so in the run summary. Before pushing, look at every new cover image.
 3. A `## Frequently asked questions` section with `###` questions becomes FAQPage schema
    automatically. Posts also get BlogPosting + BreadcrumbList schema, Open Graph images, and a
    sitemap entry with no extra work.

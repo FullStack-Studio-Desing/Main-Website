@@ -51,8 +51,8 @@ body{background:${bg};font-family:Geist,Inter,Arial,sans-serif;color:${C.body};p
 function hero(spec) {
   const chips = (spec.chips ?? [])
     .map(
-      (c) => `<div style="background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);border-radius:24px;padding:32px 36px;min-width:280px">
-      <div class="display" style="font-size:66px;color:${C.neon};line-height:1">${esc(c.value)}</div>
+      (c) => `<div style="background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);border-radius:24px;padding:22px 28px">
+      <div class="display" style="font-size:48px;color:${C.neon};line-height:1">${esc(c.value)}</div>
       <div style="margin-top:10px;font-size:22px;color:rgba(255,255,255,.75)">${esc(c.label)}</div></div>`,
     )
     .join("");
@@ -62,11 +62,43 @@ function hero(spec) {
     <div style="position:absolute;right:-160px;top:-160px;width:620px;height:620px;border-radius:50%;background:radial-gradient(circle,${C.neon}55,transparent 65%)"></div>
     <div style="position:absolute;left:96px;top:50%;transform:translateY(-58%);right:96px">
       <div class="kicker" style="color:${C.neon}">${esc(spec.kicker)}</div>
-      <h1 class="display" style="margin-top:26px;font-size:${spec.titleSize ?? 96}px;line-height:.98;color:#fff;max-width:1300px">${emph(spec.title, C.neon)}</h1>
-      <div style="display:flex;gap:24px;margin-top:56px">${chips}</div>
+      <h1 class="display" style="margin-top:26px;font-size:${spec.titleSize ?? 80}px;line-height:.98;color:#fff;max-width:820px">${emph(spec.title, C.neon)}</h1>
+      <div style="display:grid;grid-template-columns:repeat(2,minmax(0,370px));gap:18px;margin-top:48px">${chips}</div>
     </div>
+    ${illustration(spec)}
     <div class="brand" style="color:#fff"><span class="dot"></span>FullStack Studio Design</div>`,
   );
+}
+
+/**
+ * Picture side of the hero card, so a cover is never text only: a browser
+ * window with a rising bar chart and a growth arrow.
+ */
+function illustration() {
+  const heights = [120, 170, 150, 230, 300];
+  const barsHtml = heights
+    .map(
+      (h, i) =>
+        `<div style="width:62px;height:${h}px;border-radius:12px 12px 4px 4px;background:${i === heights.length - 1 ? C.neon : "rgba(104,239,63,.35)"}"></div>`,
+    )
+    .join("");
+  return `<div style="position:absolute;right:96px;top:50%;transform:translateY(-50%);width:520px;height:500px;border-radius:28px;background:#fff;box-shadow:0 30px 80px rgba(0,0,0,.35);overflow:hidden">
+    <div style="height:56px;background:${C.paper};display:flex;align-items:center;gap:10px;padding:0 24px;border-bottom:1px solid ${C.rule}">
+      <span style="width:14px;height:14px;border-radius:50%;background:#ef6b5b"></span>
+      <span style="width:14px;height:14px;border-radius:50%;background:#f5c04a"></span>
+      <span style="width:14px;height:14px;border-radius:50%;background:${C.neon}"></span>
+      <span style="margin-left:14px;flex:1;height:24px;border-radius:12px;background:#fff;border:1px solid ${C.rule}"></span>
+    </div>
+    <div style="padding:34px 40px 0">
+      <div style="width:200px;height:16px;border-radius:8px;background:${C.ink}"></div>
+      <div style="margin-top:12px;width:300px;height:12px;border-radius:6px;background:${C.rule}"></div>
+    </div>
+    <div style="position:absolute;left:40px;right:40px;bottom:40px;display:flex;align-items:flex-end;justify-content:space-between;border-bottom:3px solid ${C.ink};padding:0 10px">${barsHtml}</div>
+    <svg style="position:absolute;left:40px;bottom:110px" width="440" height="250" viewBox="0 0 440 250" fill="none">
+      <path d="M10 220 C 110 200, 160 150, 230 140 S 340 80, 410 20" stroke="${C.forest}" stroke-width="8" stroke-linecap="round"/>
+      <path d="M372 18 L414 16 L404 56" stroke="${C.forest}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  </div>`;
 }
 
 function bars(spec) {

@@ -6,7 +6,6 @@
       "kind": "hero",
       "kicker": "Small business marketing budget, 2026",
       "title": "How much should you spend on *marketing*?",
-      "titleSize": 92,
       "chips": [
         { "value": "7.8%", "label": "of revenue, Gartner average" },
         { "value": "5%", "label": "of revenue, CMO Survey median" },
