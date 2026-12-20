@@ -1,0 +1,42 @@
+{
+  "slug": "local-seo-checklist-for-small-businesses",
+  "images": [
+    {
+      "file": "overview.webp",
+      "kind": "hero",
+      "kicker": "Local SEO checklist, 2026",
+      "title": "Get found by *nearby* customers",
+      "titleSize": 96,
+      "chips": [
+        { "value": "84%", "label": "searched for a local business in 3 months" },
+        { "value": "97%", "label": "read reviews for local businesses" },
+        { "value": "35%", "label": "of small businesses maintain their profile" }
+      ]
+    },
+    {
+      "file": "four-pillars.webp",
+      "kind": "steps",
+      "kicker": "The four parts of local SEO",
+      "title": "22 steps in *four* jobs",
+      "steps": [
+        { "label": "Steps 1–8", "value": "Profile", "size": 62, "note": "Verify, pick the right category, complete every field, add photos" },
+        { "label": "Steps 9–14", "value": "Website", "size": 62, "note": "NAP on every page, service pages, local titles, schema, mobile speed" },
+        { "label": "Steps 15–17", "value": "Citations", "size": 62, "note": "Claim major listings, fix old data, earn local links" },
+        { "label": "Steps 18–22", "value": "Reviews", "size": 62, "note": "Ask every customer, reply to all, track calls monthly" }
+      ]
+    },
+    {
+      "file": "review-stats.webp",
+      "kind": "bars",
+      "kicker": "How consumers check local businesses",
+      "title": "Reviews decide who gets the *call*",
+      "gap": 30,
+      "rows": [
+        { "label": "Read reviews for local businesses", "bars": [{ "value": 97, "text": "97%" }] },
+        { "label": "Use Google to read local reviews", "bars": [{ "value": 71, "text": "71%" }] },
+        { "label": "Use AI tools for local recommendations", "bars": [{ "value": 45, "text": "45%" }] }
+      ],
+      "source": "Source: BrightLocal Local Consumer Review Survey 2026"
+    }
+  ]
+}
