@@ -2,8 +2,10 @@
 
 Goal: rank FullStack Studio Design on page one in the US for searches by business owners who want
 more sales, advertising, websites, SEO, CRM and AI automation. Two new posts are written every
-night and go live the same night (Diego, 2026-12-20): commit on `seo`, then merge `seo` into
-`main` and push both. Vercel deploys `main` to production.
+night and go live the same night (Diego, 2026-12-20): start by merging `origin/main` into
+`seo` (other work lands on main), commit the posts on `seo`, build, push `seo`, then fast-forward
+`main` to `seo` (`git checkout main && git merge --ff-only seo`) and push `main`. Vercel deploys
+`main` to production. Never force-push either branch.
 
 ## How a post is built
 
