@@ -2,7 +2,8 @@
 
 Goal: rank FullStack Studio Design on page one in the US for searches by business owners who want
 more sales, advertising, websites, SEO, CRM and AI automation. Two new posts are written every
-night and pushed to the `seo` branch.
+night and go live the same night (Diego, 2026-12-20): commit on `seo`, then merge `seo` into
+`main` and push both. Vercel deploys `main` to production.
 
 ## How a post is built
 
@@ -38,7 +39,7 @@ night and pushed to the `seo` branch.
 - Title under 65 characters where possible; description 140 to 160 characters.
 - Plain, confident, helpful writing. No filler. US English.
 - Do not repeat a primary keyword already covered (check `content/blog/`).
-- Run `npx next build` before pushing.
+- Run `npx next build` before pushing. Never push to `main` if the build fails.
 
 ## Keyword backlog (take from the top, mark done with the post slug)
 
