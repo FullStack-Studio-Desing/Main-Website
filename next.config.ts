@@ -28,7 +28,6 @@ const nextConfig: NextConfig = {
     return [
       { source: "/packages", destination: "/#pricing", permanent: true },
       { source: "/faq", destination: "/", permanent: true },
-      { source: "/blog", destination: "/", permanent: true },
       { source: "/service", destination: "/services", permanent: true },
       { source: "/privacy", destination: "/privacy-policy", permanent: true },
       { source: "/terms", destination: "/terms-and-conditions", permanent: true },

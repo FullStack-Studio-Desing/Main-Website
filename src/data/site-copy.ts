@@ -13,6 +13,7 @@ export const navLinks = [
   { href: "/services", label: "Services" },
   { href: "/#pricing", label: "Pricing" },
   { href: "/#faq", label: "FAQ" },
+  { href: "/blog", label: "Blog" },
   { href: "/contact", label: "Contact" },
 ] as const;
 
@@ -1007,6 +1008,7 @@ export const footer = {
       links: [
         { href: "/services", label: "All services" },
         { href: "/#faq", label: "FAQ" },
+        { href: "/blog", label: "Blog" },
         { href: "/contact", label: "Contact" },
       ],
     },

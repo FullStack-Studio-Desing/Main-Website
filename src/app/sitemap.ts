@@ -5,7 +5,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const lastModified = new Date();
   return indexableRoutes().map((route) => ({
     url: absoluteUrl(route.path),
-    lastModified,
+    lastModified: route.lastModified ? new Date(`${route.lastModified}T12:00:00Z`) : lastModified,
     changeFrequency: route.changeFrequency,
     priority: route.priority,
   }));

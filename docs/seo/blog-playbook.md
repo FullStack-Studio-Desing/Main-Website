@@ -1,0 +1,74 @@
+# Nightly SEO blog playbook
+
+Goal: rank FullStack Studio Design on page one in the US for searches by business owners who want
+more sales, advertising, websites, SEO, CRM and AI automation. Two new posts are written every
+night and pushed to the `seo` branch.
+
+## How a post is built
+
+1. `content/blog/<slug>.md`: front matter (`title`, `description`, `date`, `author`, `category`,
+   `keywords`, `image`, `imageAlt`) and a Markdown body. Supported: `##`/`###` headings, paragraphs,
+   `-` and `1.` lists, `>` quotes, `| tables |`, `![alt](/blog/<slug>/file.webp "caption")` images,
+   `**bold**`, `*italic*`, `[links](/path)`, and a `:::cta ... :::` block (free-audit button).
+2. Images are 1600x900 WebP in `public/blog/<slug>/`. On-brand graphics come from a JSON spec in
+   `content/blog/images/<slug>.json` rendered with `node scripts/blog-images/render.mjs <spec>`
+   (kinds: `hero`, `bars`, `steps`). Every post has a hero plus at least two in-body images.
+   **Covers are never text only (Diego's rule).** The cover (`hero.webp`, shown on the blog page
+   cards and at the top of the post) must be a picture. Make it a realistic photo with Canva:
+   `generate-image` (16:9, editorial photo of a US small business owner in the post's industry, no
+   text or logos), then `create-design` with that media id as the only reference and a brief of
+   "only the referenced photo, full-bleed, no text", then `export-design` as JPG 1600x900, download
+   the URL with curl and convert to WebP. Put the rendered `hero` graphic in the body as
+   `overview.webp` right after the intro. If Canva fails, retry up to 3 times. Only if it still
+   fails, use the rendered `hero` graphic as the cover (it includes a chart illustration), and say
+   so in the run summary. Before pushing, look at every new cover image.
+3. A `## Frequently asked questions` section with `###` questions becomes FAQPage schema
+   automatically. Posts also get BlogPosting + BreadcrumbList schema, Open Graph images, and a
+   sitemap entry with no extra work.
+4. Posts dated in the future stay hidden until a build on or after that date.
+
+## Quality bar (every post)
+
+- One primary keyword with clear US commercial intent, in the title, slug, description, first
+  paragraph, one `##` heading and the hero alt text. Two to four secondary keywords.
+- 1,300 to 2,000 words. Lead with a direct answer (featured-snippet style) in the first section.
+- At least one table or list of real numbers. Cite current sources with outbound links. Search the
+  web for fresh data; never invent statistics or client results. Label illustrative examples.
+- 2 to 4 internal links to `/services/...`, `/#pricing` or `/contact`, plus links to related posts.
+- Title under 65 characters where possible; description 140 to 160 characters.
+- Plain, confident, helpful writing. No filler. US English.
+- Do not repeat a primary keyword already covered (check `content/blog/`).
+- Run `npx next build` before pushing.
+
+## Keyword backlog (take from the top, mark done with the post slug)
+
+- [x] small business website cost: how-much-does-a-small-business-website-cost
+- [x] google ads vs meta ads: google-ads-vs-meta-ads-for-small-business
+- [x] how to get more customers for a small business: how-to-get-more-customers-for-a-small-business
+- [x] how much does SEO cost per month (US): how-much-does-seo-cost-per-month
+- [x] local SEO checklist for small businesses: local-seo-checklist-for-small-businesses
+- [x] how much should a small business spend on marketing: how-much-should-a-small-business-spend-on-marketing
+- [ ] why your website is not getting leads
+- [ ] how long does SEO take to work
+- [ ] Facebook ads cost for small business
+- [ ] Google Business Profile optimization guide
+- [ ] landing page vs homepage for ads
+- [ ] speed to lead: why responding in 5 minutes wins more sales
+- [ ] custom CRM vs HubSpot for small business
+- [ ] AI receptionist for small business
+- [ ] signs you need a website redesign
+- [ ] how to choose a web design company
+- [ ] conversion rate optimization for small business websites
+- [ ] marketing agency vs in-house marketing team
+- [ ] Google Ads for contractors and home services
+- [ ] Google Ads for dentists
+- [ ] Google Ads for law firms
+- [ ] lead generation for home service businesses
+- [ ] what is a sales funnel (with examples)
+- [ ] how to track phone calls from ads
+- [ ] retargeting ads explained for small business
+- [ ] Core Web Vitals explained for business owners
+- [ ] email marketing for small business
+- [ ] Shopify vs WordPress for small business
+- [ ] AI automation ideas for small business
+- [ ] how to get more Google reviews
