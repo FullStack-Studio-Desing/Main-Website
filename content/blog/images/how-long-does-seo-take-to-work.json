@@ -1,0 +1,42 @@
+{
+  "slug": "how-long-does-seo-take-to-work",
+  "images": [
+    {
+      "file": "overview.webp",
+      "kind": "hero",
+      "kicker": "SEO timeline for small businesses",
+      "title": "How long does *SEO* take to work?",
+      "chips": [
+        { "value": "4 to 12", "label": "months, per Google's own advice" },
+        { "value": "1.74%", "label": "of new pages hit the top 10 in a year" },
+        { "value": "5 years", "label": "average age of a #1 result" }
+      ]
+    },
+    {
+      "file": "page-age.webp",
+      "kind": "bars",
+      "kicker": "Age of pages ranking in Google's top 10",
+      "title": "Rankings now take *longer* to earn",
+      "legend": ["2017 study", "2025 study"],
+      "gap": 30,
+      "rows": [
+        { "label": "Top 10 pages older than 3 years", "bars": [{ "value": 59, "text": "59%" }, { "value": 72.9, "text": "72.9%" }] },
+        { "label": "Top 10 pages under 1 year old", "bars": [{ "value": 22, "text": "22%" }, { "value": 13.7, "text": "13.7%" }] },
+        { "label": "New pages reaching top 10 within a year", "bars": [{ "value": 5.7, "text": "5.7%" }, { "value": 1.74, "text": "1.74%" }] }
+      ],
+      "source": "Source: Ahrefs, How Long Does It Take to Rank in Google?"
+    },
+    {
+      "file": "seo-timeline.webp",
+      "kind": "steps",
+      "kicker": "A realistic local SEO timeline",
+      "title": "What to expect *month by month*",
+      "steps": [
+        { "label": "Month 1", "value": "Fix", "size": 62, "note": "Technical fixes, Google Business Profile, tracking set up" },
+        { "label": "Months 2-3", "value": "Index", "size": 62, "note": "New pages indexed, first long-tail and map impressions" },
+        { "label": "Months 4-6", "value": "Climb", "size": 62, "note": "Local and low-competition terms reach page one" },
+        { "label": "Months 6-12", "value": "Compound", "size": 62, "note": "Competitive terms move up; leads grow every month" }
+      ]
+    }
+  ]
+}

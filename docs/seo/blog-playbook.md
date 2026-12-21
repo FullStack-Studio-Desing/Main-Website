@@ -51,8 +51,8 @@ night and go live the same night (Diego, 2026-12-20): start by merging `origin/m
 - [x] how much does SEO cost per month (US): how-much-does-seo-cost-per-month
 - [x] local SEO checklist for small businesses: local-seo-checklist-for-small-businesses
 - [x] how much should a small business spend on marketing: how-much-should-a-small-business-spend-on-marketing
-- [ ] why your website is not getting leads
-- [ ] how long does SEO take to work
+- [x] why your website is not getting leads: why-your-website-is-not-getting-leads
+- [x] how long does SEO take to work: how-long-does-seo-take-to-work
 - [ ] Facebook ads cost for small business
 - [ ] Google Business Profile optimization guide
 - [ ] landing page vs homepage for ads
