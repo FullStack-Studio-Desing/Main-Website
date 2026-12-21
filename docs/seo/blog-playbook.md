@@ -26,8 +26,8 @@ night and go live the same night (Diego, 2026-12-20): start by merging `origin/m
    fails, use the rendered `hero` graphic as the cover (it includes a chart illustration), and say
    so in the run summary. Before pushing, look at every new cover image.
 3. A `## Frequently asked questions` section with `###` questions becomes FAQPage schema
-   automatically. Posts also get BlogPosting + BreadcrumbList schema, Open Graph images, and a
-   sitemap entry with no extra work.
+   automatically. Posts also get BlogPosting + BreadcrumbList schema, a generated 1200×630 Open
+   Graph / Twitter card, and a sitemap entry with no extra work.
 4. Posts dated in the future stay hidden until a build on or after that date.
 
 ## Quality bar (every post)
