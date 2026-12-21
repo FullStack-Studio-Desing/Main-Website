@@ -30,7 +30,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     description: post.description,
     path: `/blog/${post.slug}`,
   });
-  const image = { url: absoluteUrl(post.image), width: 1600, height: 900, alt: post.imageAlt };
   return {
     ...base,
     keywords: post.keywords,
@@ -40,9 +39,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       type: "article",
       publishedTime: post.date,
       modifiedTime: post.updated ?? post.date,
-      images: [image],
     },
-    twitter: { ...base.twitter, images: [image.url] },
   };
 }
 
