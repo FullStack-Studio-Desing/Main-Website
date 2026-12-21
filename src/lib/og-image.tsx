@@ -40,6 +40,13 @@ const SERVICE_VISUAL: Record<string, { mascot: OgMascot; graphic: OgGraphic; tit
   "custom-crm": { mascot: "panda", graphic: "pipeline", title: "Custom CRM" },
 };
 
+const MASCOT_ASPECT: Record<Exclude<OgMascot, "group">, number> = {
+  fox: 533 / 607,
+  owl: 576 / 602,
+  otter: 620 / 584,
+  panda: 583 / 587,
+};
+
 export function visualForService(slug: string) {
   return SERVICE_VISUAL[slug] ?? { mascot: "group" as const, graphic: "showcase" as const, title: "Services" };
 }
@@ -78,10 +85,10 @@ async function loadAssets(): Promise<LoadedAssets> {
           loadBinary("../assets/og/fonts/Geist-Medium.ttf", "src/assets/og/fonts/Geist-Medium.ttf"),
           loadBinary("../assets/og/fonts/Geist-SemiBold.ttf", "src/assets/og/fonts/Geist-SemiBold.ttf"),
           loadBinary("../assets/og/fonts/Geist-Bold.ttf", "src/assets/og/fonts/Geist-Bold.ttf"),
-          loadBinary("../assets/og/crew/fox.png", "src/assets/og/crew/fox.png"),
-          loadBinary("../assets/og/crew/owl.png", "src/assets/og/crew/owl.png"),
-          loadBinary("../assets/og/crew/otter.png", "src/assets/og/crew/otter.png"),
-          loadBinary("../assets/og/crew/panda.png", "src/assets/og/crew/panda.png"),
+          loadBinary("../assets/og/crew/fox-waist.png", "src/assets/og/crew/fox-waist.png"),
+          loadBinary("../assets/og/crew/owl-waist.png", "src/assets/og/crew/owl-waist.png"),
+          loadBinary("../assets/og/crew/otter-waist.png", "src/assets/og/crew/otter-waist.png"),
+          loadBinary("../assets/og/crew/panda-waist.png", "src/assets/og/crew/panda-waist.png"),
           loadBinary("../assets/og/crew/crew-group.png", "src/assets/og/crew/crew-group.png"),
         ]);
 
@@ -107,13 +114,13 @@ async function loadAssets(): Promise<LoadedAssets> {
 }
 
 function titleSize(title: string) {
-  if (title.length > 62) return 42;
-  if (title.length > 42) return 50;
+  if (title.length > 62) return 46;
+  if (title.length > 42) return 54;
   if (title.length > 24) return 58;
-  return 68;
+  return 74;
 }
 
-function LogoMark({ size = 44 }: { size?: number }) {
+function LogoMark({ size = 52 }: { size?: number }) {
   const icon = Math.round(size * 0.62);
   return (
     <div
@@ -128,18 +135,18 @@ function LogoMark({ size = 44 }: { size?: number }) {
       }}
     >
       <svg width={icon} height={icon} viewBox="0 0 32 32" fill="none">
-        <path d="M16 3.5 26.5 9.5 16 15.5 5.5 9.5 16 3.5Z" stroke={INK} strokeWidth="2.4" strokeLinejoin="round" />
+        <path d="M16 3.5 26.5 9.5 16 15.5 5.5 9.5 16 3.5Z" stroke={INK} strokeWidth="2.6" strokeLinejoin="round" />
         <path
           d="M5.5 14.2 16 20.2 26.5 14.2"
           stroke={INK}
-          strokeWidth="2.4"
+          strokeWidth="2.6"
           strokeLinecap="round"
           strokeLinejoin="round"
         />
         <path
           d="M5.5 18.9 16 24.9 26.5 18.9"
           stroke={INK}
-          strokeWidth="2.4"
+          strokeWidth="2.6"
           strokeLinecap="round"
           strokeLinejoin="round"
         />
@@ -155,9 +162,9 @@ function BrandLockup() {
       <div
         style={{
           display: "flex",
-          marginLeft: 12,
+          marginLeft: 14,
           fontFamily: "Geist",
-          fontSize: 24,
+          fontSize: 28,
           fontWeight: 700,
           color: INK,
           letterSpacing: "-0.03em",
@@ -171,7 +178,7 @@ function BrandLockup() {
 
 function Domain() {
   return (
-    <div style={{ display: "flex", fontFamily: "Geist", fontSize: 18, fontWeight: 600, color: INK }}>
+    <div style={{ display: "flex", fontFamily: "Geist", fontSize: 22, fontWeight: 700, color: INK }}>
       fullstackstudiodesign.com
     </div>
   );
@@ -180,9 +187,9 @@ function Domain() {
 function TrafficLights() {
   return (
     <div style={{ display: "flex", alignItems: "center" }}>
-      <div style={{ width: 10, height: 10, borderRadius: 10, background: "#ff5f57", display: "flex", marginRight: 6 }} />
-      <div style={{ width: 10, height: 10, borderRadius: 10, background: "#febc2e", display: "flex", marginRight: 6 }} />
-      <div style={{ width: 10, height: 10, borderRadius: 10, background: "#28c840", display: "flex" }} />
+      <div style={{ width: 16, height: 16, borderRadius: 16, background: "#ff5f57", display: "flex", marginRight: 8 }} />
+      <div style={{ width: 16, height: 16, borderRadius: 16, background: "#febc2e", display: "flex", marginRight: 8 }} />
+      <div style={{ width: 16, height: 16, borderRadius: 16, background: "#28c840", display: "flex" }} />
     </div>
   );
 }
@@ -194,34 +201,34 @@ function WindowChrome({ label, live }: { label: string; live?: string }) {
         display: "flex",
         alignItems: "center",
         justifyContent: "space-between",
-        padding: "10px 14px",
+        padding: "14px 18px",
         background: "#f7f8f3",
-        borderBottom: `1px solid ${RULE}`,
+        borderBottom: `2px solid ${RULE}`,
       }}
     >
       <TrafficLights />
-      <div style={{ display: "flex", fontFamily: "Geist", fontSize: 13, fontWeight: 600, color: "#5c6456" }}>{label}</div>
-      <div style={{ display: "flex", fontFamily: "Geist", fontSize: 12, fontWeight: 700, color: "#2f7a1d" }}>
+      <div style={{ display: "flex", fontFamily: "Geist", fontSize: 22, fontWeight: 700, color: INK }}>{label}</div>
+      <div style={{ display: "flex", fontFamily: "Geist", fontSize: 20, fontWeight: 700, color: "#1f6b12" }}>
         {live ?? ""}
       </div>
     </div>
   );
 }
 
-function ScoreRing({ value, label }: { value: string; label: string }) {
+function ScoreRing({ value, label, size = 112 }: { value: string; label: string; size?: number }) {
   return (
-    <div style={{ display: "flex", flexDirection: "column", alignItems: "center", marginRight: 16 }}>
+    <div style={{ display: "flex", flexDirection: "column", alignItems: "center", marginRight: 22 }}>
       <div
         style={{
-          width: 72,
-          height: 72,
-          borderRadius: 72,
-          border: `7px solid ${NEON}`,
+          width: size,
+          height: size,
+          borderRadius: size,
+          border: `${Math.round(size * 0.1)}px solid ${NEON}`,
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
           fontFamily: "Geist",
-          fontSize: 24,
+          fontSize: Math.round(size * 0.42),
           fontWeight: 700,
           color: INK,
           background: WHITE,
@@ -229,87 +236,79 @@ function ScoreRing({ value, label }: { value: string; label: string }) {
       >
         {value}
       </div>
-      <div style={{ display: "flex", marginTop: 6, fontFamily: "Geist", fontSize: 13, fontWeight: 600, color: INK }}>
+      <div style={{ display: "flex", marginTop: 8, fontFamily: "Geist", fontSize: 22, fontWeight: 700, color: INK }}>
         {label}
       </div>
     </div>
   );
 }
 
-function PerformanceWindow({ width = 360 }: { width?: number }) {
+function windowShell(width: number, height: number) {
+  return {
+    display: "flex" as const,
+    flexDirection: "column" as const,
+    width,
+    height,
+    background: WHITE,
+    borderRadius: 28,
+    border: `2px solid ${RULE}`,
+    overflow: "hidden" as const,
+  };
+}
+
+function PerformanceWindow({ width = 520, height = 400 }: { width?: number; height?: number }) {
+  const ring = width >= 460 ? 128 : 108;
   return (
-    <div
-      style={{
-        display: "flex",
-        flexDirection: "column",
-        width,
-        background: WHITE,
-        borderRadius: 20,
-        border: `1px solid ${RULE}`,
-        overflow: "hidden",
-      }}
-    >
+    <div style={windowShell(width, height)}>
       <WindowChrome label="yourbusiness.com" live="LIVE" />
-      <div style={{ display: "flex", padding: "16px 16px 6px" }}>
-        <ScoreRing value="99" label="Performance" />
-        <ScoreRing value="100" label="SEO" />
+      <div style={{ display: "flex", padding: "22px 22px 8px" }}>
+        <ScoreRing value="99" label="Speed" size={ring} />
+        <ScoreRing value="100" label="SEO" size={ring} />
       </div>
-      <div style={{ display: "flex", flexDirection: "column", padding: "0 16px 14px" }}>
-        <div style={{ display: "flex", fontFamily: "Geist", fontSize: 13, fontWeight: 700, color: INK, marginBottom: 6 }}>
-          Conversions & Traffic
+      <div style={{ display: "flex", flexDirection: "column", padding: "8px 22px 22px", flex: 1 }}>
+        <div style={{ display: "flex", fontFamily: "Geist", fontSize: 22, fontWeight: 700, color: INK, marginBottom: 10 }}>
+          Traffic
         </div>
-        <svg width={width - 36} height="54" viewBox="0 0 280 54" fill="none">
-          <path d="M4 44 C 48 42, 78 30, 112 26 S 180 14, 220 10 S 258 6, 276 4" stroke={NEON} strokeWidth="5" />
-          <circle cx="276" cy="4" r="5" fill={NEON} />
+        <svg width={width - 48} height={width >= 460 ? 92 : 72} viewBox="0 0 280 72" fill="none">
+          <path d="M6 60 C 52 56, 86 40, 124 34 S 196 18, 236 12 S 262 8, 274 6" stroke={NEON} strokeWidth="10" />
+          <circle cx="274" cy="6" r="8" fill={NEON} />
         </svg>
       </div>
     </div>
   );
 }
 
-function AdsWindow({ width = 300 }: { width?: number }) {
+function AdsWindow({ width = 520, height = 400 }: { width?: number; height?: number }) {
+  const metric = width >= 460 ? 72 : 60;
   return (
-    <div
-      style={{
-        display: "flex",
-        flexDirection: "column",
-        width,
-        background: WHITE,
-        borderRadius: 20,
-        border: `1px solid ${RULE}`,
-        overflow: "hidden",
-      }}
-    >
-      <WindowChrome label="Ads Manager" live="SCALING" />
-      <div style={{ display: "flex", padding: "16px 16px 18px" }}>
-        <div style={{ display: "flex", flexDirection: "column", marginRight: 22 }}>
-          <div style={{ display: "flex", fontFamily: "Geist", fontSize: 12, fontWeight: 600, color: "#5c6456" }}>ROAS</div>
-          <div style={{ display: "flex", fontFamily: "Lilita One", fontSize: 36, color: INK }}>4.8×</div>
+    <div style={windowShell(width, height)}>
+      <WindowChrome label="Ads Manager" live="LIVE" />
+      <div style={{ display: "flex", padding: "22px 22px 12px" }}>
+        <div style={{ display: "flex", flexDirection: "column", marginRight: 28 }}>
+          <div style={{ display: "flex", fontFamily: "Geist", fontSize: 22, fontWeight: 700, color: INK }}>ROAS</div>
+          <div style={{ display: "flex", fontFamily: "Lilita One", fontSize: metric, color: INK, lineHeight: 1 }}>4.8×</div>
         </div>
         <div style={{ display: "flex", flexDirection: "column" }}>
-          <div style={{ display: "flex", fontFamily: "Geist", fontSize: 12, fontWeight: 600, color: "#5c6456" }}>
-            Cost / Lead
-          </div>
-          <div style={{ display: "flex", fontFamily: "Lilita One", fontSize: 36, color: INK }}>-42%</div>
+          <div style={{ display: "flex", fontFamily: "Geist", fontSize: 22, fontWeight: 700, color: INK }}>Leads</div>
+          <div style={{ display: "flex", fontFamily: "Lilita One", fontSize: metric, color: INK, lineHeight: 1 }}>-42%</div>
         </div>
       </div>
-      <div style={{ display: "flex", flexDirection: "column", padding: "0 16px 16px" }}>
-        <Bar label="Meta Ads" value="6.2×" width="86%" />
-        <Bar label="Google Search" value="4.4×" width="68%" />
+      <div style={{ display: "flex", flexDirection: "column", padding: "8px 22px 22px" }}>
+        <Bar label="Meta 6.2×" width="88%" />
+        <Bar label="Google 4.4×" width="70%" />
       </div>
     </div>
   );
 }
 
-function Bar({ label, value, width }: { label: string; value: string; width: string }) {
+function Bar({ label, width }: { label: string; width: string }) {
   return (
-    <div style={{ display: "flex", flexDirection: "column", marginBottom: 10 }}>
-      <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 4 }}>
-        <div style={{ display: "flex", fontFamily: "Geist", fontSize: 13, fontWeight: 600, color: INK }}>{label}</div>
-        <div style={{ display: "flex", fontFamily: "Geist", fontSize: 13, fontWeight: 700, color: INK }}>{value}</div>
+    <div style={{ display: "flex", flexDirection: "column", marginBottom: 14 }}>
+      <div style={{ display: "flex", marginBottom: 8, fontFamily: "Geist", fontSize: 22, fontWeight: 700, color: INK }}>
+        {label}
       </div>
-      <div style={{ display: "flex", width: "100%", height: 10, borderRadius: 10, background: MINT }}>
-        <div style={{ display: "flex", width, height: 10, borderRadius: 10, background: NEON }} />
+      <div style={{ display: "flex", width: "100%", height: 18, borderRadius: 18, background: MINT }}>
+        <div style={{ display: "flex", width, height: 18, borderRadius: 18, background: NEON }} />
       </div>
     </div>
   );
@@ -317,43 +316,33 @@ function Bar({ label, value, width }: { label: string; value: string; width: str
 
 function BrowserWindow() {
   return (
-    <div
-      style={{
-        display: "flex",
-        flexDirection: "column",
-        width: 340,
-        background: WHITE,
-        borderRadius: 22,
-        border: `1px solid ${RULE}`,
-        overflow: "hidden",
-      }}
-    >
+    <div style={windowShell(520, 400)}>
       <WindowChrome label="yourbusiness.com" live="LIVE" />
-      <div style={{ display: "flex", flexDirection: "column", padding: 18 }}>
-        <div style={{ display: "flex", fontFamily: "Lilita One", fontSize: 28, color: FOREST, lineHeight: 1 }}>
+      <div style={{ display: "flex", flexDirection: "column", padding: 24 }}>
+        <div style={{ display: "flex", fontFamily: "Lilita One", fontSize: 48, color: FOREST, lineHeight: 1 }}>
           Book more jobs.
         </div>
         <div
           style={{
             display: "flex",
-            marginTop: 12,
-            width: 148,
-            height: 36,
+            marginTop: 18,
+            width: 220,
+            height: 64,
             borderRadius: 999,
             background: INK,
             color: PAPER,
             alignItems: "center",
             justifyContent: "center",
             fontFamily: "Geist",
-            fontSize: 14,
+            fontSize: 26,
             fontWeight: 700,
           }}
         >
           Get a quote
         </div>
-        <div style={{ display: "flex", marginTop: 16 }}>
-          <ScoreRing value="99" label="Speed" />
-          <ScoreRing value="4.9" label="Rating" />
+        <div style={{ display: "flex", marginTop: 22 }}>
+          <ScoreRing value="99" label="Speed" size={112} />
+          <ScoreRing value="4.9" label="Rating" size={112} />
         </div>
       </div>
     </div>
@@ -365,11 +354,11 @@ function PhoneMockup() {
     <div
       style={{
         display: "flex",
-        width: 230,
-        height: 430,
-        borderRadius: 36,
+        width: 300,
+        height: 520,
+        borderRadius: 44,
         background: INK,
-        padding: 12,
+        padding: 14,
       }}
     >
       <div
@@ -378,62 +367,58 @@ function PhoneMockup() {
           flexDirection: "column",
           width: "100%",
           height: "100%",
-          borderRadius: 26,
+          borderRadius: 32,
           background: PAPER,
-          padding: 16,
+          padding: 18,
         }}
       >
-        <div style={{ display: "flex", width: 72, height: 8, borderRadius: 8, background: INK, alignSelf: "center" }} />
-        <div style={{ display: "flex", marginTop: 22, fontFamily: "Lilita One", fontSize: 26, color: FOREST }}>
+        <div style={{ display: "flex", width: 88, height: 12, borderRadius: 12, background: INK, alignSelf: "center" }} />
+        <div style={{ display: "flex", marginTop: 22, fontFamily: "Lilita One", fontSize: 36, color: FOREST }}>
           Your app
         </div>
         <div
           style={{
             display: "flex",
             flexDirection: "column",
-            marginTop: 16,
-            borderRadius: 16,
+            marginTop: 18,
+            borderRadius: 18,
             background: WHITE,
-            border: `1px solid ${RULE}`,
-            padding: 12,
+            border: `2px solid ${RULE}`,
+            padding: 16,
           }}
         >
-          <div style={{ display: "flex", fontFamily: "Geist", fontSize: 12, fontWeight: 600, color: "#5c6456" }}>
-            New bookings
-          </div>
-          <div style={{ display: "flex", fontFamily: "Lilita One", fontSize: 32, color: INK, lineHeight: 1 }}>18</div>
+          <div style={{ display: "flex", fontFamily: "Geist", fontSize: 22, fontWeight: 700, color: INK }}>Bookings</div>
+          <div style={{ display: "flex", fontFamily: "Lilita One", fontSize: 56, color: INK, lineHeight: 1 }}>18</div>
         </div>
         <div
           style={{
             display: "flex",
             flexDirection: "column",
-            marginTop: 12,
-            borderRadius: 16,
+            marginTop: 14,
+            borderRadius: 18,
             background: MINT,
-            padding: 12,
+            padding: 16,
           }}
         >
-          <div style={{ display: "flex", fontFamily: "Geist", fontSize: 12, fontWeight: 700, color: INK }}>
-            Today
+          <div style={{ display: "flex", fontFamily: "Geist", fontSize: 22, fontWeight: 700, color: INK }}>Today</div>
+          <div style={{ display: "flex", marginTop: 8, fontFamily: "Geist", fontSize: 22, fontWeight: 700, color: INK }}>
+            9:30 Roof job
           </div>
-          <div style={{ display: "flex", marginTop: 6, fontFamily: "Geist", fontSize: 13, fontWeight: 600, color: INK }}>
-            9:30 Roof inspection
-          </div>
-          <div style={{ display: "flex", marginTop: 4, fontFamily: "Geist", fontSize: 13, fontWeight: 600, color: INK }}>
-            11:00 Quote follow-up
+          <div style={{ display: "flex", marginTop: 6, fontFamily: "Geist", fontSize: 22, fontWeight: 700, color: INK }}>
+            11:00 Follow-up
           </div>
         </div>
         <div
           style={{
             display: "flex",
             marginTop: 18,
-            height: 40,
+            height: 56,
             borderRadius: 999,
             background: NEON,
             alignItems: "center",
             justifyContent: "center",
             fontFamily: "Geist",
-            fontSize: 14,
+            fontSize: 24,
             fontWeight: 700,
             color: INK,
           }}
@@ -447,19 +432,9 @@ function PhoneMockup() {
 
 function ChatWindow() {
   return (
-    <div
-      style={{
-        display: "flex",
-        flexDirection: "column",
-        width: 300,
-        background: WHITE,
-        borderRadius: 22,
-        border: `1px solid ${RULE}`,
-        overflow: "hidden",
-      }}
-    >
-      <WindowChrome label="AI teammate" live="ONLINE" />
-      <div style={{ display: "flex", flexDirection: "column", padding: 16 }}>
+    <div style={windowShell(520, 400)}>
+      <WindowChrome label="AI teammate" live="LIVE" />
+      <div style={{ display: "flex", flexDirection: "column", padding: 24 }}>
         <Bubble text="New lead just came in." mine={false} />
         <Bubble text="Qualified and booked." mine />
         <Bubble text="Follow-up sent in 12s." mine={false} />
@@ -476,12 +451,12 @@ function Bubble({ text, mine }: { text: string; mine?: boolean }) {
         alignSelf: mine ? "flex-end" : "flex-start",
         background: mine ? INK : MINT,
         color: mine ? PAPER : INK,
-        borderRadius: 16,
-        padding: "10px 14px",
-        marginBottom: 10,
+        borderRadius: 22,
+        padding: "16px 20px",
+        marginBottom: 16,
         fontFamily: "Geist",
-        fontSize: 15,
-        fontWeight: 600,
+        fontSize: 26,
+        fontWeight: 700,
       }}
     >
       {text}
@@ -491,8 +466,8 @@ function Bubble({ text, mine }: { text: string; mine?: boolean }) {
 
 function PipelineBoard() {
   return (
-    <div style={{ display: "flex", width: 390 }}>
-      <PipelineCol title="New" cards={["Roofing Co", "Dental"]} />
+    <div style={{ display: "flex", width: 530, height: 400 }}>
+      <PipelineCol title="New" cards={["Roofing", "Dental"]} />
       <PipelineCol title="Booked" cards={["Law firm"]} accent />
       <PipelineCol title="Won" cards={["HVAC"]} />
     </div>
@@ -505,15 +480,16 @@ function PipelineCol({ title, cards, accent }: { title: string; cards: string[];
       style={{
         display: "flex",
         flexDirection: "column",
-        width: 120,
-        marginRight: 10,
+        width: 166,
+        height: 400,
+        marginRight: 14,
         background: WHITE,
-        borderRadius: 16,
-        border: `1px solid ${RULE}`,
-        padding: 10,
+        borderRadius: 22,
+        border: `2px solid ${RULE}`,
+        padding: 14,
       }}
     >
-      <div style={{ display: "flex", fontFamily: "Geist", fontSize: 13, fontWeight: 700, color: INK, marginBottom: 8 }}>
+      <div style={{ display: "flex", fontFamily: "Geist", fontSize: 24, fontWeight: 700, color: INK, marginBottom: 12 }}>
         {title}
       </div>
       {cards.map((card) => (
@@ -522,12 +498,12 @@ function PipelineCol({ title, cards, accent }: { title: string; cards: string[];
           style={{
             display: "flex",
             background: accent ? MINT : PAPER,
-            borderRadius: 10,
-            padding: "10px 8px",
-            marginBottom: 8,
+            borderRadius: 14,
+            padding: "16px 12px",
+            marginBottom: 12,
             fontFamily: "Geist",
-            fontSize: 13,
-            fontWeight: 600,
+            fontSize: 22,
+            fontWeight: 700,
             color: INK,
           }}
         >
@@ -544,25 +520,24 @@ function FunnelCard() {
       style={{
         display: "flex",
         flexDirection: "column",
-        width: 320,
+        width: 520,
+        height: 400,
         background: WHITE,
-        borderRadius: 22,
-        border: `1px solid ${RULE}`,
-        padding: 18,
+        borderRadius: 28,
+        border: `2px solid ${RULE}`,
+        padding: 24,
       }}
     >
-      <div style={{ display: "flex", fontFamily: "Geist", fontSize: 13, fontWeight: 700, color: "#5c6456" }}>
-        Booked calls
+      <div style={{ display: "flex", fontFamily: "Geist", fontSize: 24, fontWeight: 700, color: INK }}>Booked calls</div>
+      <div style={{ display: "flex", fontFamily: "Lilita One", fontSize: 84, color: INK, lineHeight: 1 }}>42</div>
+      <div style={{ display: "flex", marginTop: 18 }}>
+        <FunnelStep label="Visit" width={460} />
       </div>
-      <div style={{ display: "flex", fontFamily: "Lilita One", fontSize: 52, color: INK, lineHeight: 1 }}>42</div>
-      <div style={{ display: "flex", marginTop: 14 }}>
-        <FunnelStep label="Visit" width={280} />
+      <div style={{ display: "flex", marginTop: 12 }}>
+        <FunnelStep label="Lead" width={340} />
       </div>
-      <div style={{ display: "flex", marginTop: 8 }}>
-        <FunnelStep label="Lead" width={210} />
-      </div>
-      <div style={{ display: "flex", marginTop: 8 }}>
-        <FunnelStep label="Call" width={140} />
+      <div style={{ display: "flex", marginTop: 12 }}>
+        <FunnelStep label="Call" width={220} />
       </div>
     </div>
   );
@@ -574,13 +549,13 @@ function FunnelStep({ label, width }: { label: string; width: number }) {
       style={{
         display: "flex",
         width,
-        height: 34,
-        borderRadius: 10,
+        height: 52,
+        borderRadius: 14,
         background: NEON,
         alignItems: "center",
-        paddingLeft: 12,
+        paddingLeft: 16,
         fontFamily: "Geist",
-        fontSize: 14,
+        fontSize: 24,
         fontWeight: 700,
         color: INK,
       }}
@@ -590,36 +565,37 @@ function FunnelStep({ label, width }: { label: string; width: number }) {
   );
 }
 
-function Graphic({ kind }: { kind: OgGraphic }) {
-  if (kind === "performance") return <PerformanceWindow width={320} />;
-  if (kind === "ads") return <AdsWindow width={300} />;
+function Graphic({ kind, dual = false }: { kind: OgGraphic; dual?: boolean }) {
+  if (kind === "performance") return <PerformanceWindow width={520} height={400} />;
+  if (kind === "ads") return <AdsWindow width={520} height={400} />;
   if (kind === "browser") return <BrowserWindow />;
   if (kind === "phone") return <PhoneMockup />;
   if (kind === "chat") return <ChatWindow />;
   if (kind === "pipeline") return <PipelineBoard />;
   if (kind === "funnel") return <FunnelCard />;
-  if (kind === "mark") return <LogoMark size={240} />;
+  if (kind === "mark") return <LogoMark size={280} />;
   return (
     <div style={{ display: "flex" }}>
-      <div style={{ display: "flex", marginRight: 12 }}>
-        <AdsWindow width={230} />
+      <div style={{ display: "flex", marginRight: dual ? 14 : 14 }}>
+        <AdsWindow width={348} height={348} />
       </div>
-      <PerformanceWindow width={250} />
+      <PerformanceWindow width={360} height={348} />
     </div>
   );
 }
 
-function MascotImage({ src, mascot, size }: { src: string; mascot: OgMascot; size: "hero" | "giant" | "blog" }) {
-  if (mascot === "group") {
-    const width = size === "hero" ? 780 : size === "blog" ? 620 : 560;
-    const height = Math.round(width * (445 / 1225));
-    return (
-      // eslint-disable-next-line @next/next/no-img-element
-      <img src={src} width={width} height={height} alt="" />
-    );
-  }
-  const height = size === "hero" ? 560 : size === "blog" ? 540 : 520;
-  const width = Math.round(height * 0.58);
+function GroupMascot({ src }: { src: string }) {
+  const width = 860;
+  const height = Math.round(width * (445 / 1225));
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img src={src} width={width} height={height} alt="" />
+  );
+}
+
+function WaistMascot({ src, mascot }: { src: string; mascot: Exclude<OgMascot, "group"> }) {
+  const height = 500;
+  const width = Math.round(height * MASCOT_ASPECT[mascot]);
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img src={src} width={width} height={height} alt="" />
@@ -643,10 +619,10 @@ function CardShell({ children }: { children: React.ReactNode }) {
           position: "absolute",
           right: -80,
           top: -120,
-          width: 520,
-          height: 520,
-          borderRadius: 520,
-          background: "rgba(104, 239, 63, 0.22)",
+          width: 560,
+          height: 560,
+          borderRadius: 560,
+          background: "rgba(104, 239, 63, 0.24)",
           display: "flex",
         }}
       />
@@ -667,53 +643,49 @@ function CardShell({ children }: { children: React.ReactNode }) {
   );
 }
 
-function FlagshipCard({ mascotSrc }: { mascotSrc: string }) {
+function CopyColumn({ title, size }: { title: string; size: number }) {
   return (
-    <CardShell>
+    <div
+      style={{
+        position: "absolute",
+        left: 36,
+        top: 30,
+        bottom: 28,
+        width: 360,
+        display: "flex",
+        flexDirection: "column",
+        justifyContent: "space-between",
+        zIndex: 4,
+      }}
+    >
+      <BrandLockup />
       <div
         style={{
           display: "flex",
-          flexDirection: "column",
-          justifyContent: "space-between",
-          width: 430,
-          padding: "36px 12px 32px 40px",
-          zIndex: 2,
-        }}
-      >
-        <BrandLockup />
-        <div
-          style={{
-            display: "flex",
-            flexDirection: "column",
-            fontFamily: "Lilita One",
-            fontSize: 72,
-            lineHeight: 0.92,
-            color: FOREST,
+          fontFamily: "Lilita One",
+          fontSize: size,
+          lineHeight: 0.94,
+          color: FOREST,
             letterSpacing: "-0.03em",
+            width: 360,
           }}
         >
-          <div style={{ display: "flex" }}>Grow your</div>
-          <div style={{ display: "flex" }}>business.</div>
+          {title}
         </div>
-        <Domain />
+      <Domain />
+    </div>
+  );
+}
+
+function FlagshipCard({ mascotSrc }: { mascotSrc: string }) {
+  return (
+    <CardShell>
+      <CopyColumn title="Grow your business." size={72} />
+      <div style={{ position: "absolute", left: 408, top: 22, display: "flex", zIndex: 2 }}>
+        <Graphic kind="showcase" dual />
       </div>
-      <div style={{ display: "flex", flex: 1, position: "relative" }}>
-        <div style={{ position: "absolute", top: 22, right: 22, display: "flex" }}>
-          <PerformanceWindow width={236} />
-        </div>
-        <div style={{ position: "absolute", top: 22, right: 270, display: "flex" }}>
-          <AdsWindow width={214} />
-        </div>
-        <div
-          style={{
-            position: "absolute",
-            right: -18,
-            bottom: -28,
-            display: "flex",
-          }}
-        >
-          <MascotImage src={mascotSrc} mascot="group" size="hero" />
-        </div>
+      <div style={{ position: "absolute", right: -18, bottom: -22, display: "flex", zIndex: 3 }}>
+        <GroupMascot src={mascotSrc} />
       </div>
     </CardShell>
   );
@@ -729,65 +701,38 @@ function SplitCard({
   const mascot = card.mascot ?? "group";
   const graphic = card.graphic ?? "showcase";
   const size = titleSize(card.title);
+  const group = mascot === "group";
 
   return (
     <CardShell>
-      <div
-        style={{
-          display: "flex",
-          flexDirection: "column",
-          justifyContent: "space-between",
-          width: 430,
-          padding: "36px 16px 32px 40px",
-          zIndex: 2,
-        }}
-      >
-        <BrandLockup />
+      <CopyColumn title={card.title} size={size} />
+      {group ? (
+        <div style={{ position: "absolute", left: 408, top: 22, display: "flex", zIndex: 2 }}>
+          <Graphic kind={graphic} dual />
+        </div>
+      ) : (
         <div
           style={{
+            position: "absolute",
+            left: graphic === "phone" ? 470 : graphic === "mark" ? 500 : 408,
+            top: graphic === "phone" ? 48 : graphic === "mark" ? 90 : 28,
             display: "flex",
-            fontFamily: "Lilita One",
-            fontSize: size,
-            lineHeight: 0.96,
-            color: FOREST,
-            letterSpacing: "-0.03em",
-            maxWidth: 390,
+            zIndex: 2,
           }}
         >
-          {card.title}
+          <Graphic kind={graphic} />
         </div>
-        <Domain />
-      </div>
-      <div style={{ display: "flex", width: 770, position: "relative" }}>
-        {mascot === "group" ? (
-          <div style={{ position: "absolute", top: 22, right: 22, display: "flex" }}>
-            <Graphic kind={graphic} />
-          </div>
-        ) : (
-          <div
-            style={{
-              position: "absolute",
-              top: graphic === "mark" ? 48 : 28,
-              right: graphic === "phone" ? 318 : graphic === "mark" ? 340 : 328,
-              display: "flex",
-            }}
-          >
-            <Graphic kind={graphic} />
-          </div>
-        )}
-        {mascotSrc ? (
-          <div
-            style={{
-              position: "absolute",
-              right: mascot === "group" ? -8 : -6,
-              bottom: mascot === "group" ? -36 : -28,
-              display: "flex",
-            }}
-          >
-            <MascotImage src={mascotSrc} mascot={mascot} size={mascot === "group" ? "hero" : "giant"} />
-          </div>
-        ) : null}
-      </div>
+      )}
+      {group && mascotSrc ? (
+        <div style={{ position: "absolute", right: -18, bottom: -22, display: "flex", zIndex: 3 }}>
+          <GroupMascot src={mascotSrc} />
+        </div>
+      ) : null}
+      {!group && mascotSrc ? (
+        <div style={{ position: "absolute", right: -92, bottom: -4, display: "flex", zIndex: 3 }}>
+          <WaistMascot src={mascotSrc} mascot={mascot} />
+        </div>
+      ) : null}
     </CardShell>
   );
 }
