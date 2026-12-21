@@ -7,10 +7,8 @@ export const contentType = ogContentType;
 
 export default function Image() {
   return brandOgImage({
-    kicker: "Legal",
-    title: "Privacy Policy",
-    subtitle: "How we collect, use, and protect your information.",
-    showMark: true,
-    footer: "FullStack Studio Design",
+    title: "Privacy.",
+    mascot: "otter",
+    graphic: "mark",
   });
 }

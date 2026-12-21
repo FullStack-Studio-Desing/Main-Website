@@ -7,40 +7,41 @@ const PAPER = "#f2f5eb";
 const FOREST = "#09130b";
 const INK = "#122314";
 const NEON = "#68ef3f";
-const BODY = "#30322a";
-const MUTED = "#5c6456";
 const RULE = "#d9deca";
 const MINT = "#e7f9dd";
+const WHITE = "#ffffff";
 
 export type OgMascot = "fox" | "owl" | "otter" | "panda" | "group";
+export type OgGraphic =
+  | "performance"
+  | "ads"
+  | "browser"
+  | "phone"
+  | "chat"
+  | "pipeline"
+  | "funnel"
+  | "showcase"
+  | "mark";
 
 export type OgCard = {
-  kicker?: string;
   title: string;
-  subtitle?: string;
-  chips?: readonly string[];
   mascot?: OgMascot;
-  footer?: string;
-  /** Flagship homepage layout with the crew lineup. */
+  graphic?: OgGraphic;
   flagship?: boolean;
-  /** Keep titles full-width and park the mascot in the lower-right corner. */
-  mascotAlign?: "side" | "corner";
-  /** Large stack mark for quieter pages such as legal. */
-  showMark?: boolean;
 };
 
-const SERVICE_MASCOT: Record<string, OgMascot> = {
-  websites: "otter",
-  "app-development": "group",
-  marketing: "fox",
-  "sales-growth": "panda",
-  "ai-automation": "group",
-  "ai-employees": "group",
-  "custom-crm": "panda",
+const SERVICE_VISUAL: Record<string, { mascot: OgMascot; graphic: OgGraphic; title: string }> = {
+  websites: { mascot: "otter", graphic: "browser", title: "Websites that sell" },
+  "app-development": { mascot: "owl", graphic: "phone", title: "Native apps" },
+  marketing: { mascot: "fox", graphic: "ads", title: "Marketing that compounds" },
+  "sales-growth": { mascot: "panda", graphic: "funnel", title: "Sales growth" },
+  "ai-automation": { mascot: "otter", graphic: "chat", title: "AI automation" },
+  "ai-employees": { mascot: "owl", graphic: "chat", title: "AI employees" },
+  "custom-crm": { mascot: "panda", graphic: "pipeline", title: "Custom CRM" },
 };
 
-export function mascotForService(slug: string): OgMascot {
-  return SERVICE_MASCOT[slug] ?? "group";
+export function visualForService(slug: string) {
+  return SERVICE_VISUAL[slug] ?? { mascot: "group" as const, graphic: "showcase" as const, title: "Services" };
 }
 
 type LoadedAssets = {
@@ -70,29 +71,19 @@ function toDataUrl(buffer: ArrayBuffer, mime: string) {
 async function loadAssets(): Promise<LoadedAssets> {
   if (!assetsPromise) {
     assetsPromise = (async () => {
-      const [
-        lilita,
-        geistRegular,
-        geistMedium,
-        geistSemibold,
-        geistBold,
-        fox,
-        owl,
-        otter,
-        panda,
-        group,
-      ] = await Promise.all([
-        loadBinary("../assets/og/fonts/LilitaOne-Regular.ttf", "src/assets/og/fonts/LilitaOne-Regular.ttf"),
-        loadBinary("../assets/og/fonts/Geist-Regular.ttf", "src/assets/og/fonts/Geist-Regular.ttf"),
-        loadBinary("../assets/og/fonts/Geist-Medium.ttf", "src/assets/og/fonts/Geist-Medium.ttf"),
-        loadBinary("../assets/og/fonts/Geist-SemiBold.ttf", "src/assets/og/fonts/Geist-SemiBold.ttf"),
-        loadBinary("../assets/og/fonts/Geist-Bold.ttf", "src/assets/og/fonts/Geist-Bold.ttf"),
-        loadBinary("../assets/og/crew/fox.png", "src/assets/og/crew/fox.png"),
-        loadBinary("../assets/og/crew/owl.png", "src/assets/og/crew/owl.png"),
-        loadBinary("../assets/og/crew/otter.png", "src/assets/og/crew/otter.png"),
-        loadBinary("../assets/og/crew/panda.png", "src/assets/og/crew/panda.png"),
-        loadBinary("../assets/og/crew/crew-group.png", "src/assets/og/crew/crew-group.png"),
-      ]);
+      const [lilita, geistRegular, geistMedium, geistSemibold, geistBold, fox, owl, otter, panda, group] =
+        await Promise.all([
+          loadBinary("../assets/og/fonts/LilitaOne-Regular.ttf", "src/assets/og/fonts/LilitaOne-Regular.ttf"),
+          loadBinary("../assets/og/fonts/Geist-Regular.ttf", "src/assets/og/fonts/Geist-Regular.ttf"),
+          loadBinary("../assets/og/fonts/Geist-Medium.ttf", "src/assets/og/fonts/Geist-Medium.ttf"),
+          loadBinary("../assets/og/fonts/Geist-SemiBold.ttf", "src/assets/og/fonts/Geist-SemiBold.ttf"),
+          loadBinary("../assets/og/fonts/Geist-Bold.ttf", "src/assets/og/fonts/Geist-Bold.ttf"),
+          loadBinary("../assets/og/crew/fox.png", "src/assets/og/crew/fox.png"),
+          loadBinary("../assets/og/crew/owl.png", "src/assets/og/crew/owl.png"),
+          loadBinary("../assets/og/crew/otter.png", "src/assets/og/crew/otter.png"),
+          loadBinary("../assets/og/crew/panda.png", "src/assets/og/crew/panda.png"),
+          loadBinary("../assets/og/crew/crew-group.png", "src/assets/og/crew/crew-group.png"),
+        ]);
 
       return {
         fonts: [
@@ -115,15 +106,14 @@ async function loadAssets(): Promise<LoadedAssets> {
   return assetsPromise;
 }
 
-function titleSize(title: string, flagship: boolean) {
-  if (flagship) return 64;
-  if (title.length > 78) return 40;
-  if (title.length > 58) return 46;
-  if (title.length > 36) return 54;
-  return 60;
+function titleSize(title: string) {
+  if (title.length > 62) return 42;
+  if (title.length > 42) return 50;
+  if (title.length > 24) return 58;
+  return 68;
 }
 
-function LogoMark({ size = 52 }: { size?: number }) {
+function LogoMark({ size = 44 }: { size?: number }) {
   const icon = Math.round(size * 0.62);
   return (
     <div
@@ -138,12 +128,7 @@ function LogoMark({ size = 52 }: { size?: number }) {
       }}
     >
       <svg width={icon} height={icon} viewBox="0 0 32 32" fill="none">
-        <path
-          d="M16 3.5 26.5 9.5 16 15.5 5.5 9.5 16 3.5Z"
-          stroke={INK}
-          strokeWidth="2.4"
-          strokeLinejoin="round"
-        />
+        <path d="M16 3.5 26.5 9.5 16 15.5 5.5 9.5 16 3.5Z" stroke={INK} strokeWidth="2.4" strokeLinejoin="round" />
         <path
           d="M5.5 14.2 16 20.2 26.5 14.2"
           stroke={INK}
@@ -163,126 +148,481 @@ function LogoMark({ size = 52 }: { size?: number }) {
   );
 }
 
-function Chip({ label }: { label: string }) {
+function BrandLockup() {
+  return (
+    <div style={{ display: "flex", alignItems: "center" }}>
+      <LogoMark />
+      <div
+        style={{
+          display: "flex",
+          marginLeft: 12,
+          fontFamily: "Geist",
+          fontSize: 24,
+          fontWeight: 700,
+          color: INK,
+          letterSpacing: "-0.03em",
+        }}
+      >
+        FullStack Studio.
+      </div>
+    </div>
+  );
+}
+
+function Domain() {
+  return (
+    <div style={{ display: "flex", fontFamily: "Geist", fontSize: 18, fontWeight: 600, color: INK }}>
+      fullstackstudiodesign.com
+    </div>
+  );
+}
+
+function TrafficLights() {
+  return (
+    <div style={{ display: "flex", alignItems: "center" }}>
+      <div style={{ width: 10, height: 10, borderRadius: 10, background: "#ff5f57", display: "flex", marginRight: 6 }} />
+      <div style={{ width: 10, height: 10, borderRadius: 10, background: "#febc2e", display: "flex", marginRight: 6 }} />
+      <div style={{ width: 10, height: 10, borderRadius: 10, background: "#28c840", display: "flex" }} />
+    </div>
+  );
+}
+
+function WindowChrome({ label, live }: { label: string; live?: string }) {
   return (
     <div
       style={{
         display: "flex",
         alignItems: "center",
-        background: "#ffffff",
+        justifyContent: "space-between",
+        padding: "10px 14px",
+        background: "#f7f8f3",
+        borderBottom: `1px solid ${RULE}`,
+      }}
+    >
+      <TrafficLights />
+      <div style={{ display: "flex", fontFamily: "Geist", fontSize: 13, fontWeight: 600, color: "#5c6456" }}>{label}</div>
+      <div style={{ display: "flex", fontFamily: "Geist", fontSize: 12, fontWeight: 700, color: "#2f7a1d" }}>
+        {live ?? ""}
+      </div>
+    </div>
+  );
+}
+
+function ScoreRing({ value, label }: { value: string; label: string }) {
+  return (
+    <div style={{ display: "flex", flexDirection: "column", alignItems: "center", marginRight: 16 }}>
+      <div
+        style={{
+          width: 72,
+          height: 72,
+          borderRadius: 72,
+          border: `7px solid ${NEON}`,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          fontFamily: "Geist",
+          fontSize: 24,
+          fontWeight: 700,
+          color: INK,
+          background: WHITE,
+        }}
+      >
+        {value}
+      </div>
+      <div style={{ display: "flex", marginTop: 6, fontFamily: "Geist", fontSize: 13, fontWeight: 600, color: INK }}>
+        {label}
+      </div>
+    </div>
+  );
+}
+
+function PerformanceWindow({ width = 360 }: { width?: number }) {
+  return (
+    <div
+      style={{
+        display: "flex",
+        flexDirection: "column",
+        width,
+        background: WHITE,
+        borderRadius: 20,
         border: `1px solid ${RULE}`,
-        borderRadius: 999,
-        padding: "8px 14px",
-        color: INK,
-        fontFamily: "Geist",
-        fontSize: 18,
-        fontWeight: 600,
+        overflow: "hidden",
+      }}
+    >
+      <WindowChrome label="yourbusiness.com" live="LIVE" />
+      <div style={{ display: "flex", padding: "16px 16px 6px" }}>
+        <ScoreRing value="99" label="Performance" />
+        <ScoreRing value="100" label="SEO" />
+      </div>
+      <div style={{ display: "flex", flexDirection: "column", padding: "0 16px 14px" }}>
+        <div style={{ display: "flex", fontFamily: "Geist", fontSize: 13, fontWeight: 700, color: INK, marginBottom: 6 }}>
+          Conversions & Traffic
+        </div>
+        <svg width={width - 36} height="54" viewBox="0 0 280 54" fill="none">
+          <path d="M4 44 C 48 42, 78 30, 112 26 S 180 14, 220 10 S 258 6, 276 4" stroke={NEON} strokeWidth="5" />
+          <circle cx="276" cy="4" r="5" fill={NEON} />
+        </svg>
+      </div>
+    </div>
+  );
+}
+
+function AdsWindow({ width = 300 }: { width?: number }) {
+  return (
+    <div
+      style={{
+        display: "flex",
+        flexDirection: "column",
+        width,
+        background: WHITE,
+        borderRadius: 20,
+        border: `1px solid ${RULE}`,
+        overflow: "hidden",
+      }}
+    >
+      <WindowChrome label="Ads Manager" live="SCALING" />
+      <div style={{ display: "flex", padding: "16px 16px 18px" }}>
+        <div style={{ display: "flex", flexDirection: "column", marginRight: 22 }}>
+          <div style={{ display: "flex", fontFamily: "Geist", fontSize: 12, fontWeight: 600, color: "#5c6456" }}>ROAS</div>
+          <div style={{ display: "flex", fontFamily: "Lilita One", fontSize: 36, color: INK }}>4.8×</div>
+        </div>
+        <div style={{ display: "flex", flexDirection: "column" }}>
+          <div style={{ display: "flex", fontFamily: "Geist", fontSize: 12, fontWeight: 600, color: "#5c6456" }}>
+            Cost / Lead
+          </div>
+          <div style={{ display: "flex", fontFamily: "Lilita One", fontSize: 36, color: INK }}>-42%</div>
+        </div>
+      </div>
+      <div style={{ display: "flex", flexDirection: "column", padding: "0 16px 16px" }}>
+        <Bar label="Meta Ads" value="6.2×" width="86%" />
+        <Bar label="Google Search" value="4.4×" width="68%" />
+      </div>
+    </div>
+  );
+}
+
+function Bar({ label, value, width }: { label: string; value: string; width: string }) {
+  return (
+    <div style={{ display: "flex", flexDirection: "column", marginBottom: 10 }}>
+      <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 4 }}>
+        <div style={{ display: "flex", fontFamily: "Geist", fontSize: 13, fontWeight: 600, color: INK }}>{label}</div>
+        <div style={{ display: "flex", fontFamily: "Geist", fontSize: 13, fontWeight: 700, color: INK }}>{value}</div>
+      </div>
+      <div style={{ display: "flex", width: "100%", height: 10, borderRadius: 10, background: MINT }}>
+        <div style={{ display: "flex", width, height: 10, borderRadius: 10, background: NEON }} />
+      </div>
+    </div>
+  );
+}
+
+function BrowserWindow() {
+  return (
+    <div
+      style={{
+        display: "flex",
+        flexDirection: "column",
+        width: 340,
+        background: WHITE,
+        borderRadius: 22,
+        border: `1px solid ${RULE}`,
+        overflow: "hidden",
+      }}
+    >
+      <WindowChrome label="yourbusiness.com" live="LIVE" />
+      <div style={{ display: "flex", flexDirection: "column", padding: 18 }}>
+        <div style={{ display: "flex", fontFamily: "Lilita One", fontSize: 28, color: FOREST, lineHeight: 1 }}>
+          Book more jobs.
+        </div>
+        <div
+          style={{
+            display: "flex",
+            marginTop: 12,
+            width: 148,
+            height: 36,
+            borderRadius: 999,
+            background: INK,
+            color: PAPER,
+            alignItems: "center",
+            justifyContent: "center",
+            fontFamily: "Geist",
+            fontSize: 14,
+            fontWeight: 700,
+          }}
+        >
+          Get a quote
+        </div>
+        <div style={{ display: "flex", marginTop: 16 }}>
+          <ScoreRing value="99" label="Speed" />
+          <ScoreRing value="4.9" label="Rating" />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function PhoneMockup() {
+  return (
+    <div
+      style={{
+        display: "flex",
+        width: 230,
+        height: 430,
+        borderRadius: 36,
+        background: INK,
+        padding: 12,
       }}
     >
       <div
         style={{
-          width: 8,
-          height: 8,
-          borderRadius: 8,
-          background: NEON,
-          marginRight: 8,
           display: "flex",
+          flexDirection: "column",
+          width: "100%",
+          height: "100%",
+          borderRadius: 26,
+          background: PAPER,
+          padding: 16,
         }}
-      />
+      >
+        <div style={{ display: "flex", width: 72, height: 8, borderRadius: 8, background: INK, alignSelf: "center" }} />
+        <div style={{ display: "flex", marginTop: 22, fontFamily: "Lilita One", fontSize: 26, color: FOREST }}>
+          Your app
+        </div>
+        <div
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            marginTop: 16,
+            borderRadius: 16,
+            background: WHITE,
+            border: `1px solid ${RULE}`,
+            padding: 12,
+          }}
+        >
+          <div style={{ display: "flex", fontFamily: "Geist", fontSize: 12, fontWeight: 600, color: "#5c6456" }}>
+            New bookings
+          </div>
+          <div style={{ display: "flex", fontFamily: "Lilita One", fontSize: 32, color: INK, lineHeight: 1 }}>18</div>
+        </div>
+        <div
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            marginTop: 12,
+            borderRadius: 16,
+            background: MINT,
+            padding: 12,
+          }}
+        >
+          <div style={{ display: "flex", fontFamily: "Geist", fontSize: 12, fontWeight: 700, color: INK }}>
+            Today
+          </div>
+          <div style={{ display: "flex", marginTop: 6, fontFamily: "Geist", fontSize: 13, fontWeight: 600, color: INK }}>
+            9:30 Roof inspection
+          </div>
+          <div style={{ display: "flex", marginTop: 4, fontFamily: "Geist", fontSize: 13, fontWeight: 600, color: INK }}>
+            11:00 Quote follow-up
+          </div>
+        </div>
+        <div
+          style={{
+            display: "flex",
+            marginTop: 18,
+            height: 40,
+            borderRadius: 999,
+            background: NEON,
+            alignItems: "center",
+            justifyContent: "center",
+            fontFamily: "Geist",
+            fontSize: 14,
+            fontWeight: 700,
+            color: INK,
+          }}
+        >
+          Open
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function ChatWindow() {
+  return (
+    <div
+      style={{
+        display: "flex",
+        flexDirection: "column",
+        width: 300,
+        background: WHITE,
+        borderRadius: 22,
+        border: `1px solid ${RULE}`,
+        overflow: "hidden",
+      }}
+    >
+      <WindowChrome label="AI teammate" live="ONLINE" />
+      <div style={{ display: "flex", flexDirection: "column", padding: 16 }}>
+        <Bubble text="New lead just came in." mine={false} />
+        <Bubble text="Qualified and booked." mine />
+        <Bubble text="Follow-up sent in 12s." mine={false} />
+      </div>
+    </div>
+  );
+}
+
+function Bubble({ text, mine }: { text: string; mine?: boolean }) {
+  return (
+    <div
+      style={{
+        display: "flex",
+        alignSelf: mine ? "flex-end" : "flex-start",
+        background: mine ? INK : MINT,
+        color: mine ? PAPER : INK,
+        borderRadius: 16,
+        padding: "10px 14px",
+        marginBottom: 10,
+        fontFamily: "Geist",
+        fontSize: 15,
+        fontWeight: 600,
+      }}
+    >
+      {text}
+    </div>
+  );
+}
+
+function PipelineBoard() {
+  return (
+    <div style={{ display: "flex", width: 390 }}>
+      <PipelineCol title="New" cards={["Roofing Co", "Dental"]} />
+      <PipelineCol title="Booked" cards={["Law firm"]} accent />
+      <PipelineCol title="Won" cards={["HVAC"]} />
+    </div>
+  );
+}
+
+function PipelineCol({ title, cards, accent }: { title: string; cards: string[]; accent?: boolean }) {
+  return (
+    <div
+      style={{
+        display: "flex",
+        flexDirection: "column",
+        width: 120,
+        marginRight: 10,
+        background: WHITE,
+        borderRadius: 16,
+        border: `1px solid ${RULE}`,
+        padding: 10,
+      }}
+    >
+      <div style={{ display: "flex", fontFamily: "Geist", fontSize: 13, fontWeight: 700, color: INK, marginBottom: 8 }}>
+        {title}
+      </div>
+      {cards.map((card) => (
+        <div
+          key={card}
+          style={{
+            display: "flex",
+            background: accent ? MINT : PAPER,
+            borderRadius: 10,
+            padding: "10px 8px",
+            marginBottom: 8,
+            fontFamily: "Geist",
+            fontSize: 13,
+            fontWeight: 600,
+            color: INK,
+          }}
+        >
+          {card}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function FunnelCard() {
+  return (
+    <div
+      style={{
+        display: "flex",
+        flexDirection: "column",
+        width: 320,
+        background: WHITE,
+        borderRadius: 22,
+        border: `1px solid ${RULE}`,
+        padding: 18,
+      }}
+    >
+      <div style={{ display: "flex", fontFamily: "Geist", fontSize: 13, fontWeight: 700, color: "#5c6456" }}>
+        Booked calls
+      </div>
+      <div style={{ display: "flex", fontFamily: "Lilita One", fontSize: 52, color: INK, lineHeight: 1 }}>42</div>
+      <div style={{ display: "flex", marginTop: 14 }}>
+        <FunnelStep label="Visit" width={280} />
+      </div>
+      <div style={{ display: "flex", marginTop: 8 }}>
+        <FunnelStep label="Lead" width={210} />
+      </div>
+      <div style={{ display: "flex", marginTop: 8 }}>
+        <FunnelStep label="Call" width={140} />
+      </div>
+    </div>
+  );
+}
+
+function FunnelStep({ label, width }: { label: string; width: number }) {
+  return (
+    <div
+      style={{
+        display: "flex",
+        width,
+        height: 34,
+        borderRadius: 10,
+        background: NEON,
+        alignItems: "center",
+        paddingLeft: 12,
+        fontFamily: "Geist",
+        fontSize: 14,
+        fontWeight: 700,
+        color: INK,
+      }}
+    >
       {label}
     </div>
   );
 }
 
-function Header() {
+function Graphic({ kind }: { kind: OgGraphic }) {
+  if (kind === "performance") return <PerformanceWindow width={320} />;
+  if (kind === "ads") return <AdsWindow width={300} />;
+  if (kind === "browser") return <BrowserWindow />;
+  if (kind === "phone") return <PhoneMockup />;
+  if (kind === "chat") return <ChatWindow />;
+  if (kind === "pipeline") return <PipelineBoard />;
+  if (kind === "funnel") return <FunnelCard />;
+  if (kind === "mark") return <LogoMark size={240} />;
   return (
-    <div
-      style={{
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "space-between",
-        width: "100%",
-      }}
-    >
-      <div style={{ display: "flex", alignItems: "center" }}>
-        <LogoMark />
-        <div
-          style={{
-            display: "flex",
-            marginLeft: 14,
-            fontFamily: "Geist",
-            fontSize: 26,
-            fontWeight: 700,
-            color: INK,
-            letterSpacing: "-0.03em",
-          }}
-        >
-          FullStack Studio.
-        </div>
+    <div style={{ display: "flex" }}>
+      <div style={{ display: "flex", marginRight: 12 }}>
+        <AdsWindow width={230} />
       </div>
-      <div
-        style={{
-          display: "flex",
-          fontFamily: "Geist",
-          fontSize: 16,
-          fontWeight: 600,
-          letterSpacing: "0.16em",
-          color: "#3e7a28",
-        }}
-      >
-        CREATE. CODE. CONNECT.
-      </div>
+      <PerformanceWindow width={250} />
     </div>
   );
 }
 
-function Footer({ text }: { text: string }) {
+function MascotImage({ src, mascot, size }: { src: string; mascot: OgMascot; size: "hero" | "giant" | "blog" }) {
+  if (mascot === "group") {
+    const width = size === "hero" ? 780 : size === "blog" ? 620 : 560;
+    const height = Math.round(width * (445 / 1225));
+    return (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img src={src} width={width} height={height} alt="" />
+    );
+  }
+  const height = size === "hero" ? 560 : size === "blog" ? 540 : 520;
+  const width = Math.round(height * 0.58);
   return (
-    <div
-      style={{
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "space-between",
-        width: "100%",
-      }}
-    >
-      <div
-        style={{
-          display: "flex",
-          alignItems: "center",
-          background: INK,
-          color: PAPER,
-          borderRadius: 999,
-          padding: "10px 18px",
-          fontFamily: "Geist",
-          fontSize: 18,
-          fontWeight: 600,
-        }}
-      >
-        <div
-          style={{
-            width: 8,
-            height: 8,
-            borderRadius: 8,
-            background: NEON,
-            marginRight: 10,
-            display: "flex",
-          }}
-        />
-        {text}
-      </div>
-      <div
-        style={{
-          display: "flex",
-          fontFamily: "Geist",
-          fontSize: 20,
-          fontWeight: 600,
-          color: INK,
-        }}
-      >
-        fullstackstudiodesign.com
-      </div>
-    </div>
+    // eslint-disable-next-line @next/next/no-img-element
+    <img src={src} width={width} height={height} alt="" />
   );
 }
 
@@ -293,20 +633,32 @@ function CardShell({ children }: { children: React.ReactNode }) {
         width: "100%",
         height: "100%",
         display: "flex",
-        flexDirection: "column",
         background: PAPER,
-        padding: "40px 48px 36px",
         position: "relative",
+        overflow: "hidden",
       }}
     >
       <div
         style={{
           position: "absolute",
-          top: 0,
-          left: 0,
-          right: 0,
-          height: 10,
-          background: NEON,
+          right: -80,
+          top: -120,
+          width: 520,
+          height: 520,
+          borderRadius: 520,
+          background: "rgba(104, 239, 63, 0.22)",
+          display: "flex",
+        }}
+      />
+      <div
+        style={{
+          position: "absolute",
+          left: -140,
+          bottom: -180,
+          width: 420,
+          height: 420,
+          borderRadius: 420,
+          background: "rgba(18, 35, 20, 0.06)",
           display: "flex",
         }}
       />
@@ -315,211 +667,126 @@ function CardShell({ children }: { children: React.ReactNode }) {
   );
 }
 
-function FlagshipCard({ card, mascotSrc }: { card: OgCard; mascotSrc: string }) {
+function FlagshipCard({ mascotSrc }: { mascotSrc: string }) {
   return (
     <CardShell>
-      <Header />
       <div
         style={{
           display: "flex",
-          flex: 1,
-          marginTop: 28,
-          alignItems: "stretch",
+          flexDirection: "column",
+          justifyContent: "space-between",
+          width: 430,
+          padding: "36px 12px 32px 40px",
+          zIndex: 2,
         }}
       >
+        <BrandLockup />
         <div
           style={{
             display: "flex",
             flexDirection: "column",
-            justifyContent: "center",
-            width: 640,
-            paddingRight: 20,
+            fontFamily: "Lilita One",
+            fontSize: 72,
+            lineHeight: 0.92,
+            color: FOREST,
+            letterSpacing: "-0.03em",
           }}
         >
-          <div
-            style={{
-              display: "flex",
-              flexDirection: "column",
-              fontFamily: "Lilita One",
-              fontSize: 64,
-              lineHeight: 0.96,
-              color: FOREST,
-              letterSpacing: "-0.02em",
-            }}
-          >
-            <div style={{ display: "flex" }}>Grow your business.</div>
-            <div style={{ display: "flex" }}>We&apos;ll handle the tech.</div>
-          </div>
-          <div
-            style={{
-              display: "flex",
-              marginTop: 18,
-              fontFamily: "Geist",
-              fontSize: 22,
-              lineHeight: 1.35,
-              color: BODY,
-              maxWidth: 560,
-            }}
-          >
-            {card.subtitle ??
-              "Websites, mobile apps, SEO, ads and AI automations for US small businesses. One team, one monthly plan."}
-          </div>
-          <div style={{ display: "flex", flexWrap: "wrap", gap: 10, marginTop: 22 }}>
-            {(card.chips ?? ["Websites", "Mobile Apps", "SEO & Ads", "Automations"]).map((chip) => (
-              <Chip key={chip} label={chip} />
-            ))}
-          </div>
+          <div style={{ display: "flex" }}>Grow your</div>
+          <div style={{ display: "flex" }}>business.</div>
+        </div>
+        <Domain />
+      </div>
+      <div style={{ display: "flex", flex: 1, position: "relative" }}>
+        <div style={{ position: "absolute", top: 22, right: 22, display: "flex" }}>
+          <PerformanceWindow width={236} />
+        </div>
+        <div style={{ position: "absolute", top: 22, right: 270, display: "flex" }}>
+          <AdsWindow width={214} />
         </div>
         <div
           style={{
+            position: "absolute",
+            right: -18,
+            bottom: -28,
             display: "flex",
-            flex: 1,
-            alignItems: "flex-end",
-            justifyContent: "center",
           }}
         >
-          {/* Satori/ImageResponse requires a raw img element. */}
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={mascotSrc} width={548} height={199} alt="" />
+          <MascotImage src={mascotSrc} mascot="group" size="hero" />
         </div>
-      </div>
-      <div style={{ display: "flex", marginTop: 18 }}>
-        <Footer text={card.footer ?? "One Team · Flat Monthly Plan"} />
       </div>
     </CardShell>
   );
 }
 
-function PageCard({ card, mascotSrc }: { card: OgCard; mascotSrc?: string }) {
-  const size = titleSize(card.title, false);
-  const cornerMascot = card.mascotAlign === "corner" && Boolean(mascotSrc);
-  const showSideMascot = Boolean(mascotSrc) && !cornerMascot;
-  const showMark = Boolean(card.showMark) && !showSideMascot && !cornerMascot;
-  const textWidth = showSideMascot || showMark ? 760 : 1100;
+function SplitCard({
+  card,
+  mascotSrc,
+}: {
+  card: OgCard;
+  mascotSrc?: string;
+}) {
+  const mascot = card.mascot ?? "group";
+  const graphic = card.graphic ?? "showcase";
+  const size = titleSize(card.title);
 
   return (
     <CardShell>
-      <Header />
       <div
         style={{
           display: "flex",
-          flex: 1,
-          marginTop: 26,
-          alignItems: "center",
+          flexDirection: "column",
+          justifyContent: "space-between",
+          width: 430,
+          padding: "36px 16px 32px 40px",
+          zIndex: 2,
         }}
       >
+        <BrandLockup />
         <div
           style={{
             display: "flex",
-            flexDirection: "column",
-            justifyContent: "center",
-            width: textWidth,
-            paddingRight: showSideMascot || showMark ? 18 : 0,
+            fontFamily: "Lilita One",
+            fontSize: size,
+            lineHeight: 0.96,
+            color: FOREST,
+            letterSpacing: "-0.03em",
+            maxWidth: 390,
           }}
         >
-          {card.kicker ? (
-            <div
-              style={{
-                display: "flex",
-                alignSelf: "flex-start",
-                background: MINT,
-                color: INK,
-                borderRadius: 999,
-                padding: "7px 14px",
-                fontFamily: "Geist",
-                fontSize: 16,
-                fontWeight: 700,
-                letterSpacing: "0.08em",
-                textTransform: "uppercase",
-                marginBottom: 16,
-              }}
-            >
-              {card.kicker}
-            </div>
-          ) : null}
-          <div
-            style={{
-              display: "flex",
-              fontFamily: "Lilita One",
-              fontSize: size,
-              lineHeight: 1.02,
-              color: FOREST,
-              letterSpacing: "-0.02em",
-              maxWidth: cornerMascot ? 860 : textWidth,
-            }}
-          >
-            {card.title}
-          </div>
-          {card.subtitle ? (
-            <div
-              style={{
-                display: "flex",
-                marginTop: 16,
-                fontFamily: "Geist",
-                fontSize: 24,
-                lineHeight: 1.35,
-                color: MUTED,
-                maxWidth: showSideMascot || showMark ? 700 : cornerMascot ? 860 : 980,
-              }}
-            >
-              {card.subtitle}
-            </div>
-          ) : null}
-          {card.chips && card.chips.length > 0 ? (
-            <div style={{ display: "flex", flexWrap: "wrap", gap: 10, marginTop: 22 }}>
-              {card.chips.map((chip) => (
-                <Chip key={chip} label={chip} />
-              ))}
-            </div>
-          ) : null}
+          {card.title}
         </div>
-        {showSideMascot ? (
-          <div
-            style={{
-              display: "flex",
-              flex: 1,
-              alignItems: "flex-end",
-              justifyContent: "center",
-              height: "100%",
-            }}
-          >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={mascotSrc}
-              width={card.mascot === "group" ? 420 : 268}
-              height={card.mascot === "group" ? 153 : 386}
-              alt=""
-            />
-          </div>
-        ) : null}
-        {showMark ? (
-          <div
-            style={{
-              display: "flex",
-              flex: 1,
-              alignItems: "center",
-              justifyContent: "center",
-            }}
-          >
-            <LogoMark size={168} />
-          </div>
-        ) : null}
+        <Domain />
       </div>
-      {cornerMascot ? (
-        <div
-          style={{
-            position: "absolute",
-            right: 48,
-            bottom: 92,
-            display: "flex",
-          }}
-        >
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={mascotSrc} width={168} height={242} alt="" />
-        </div>
-      ) : null}
-      <div style={{ display: "flex", marginTop: 16 }}>
-        <Footer text={card.footer ?? "One Team · Flat Monthly Plan"} />
+      <div style={{ display: "flex", width: 770, position: "relative" }}>
+        {mascot === "group" ? (
+          <div style={{ position: "absolute", top: 22, right: 22, display: "flex" }}>
+            <Graphic kind={graphic} />
+          </div>
+        ) : (
+          <div
+            style={{
+              position: "absolute",
+              top: graphic === "mark" ? 48 : 28,
+              right: graphic === "phone" ? 318 : graphic === "mark" ? 340 : 328,
+              display: "flex",
+            }}
+          >
+            <Graphic kind={graphic} />
+          </div>
+        )}
+        {mascotSrc ? (
+          <div
+            style={{
+              position: "absolute",
+              right: mascot === "group" ? -8 : -6,
+              bottom: mascot === "group" ? -36 : -28,
+              display: "flex",
+            }}
+          >
+            <MascotImage src={mascotSrc} mascot={mascot} size={mascot === "group" ? "hero" : "giant"} />
+          </div>
+        ) : null}
       </div>
     </CardShell>
   );
@@ -532,17 +799,7 @@ export async function brandOgImage(card: OgCard) {
   const mascotSrc = mascot ? assets.mascots[mascot] : undefined;
 
   return new ImageResponse(
-    card.flagship ? (
-      <FlagshipCard card={card} mascotSrc={assets.mascots.group} />
-    ) : (
-      <PageCard card={card} mascotSrc={mascotSrc} />
-    ),
+    card.flagship ? <FlagshipCard mascotSrc={assets.mascots.group} /> : <SplitCard card={card} mascotSrc={mascotSrc} />,
     { ...ogSize, fonts: assets.fonts },
   );
-}
-
-export function clipOgText(text: string, max = 118) {
-  const trimmed = text.trim();
-  if (trimmed.length <= max) return trimmed;
-  return `${trimmed.slice(0, max - 1).trimEnd()}…`;
 }
