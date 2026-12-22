@@ -47,15 +47,13 @@
     "resend": "^6.38.1",
     "server-only": "^0.0.1",
     "sonner": "^2.0.8",
-    "tailwind-merge": "^3.7.0",
-    "three": "^0.180.0"
+    "tailwind-merge": "^3.7.0"
   },
   "devDependencies": {
     "@types/node": "^22",
     "@types/nodemailer": "^7.0.9",
     "@types/react": "^19",
     "@types/react-dom": "^19",
-    "@types/three": "^0.180.0",
     "autoprefixer": "^10.4.20",
     "eslint": "^9",
     "eslint-config-next": "^15.0.0",
