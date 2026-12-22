@@ -11,6 +11,8 @@ const GAP_MS = 320;
 type Props = {
   phrases: readonly string[];
   className?: string;
+  /** Called with the phrase's index as it starts typing. */
+  onPhrase?: (index: number) => void;
 };
 
 /**
@@ -19,7 +21,7 @@ type Props = {
  * while the headline is off screen. Screen readers get the first phrase once
  * instead of a live announcement every few seconds.
  */
-export function HeroTypewriter({ phrases, className }: Props) {
+export function HeroTypewriter({ phrases, className, onPhrase }: Props) {
   const reduce = useReducedMotion();
   const ref = useRef<HTMLSpanElement>(null);
   const inView = useInView(ref);
@@ -35,6 +37,10 @@ export function HeroTypewriter({ phrases, className }: Props) {
   // Same markup with and without reduced motion so hydration always matches;
   // reduced motion just never starts the loop and hides the caret.
   const visible = reduce ? list[0] : phrase.slice(0, chars);
+
+  useEffect(() => {
+    onPhrase?.(index % list.length);
+  }, [index, list.length, onPhrase]);
 
   useEffect(() => {
     if (reduce || !inView) return;
