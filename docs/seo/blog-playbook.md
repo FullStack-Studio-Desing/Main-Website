@@ -53,8 +53,8 @@ night and go live the same night (Diego, 2026-12-20): start by merging `origin/m
 - [x] how much should a small business spend on marketing: how-much-should-a-small-business-spend-on-marketing
 - [x] why your website is not getting leads: why-your-website-is-not-getting-leads
 - [x] how long does SEO take to work: how-long-does-seo-take-to-work
-- [ ] Facebook ads cost for small business
-- [ ] Google Business Profile optimization guide
+- [x] Facebook ads cost for small business: facebook-ads-cost-for-small-business
+- [x] Google Business Profile optimization guide: google-business-profile-optimization-guide
 - [ ] landing page vs homepage for ads
 - [ ] speed to lead: why responding in 5 minutes wins more sales
 - [ ] custom CRM vs HubSpot for small business
