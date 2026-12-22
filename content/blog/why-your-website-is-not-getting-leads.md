@@ -125,4 +125,4 @@ Not always. Speed fixes, a clearer headline, a sticky call button, a shorter for
 
 Changes to messaging, forms and follow-up can show results within weeks, because they convert the visitors you already have. Growing organic traffic takes longer. See [how long SEO takes to work](/blog/how-long-does-seo-take-to-work) for a realistic timeline.
 
-Ready for a site that brings in calls? See our [website design services](/services/websites), compare [monthly plans](/#pricing), or [contact us](/contact) for a free audit.
+Ready for a site that brings in calls? See our [website design services](/services/websites), compare [monthly plans](/pricing), or [contact us](/contact) for a free audit.

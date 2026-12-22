@@ -18,7 +18,14 @@ import { DUR, EASE_OUT, reveal } from "@/lib/motion";
  * JPG background melts away on forest). From md the two sit side by side;
  * on phones the arch closes the card under the buttons.
  */
-export function Closing({ mascot = "panda" }: { mascot?: CrewId } = {}) {
+export function Closing({
+  mascot = "panda",
+  secondary = { label: closing.secondaryCta, href: closing.secondaryHref },
+}: {
+  mascot?: CrewId;
+  /** Override where "See pricing" would point at the page it sits on. */
+  secondary?: { label: string; href: string };
+} = {}) {
   const reduce = useReducedMotion();
 
   return (
@@ -87,7 +94,7 @@ export function Closing({ mascot = "panda" }: { mascot?: CrewId } = {}) {
               <CtaPair
                 tone="dark"
                 primary={{ label: closing.cta, href: "/contact" }}
-                secondary={{ label: closing.secondaryCta, href: closing.secondaryHref }}
+                secondary={secondary}
                 stack
                 delay={0.12}
                 className="mt-8 lg:mt-10"

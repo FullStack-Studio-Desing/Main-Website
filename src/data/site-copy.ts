@@ -11,8 +11,8 @@ export const brand = {
 export const navLinks = [
   { href: "/", label: "Home" },
   { href: "/services", label: "Services" },
-  { href: "/#pricing", label: "Pricing" },
-  { href: "/#faq", label: "FAQ" },
+  { href: "/pricing", label: "Pricing" },
+  { href: "/faq", label: "FAQ" },
   { href: "/blog", label: "Blog" },
   { href: "/contact", label: "Contact" },
 ] as const;
@@ -968,7 +968,7 @@ export const closing = {
   line: "One call, then a clear plan.",
   cta: "Book a call",
   secondaryCta: "See pricing",
-  secondaryHref: "/#pricing",
+  secondaryHref: "/pricing",
 } as const;
 
 export const contact = {
@@ -998,16 +998,17 @@ export const footer = {
     {
       label: "Plans",
       links: [
-        { href: "/#pricing", label: "Starter" },
-        { href: "/#pricing", label: "Growth" },
-        { href: "/#pricing", label: "Scale" },
+        { href: "/pricing#starter", label: "Starter" },
+        { href: "/pricing#growth", label: "Growth" },
+        { href: "/pricing#scale", label: "Scale" },
       ],
     },
     {
       label: "Company",
       links: [
         { href: "/services", label: "All services" },
-        { href: "/#faq", label: "FAQ" },
+        { href: "/pricing", label: "Pricing" },
+        { href: "/faq", label: "FAQ" },
         { href: "/blog", label: "Blog" },
         { href: "/contact", label: "Contact" },
       ],

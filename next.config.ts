@@ -26,8 +26,7 @@ const nextConfig: NextConfig = {
     const www = { type: "host" as const, value: "www.fullstackstudiodesign.com" };
     // Routes removed in the 2026 redesign; keep old indexed URLs alive.
     return [
-      { source: "/packages", destination: "/#pricing", permanent: true },
-      { source: "/faq", destination: "/", permanent: true },
+      { source: "/packages", destination: "/pricing", permanent: true },
       { source: "/service", destination: "/services", permanent: true },
       { source: "/privacy", destination: "/privacy-policy", permanent: true },
       { source: "/terms", destination: "/terms-and-conditions", permanent: true },

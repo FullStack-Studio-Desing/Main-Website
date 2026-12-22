@@ -37,7 +37,7 @@ night and go live the same night (Diego, 2026-12-20): start by merging `origin/m
 - 1,300 to 2,000 words. Lead with a direct answer (featured-snippet style) in the first section.
 - At least one table or list of real numbers. Cite current sources with outbound links. Search the
   web for fresh data; never invent statistics or client results. Label illustrative examples.
-- 2 to 4 internal links to `/services/...`, `/#pricing` or `/contact`, plus links to related posts.
+- 2 to 4 internal links to `/services/...`, `/pricing` or `/contact`, plus links to related posts.
 - Title under 65 characters where possible; description 140 to 160 characters.
 - Plain, confident, helpful writing. No filler. US English.
 - Do not repeat a primary keyword already covered (check `content/blog/`).

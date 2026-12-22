@@ -78,8 +78,10 @@ function FaqColumn({
   );
 }
 
-export function FAQ() {
+/** `page`: the section opens /faq, so it carries the h1 and clears the header. */
+export function FAQ({ page = false }: { page?: boolean } = {}) {
   const reduce = useReducedMotion();
+  const Heading = page ? "h1" : "h2";
   const mid = Math.ceil(faq.length / 2);
   const left = faq.slice(0, mid);
   const right = faq.slice(mid);
@@ -87,7 +89,7 @@ export function FAQ() {
   return (
     <section
       id="faq"
-      className="scroll-mt-24 bg-white py-24 lg:py-32"
+      className={`scroll-mt-24 bg-white ${page ? "pb-24 pt-32 lg:pb-32 lg:pt-44" : "py-24 lg:py-32"}`}
       aria-labelledby="faq-heading"
     >
       <div className="relative mx-auto max-w-[1536px] px-6 sm:px-10">
@@ -103,13 +105,13 @@ export function FAQ() {
             />
           </div>
         </div>
-        <h2
+        <Heading
           id="faq-heading"
           className="text-balance text-center font-display text-[36px] uppercase leading-[0.95] tracking-[-0.0143em] text-ink sm:text-[48px] lg:text-[56px] lg:leading-[48px]"
         >
           Questions we hear{" "}
           <span className="text-leaf">before the call</span>
-        </h2>
+        </Heading>
         <p className="mx-auto mt-6 max-w-[520px] text-center text-lg font-medium leading-snug text-ink sm:text-xl">
           Timing, plans, spend, and what to bring.
         </p>

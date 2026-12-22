@@ -108,7 +108,7 @@ Ad spend is what you pay Meta. A working campaign needs a few other things:
 - **A landing page.** Sending paid clicks to a busy homepage wastes a good share of them. If visitors arrive and leave, read [why your website is not getting leads](/blog/why-your-website-is-not-getting-leads).
 - **Tracking.** You need the Meta Pixel, the Conversions API and a way to tie each lead to a sale.
 - **Follow-up.** Social leads go cold quickly, so someone or something has to reply within minutes.
-- **Management.** You pay with your own time or with an agency fee. Our [Growth plan](/#pricing) is $1,500 a month and includes Google and Meta ads management, landing pages with conversion tracking and a full SEO program. Ad spend is paid separately to the platforms.
+- **Management.** You pay with your own time or with an agency fee. Our [Growth plan](/pricing) is $1,500 a month and includes Google and Meta ads management, landing pages with conversion tracking and a full SEO program. Ad spend is paid separately to the platforms.
 
 ## Seven ways to lower your Facebook ads cost
 

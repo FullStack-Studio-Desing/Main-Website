@@ -99,7 +99,7 @@ Example: a roofing company with an average job of $9,000 and a 30% close rate on
 
 ## How we price websites at FullStack Studio Design
 
-We design and build [conversion-focused websites](/services/websites) in-house, then keep improving them every month. Instead of a large one-time invoice followed by silence, our plans start at $999 a month and include website updates, maintenance, SEO, and a weekly report showing what moved. You can see what each plan includes on our [pricing section](/#pricing).
+We design and build [conversion-focused websites](/services/websites) in-house, then keep improving them every month. Instead of a large one-time invoice followed by silence, our plans start at $999 a month and include website updates, maintenance, SEO, and a weekly report showing what moved. You can see what each plan includes on our [pricing section](/pricing).
 
 :::cta
 Not sure what your website should cost? Send us your current site and we will tell you what is costing you leads, free.
