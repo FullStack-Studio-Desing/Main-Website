@@ -56,10 +56,11 @@ export function ProjectPackages() {
                 </ul>
                 <div className="mt-7 flex flex-wrap items-center justify-between gap-4 border-t border-rule pt-5">
                   <p>
-                    <span className="block font-display text-[32px] leading-none">{item.price ?? copy.quoteLabel}</span>
-                    <span className="mt-1.5 block text-base text-body">
-                      {item.price ? copy.priceNote : copy.quoteNote}
+                    <span className="flex items-baseline gap-2">
+                      <span className="text-lg font-medium text-body">{copy.pricePrefix}</span>
+                      <span className="font-display text-[44px] leading-none tracking-[-0.01em]">{item.price}</span>
                     </span>
+                    <span className="mt-1.5 block text-base text-body">{copy.priceNote}</span>
                   </p>
                   <Link
                     href="/contact"

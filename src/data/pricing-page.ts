@@ -27,8 +27,8 @@ export type ProjectPackage = {
   name: string;
   line: string;
   art: ProjectArt;
-  /** Leave null until the studio sets a price: the card then offers a fixed quote. */
-  price: string | null;
+  /** Starting price in USD. The final quote depends on scope. */
+  price: string;
   includes: readonly string[];
 };
 
@@ -36,9 +36,8 @@ export const projectsSection = {
   headline: "Built once.",
   emphasis: "Paid once.",
   intro: "Pick what you need built. We agree the scope and the price before we start.",
-  quoteLabel: "Fixed quote",
-  quoteNote: "after a short call",
-  priceNote: "one-time",
+  pricePrefix: "From",
+  priceNote: "one-time payment",
   cta: "Get a quote",
 } as const;
 
@@ -48,7 +47,7 @@ export const projectPackages: readonly ProjectPackage[] = [
     name: "Landing page",
     line: "One focused page for an offer, an ad campaign, or a launch.",
     art: "landing",
-    price: null,
+    price: "$1,200",
     includes: ["One custom page", "Copy written with you", "Lead form or booking link", "Conversion tracking"],
   },
   {
@@ -56,7 +55,7 @@ export const projectPackages: readonly ProjectPackage[] = [
     name: "Business website",
     line: "A full site for your services, designed from scratch.",
     art: "site",
-    price: null,
+    price: "$4,500",
     includes: ["Custom design, every page", "Mobile-first build", "SEO foundations", "Analytics and tracking"],
   },
   {
@@ -64,7 +63,7 @@ export const projectPackages: readonly ProjectPackage[] = [
     name: "Online store",
     line: "A shop that makes buying easy, on any screen.",
     art: "store",
-    price: null,
+    price: "$6,500",
     includes: ["Custom storefront design", "Product and category pages", "Checkout and payments", "Sales tracking"],
   },
   {
@@ -72,7 +71,7 @@ export const projectPackages: readonly ProjectPackage[] = [
     name: "Mobile app",
     line: "An iPhone and Android app built around one job your customers need done.",
     art: "app",
-    price: null,
+    price: "$15,000",
     includes: ["iOS and Android", "Product design", "Connected to your systems", "App Store and Play submission"],
   },
 ];
