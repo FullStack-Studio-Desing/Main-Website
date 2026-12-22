@@ -83,7 +83,7 @@ If you are starting from zero, do not spread $1,500 across five platforms. Conce
 
 ## How we run ads for small businesses
 
-At FullStack Studio Design we manage Google and Meta ads as one system together with your website and SEO, so search brings compounding organic leads and paid campaigns fill the gaps. Our [marketing and SEO service](/services/marketing) and the [Growth plan](/#pricing) include Google and Meta ads management, landing pages, conversion tracking, and a weekly report on what actually moved. If you need more booked calls from the leads you already get, our [sales growth service](/services/sales-growth) covers follow-up.
+At FullStack Studio Design we manage Google and Meta ads as one system together with your website and SEO, so search brings compounding organic leads and paid campaigns fill the gaps. Our [marketing and SEO service](/services/marketing) and the [Growth plan](/pricing) include Google and Meta ads management, landing pages, conversion tracking, and a weekly report on what actually moved. If you need more booked calls from the leads you already get, our [sales growth service](/services/sales-growth) covers follow-up.
 
 :::cta
 Spending on ads and not sure it is working? We will audit your Google and Meta accounts and show you where the money leaks, free.

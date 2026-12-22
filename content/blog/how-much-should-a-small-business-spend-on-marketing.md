@@ -109,4 +109,4 @@ Yes. Treat the build as a one-time foundation cost and hosting, updates and impr
 
 Track cost per lead, cost per customer and revenue by channel every month. If a channel brings customers for less than a third of their lifetime profit, it is usually worth scaling.
 
-Want help putting your budget to work? See our [marketing and SEO services](/services/marketing), compare [monthly plans](/#pricing), or [contact us](/contact) for a free review.
+Want help putting your budget to work? See our [marketing and SEO services](/services/marketing), compare [monthly plans](/pricing), or [contact us](/contact) for a free review.

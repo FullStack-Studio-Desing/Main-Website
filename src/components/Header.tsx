@@ -178,33 +178,33 @@ export function Header() {
               />
             </button>
 
-            {servicesOpen && (
-              <div
-                role="menu"
-                className="absolute left-0 top-full z-50 mt-3 w-[280px] rounded-shell bg-forest p-2 shadow-form-lift ring-1 ring-white/10"
+            {/* Always in the HTML, hidden until opened, so crawlers find these links. */}
+            <div
+              role="menu"
+              hidden={!servicesOpen}
+              className="absolute left-0 top-full z-50 mt-3 w-[280px] rounded-shell bg-forest p-2 shadow-form-lift ring-1 ring-white/10"
+            >
+              <Link
+                href="/services"
+                role="menuitem"
+                onClick={closeAll}
+                className="block rounded-panel px-4 py-2.5 text-sm font-medium text-sage transition-colors duration-200 hover:bg-white/10 hover:text-white"
               >
+                All services
+              </Link>
+              <div className="my-1 h-px bg-white/10" />
+              {services.map((service) => (
                 <Link
-                  href="/services"
+                  key={service.slug}
+                  href={`/services/${service.slug}`}
                   role="menuitem"
                   onClick={closeAll}
-                  className="block rounded-panel px-4 py-2.5 text-sm font-medium text-sage transition-colors duration-200 hover:bg-white/10 hover:text-white"
+                  className="block rounded-panel px-4 py-2.5 text-base font-medium text-white/90 transition-colors duration-200 hover:bg-white/10 hover:text-neon"
                 >
-                  All services
+                  {service.shortLabel}
                 </Link>
-                <div className="my-1 h-px bg-white/10" />
-                {services.map((service) => (
-                  <Link
-                    key={service.slug}
-                    href={`/services/${service.slug}`}
-                    role="menuitem"
-                    onClick={closeAll}
-                    className="block rounded-panel px-4 py-2.5 text-base font-medium text-white/90 transition-colors duration-200 hover:bg-white/10 hover:text-neon"
-                  >
-                    {service.shortLabel}
-                  </Link>
-                ))}
-              </div>
-            )}
+              ))}
+            </div>
           </div>
 
           {secondaryLinks.map((link) => (

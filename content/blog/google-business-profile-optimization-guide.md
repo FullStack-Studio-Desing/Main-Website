@@ -168,4 +168,4 @@ Aim for at least 20 to start, because 47% of US consumers will not use a busines
 
 Yes. Service-area businesses such as plumbers and cleaners can hide their address and list the areas they serve. You still need a real base location, because PO boxes are not accepted.
 
-If you would rather hand this off, local SEO is included in every [monthly plan](/#pricing), and our [marketing and SEO team](/services/marketing) can take it from here.
+If you would rather hand this off, local SEO is included in every [monthly plan](/pricing), and our [marketing and SEO team](/services/marketing) can take it from here.

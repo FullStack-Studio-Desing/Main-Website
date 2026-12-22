@@ -73,7 +73,7 @@ function HeroCopy({
         entrance="enter"
         delay={0.16}
         primary={{ label: "Book a call", href: "/contact" }}
-        secondary={{ label: "See pricing", href: "/#pricing" }}
+        secondary={{ label: "See pricing", href: "/pricing" }}
         className={cn(
           "mt-7 sm:mt-8 sm:justify-center lg:landscape:mt-9",
           split && "lg:landscape:justify-start",

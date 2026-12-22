@@ -102,4 +102,4 @@ Fluctuations are normal, especially after changes to your site and during Google
 
 For most local businesses, yes. Organic traffic keeps bringing leads without paying for each click, and rankings compound over time. Many businesses run ads for quick leads while SEO builds the long-term pipeline.
 
-Ready to start the clock? See our [marketing and SEO services](/services/marketing), compare [monthly plans](/#pricing), or [contact us](/contact) for a free audit.
+Ready to start the clock? See our [marketing and SEO services](/services/marketing), compare [monthly plans](/pricing), or [contact us](/contact) for a free audit.

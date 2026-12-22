@@ -94,7 +94,7 @@ That is why many businesses pair SEO with paid search while rankings grow. Ads b
 
 ## How we price SEO
 
-FullStack Studio Design publishes its prices. Our [Starter plan](/#pricing) is $999 a month and includes on-page and local SEO, website care and a weekly performance report. The Growth plan, at $1,500 a month, adds a full SEO program plus Google and Meta ads management, landing pages and conversion tracking. Learn more about our [marketing and SEO service](/services/marketing), or [contact us](/contact) for a recommendation for your market.
+FullStack Studio Design publishes its prices. Our [Starter plan](/pricing) is $999 a month and includes on-page and local SEO, website care and a weekly performance report. The Growth plan, at $1,500 a month, adds a full SEO program plus Google and Meta ads management, landing pages and conversion tracking. Learn more about our [marketing and SEO service](/services/marketing), or [contact us](/contact) for a recommendation for your market.
 
 :::cta
 Want to know what SEO should cost for your business? We will review your site and your top competitors and tell you what it would take to outrank them, free.

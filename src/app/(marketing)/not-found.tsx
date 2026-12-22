@@ -12,8 +12,8 @@ import { StickerBurst, StickerPill } from "@/components/graphics/BrandStickers";
 
 /** Popular destinations beyond the two CTAs (home and services). */
 const popular = [
-  { label: "Pricing", href: "/#pricing", icon: Tag },
-  { label: "FAQ", href: "/#faq", icon: Question },
+  { label: "Pricing", href: "/pricing", icon: Tag },
+  { label: "FAQ", href: "/faq", icon: Question },
   { label: "Contact", href: "/contact", icon: ChatCircleDots },
 ] as const;
 

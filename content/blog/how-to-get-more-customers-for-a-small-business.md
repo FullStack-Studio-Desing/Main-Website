@@ -96,7 +96,7 @@ Measure three numbers every week: new leads, how fast you replied, and how many 
 
 ## How we help small businesses get more customers
 
-FullStack Studio Design builds the whole loop: websites that convert, local SEO and ads that bring buyers, and CRM and automation that answer every lead fast. Our [pricing plans](/#pricing) start with SEO and website care, and the Growth plan adds ads management, landing pages and conversion tracking. If you are not sure where your biggest leak is, [talk to us](/contact).
+FullStack Studio Design builds the whole loop: websites that convert, local SEO and ads that bring buyers, and CRM and automation that answer every lead fast. Our [pricing plans](/pricing) start with SEO and website care, and the Growth plan adds ads management, landing pages and conversion tracking. If you are not sure where your biggest leak is, [talk to us](/contact).
 
 :::cta
 Not sure where you are losing customers? We will review your Google listing, website and lead follow-up and show you the three fixes that matter most, free.
