@@ -100,6 +100,16 @@ export function Pricing() {
             );
           })}
         </div>
+
+        <p className="mt-12 text-center text-lg font-medium text-body">
+          Just need a website or an app?{" "}
+          <Link
+            href="/pricing#projects"
+            className="whitespace-nowrap rounded font-semibold text-ink underline decoration-neon decoration-2 underline-offset-[6px] outline-none hover:decoration-ink focus-visible:ring-4 focus-visible:ring-neon"
+          >
+            See one-time projects
+          </Link>
+        </p>
       </div>
     </section>
   );

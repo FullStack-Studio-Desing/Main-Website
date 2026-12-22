@@ -12,7 +12,7 @@ export const servicesHero = {
   emphasis: "One crew.",
   sub: "Build, grow and automate your business with one team and one monthly plan.",
   primary: { label: "Book a call", href: "/contact" },
-  secondary: { label: "See pricing", href: "/#pricing" },
+  secondary: { label: "See pricing", href: "/pricing" },
 } as const;
 
 /**
@@ -36,7 +36,7 @@ export const servicesGrid = {
     headline: "Stack them.",
     emphasis: "One plan.",
     line: "Mix any services on one monthly plan.",
-    cta: { label: "See pricing", href: "/#pricing" },
+    cta: { label: "See pricing", href: "/pricing" },
   },
 } as const;
 
@@ -68,7 +68,7 @@ export const servicesClosing = {
   emphasis: "start?",
   line: "Book a call and we will tell you which service pays off first.",
   primary: { label: "Book a call", href: "/contact" },
-  secondary: { label: "See pricing", href: "/#pricing" },
+  secondary: { label: "See pricing", href: "/pricing" },
 } as const;
 
 /** Icon keys for channel chips; mapped to Phosphor in ServiceChips. */

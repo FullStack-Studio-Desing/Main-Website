@@ -1,0 +1,41 @@
+{
+  "slug": "how-much-should-a-small-business-spend-on-marketing",
+  "images": [
+    {
+      "file": "overview.webp",
+      "kind": "hero",
+      "kicker": "Small business marketing budget, 2026",
+      "title": "How much should you spend on *marketing*?",
+      "chips": [
+        { "value": "7.8%", "label": "of revenue, Gartner average" },
+        { "value": "5%", "label": "of revenue, CMO Survey median" },
+        { "value": "26%", "label": "of small businesses plan $0" }
+      ]
+    },
+    {
+      "file": "benchmarks.webp",
+      "kind": "bars",
+      "kicker": "Marketing budget as a share of revenue",
+      "title": "Most companies spend *5% to 9%*",
+      "gap": 30,
+      "rows": [
+        { "label": "CMO Survey average", "bars": [{ "value": 9.0, "text": "9.0%" }] },
+        { "label": "Gartner average", "bars": [{ "value": 7.8, "text": "7.8%" }] },
+        { "label": "CMO Survey median", "bars": [{ "value": 5, "text": "5%" }] }
+      ],
+      "source": "Sources: The CMO Survey 2026, Gartner CMO Spend Survey 2026"
+    },
+    {
+      "file": "budget-steps.webp",
+      "kind": "steps",
+      "kicker": "Set your budget in four steps",
+      "title": "Work back from a *customer's* value",
+      "steps": [
+        { "label": "Step 1", "value": "Value", "size": 62, "note": "Gross profit from a typical customer over their lifetime" },
+        { "label": "Step 2", "value": "Limit", "size": 62, "note": "Set the most you will pay to win one customer" },
+        { "label": "Step 3", "value": "Goal", "size": 62, "note": "New customers needed each month to hit your target" },
+        { "label": "Step 4", "value": "Budget", "size": 62, "note": "Goal times limit, checked against 5% to 10% of revenue" }
+      ]
+    }
+  ]
+}

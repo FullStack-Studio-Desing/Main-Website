@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { brand, faq, plans, services, type Service } from "@/data/site-copy";
 import { servicePages } from "@/data/service-pages";
+import { getAllPosts } from "@/lib/blog";
 
 /**
  * Canonical production origin. Titles, canonicals, the sitemap, and structured
@@ -28,6 +29,7 @@ export function absoluteUrl(path: string): string {
 
 export type IndexableRoute = {
   path: string;
+  lastModified?: string;
   changeFrequency: "weekly" | "monthly" | "yearly";
   priority: number;
 };
@@ -42,6 +44,17 @@ export function indexableRoutes(): IndexableRoute[] {
         path: `/services/${service.slug}`,
         changeFrequency: "monthly",
         priority: 0.8,
+      }),
+    ),
+    { path: "/pricing", changeFrequency: "monthly", priority: 0.9 },
+    { path: "/faq", changeFrequency: "monthly", priority: 0.7 },
+    { path: "/blog", changeFrequency: "weekly", priority: 0.8 },
+    ...getAllPosts().map(
+      (post): IndexableRoute => ({
+        path: `/blog/${post.slug}`,
+        lastModified: post.updated ?? post.date,
+        changeFrequency: "monthly",
+        priority: 0.7,
       }),
     ),
     { path: "/contact", changeFrequency: "monthly", priority: 0.7 },
@@ -144,7 +157,7 @@ export function organizationGraph() {
           "@type": "Offer",
           name: `${plan.name} plan`,
           description: plan.tagline,
-          url: `${SITE_URL}/#pricing`,
+          url: `${SITE_URL}/pricing`,
           price: usdAmount(plan.price),
           priceCurrency: "USD",
           priceSpecification: {
@@ -165,6 +178,8 @@ export function organizationGraph() {
         "@id": WEBSITE_ID,
         url: SITE_URL,
         name: SITE_NAME,
+        // Fallbacks, in order, for the site name Google shows above results.
+        alternateName: [brand.shortName, new URL(SITE_URL).hostname],
         description: HOME_DESCRIPTION,
         inLanguage: "en-US",
         publisher: { "@id": ORG_ID },
@@ -198,14 +213,23 @@ export function homeStructuredData() {
         about: { "@id": ORG_ID },
         inLanguage: "en-US",
       },
-      {
-        "@type": "FAQPage",
-        "@id": `${SITE_URL}/#faq`,
-        url: `${SITE_URL}/#faq`,
-        isPartOf: { "@id": WEBSITE_ID },
-        mainEntity: faqEntities(faq),
-      },
     ],
+  };
+}
+
+export function faqStructuredData(description: string) {
+  const url = absoluteUrl("/faq");
+  return {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "@id": `${url}#webpage`,
+    url,
+    name: `FAQ | ${SITE_NAME}`,
+    description,
+    isPartOf: { "@id": WEBSITE_ID },
+    about: { "@id": ORG_ID },
+    inLanguage: "en-US",
+    mainEntity: faqEntities(faq),
   };
 }
 

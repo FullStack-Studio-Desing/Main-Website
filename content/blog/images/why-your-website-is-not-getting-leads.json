@@ -1,0 +1,126 @@
+{
+  "slug": "why-your-website-is-not-getting-leads",
+  "images": [
+    {
+      "file": "overview.webp",
+      "kind": "hero",
+      "kicker": "Website lead generation, 2026",
+      "title": "Why your website is not getting *leads*",
+      "chips": [
+        {
+          "value": "5.13%",
+          "label": "average website conversion rate"
+        },
+        {
+          "value": "53%",
+          "label": "of mobile visits lost past 3 seconds"
+        },
+        {
+          "value": "97%",
+          "label": "of consumers read local reviews"
+        }
+      ]
+    },
+    {
+      "file": "conversion-rates.webp",
+      "kind": "bars",
+      "kicker": "Average website conversion rate by industry",
+      "title": "How many visitors *should* become leads",
+      "gap": 26,
+      "rows": [
+        {
+          "label": "Legal",
+          "bars": [
+            {
+              "value": 7.9,
+              "text": "7.9%"
+            }
+          ]
+        },
+        {
+          "label": "Professional services",
+          "bars": [
+            {
+              "value": 6.1,
+              "text": "6.1%"
+            }
+          ]
+        },
+        {
+          "label": "All 13 industries",
+          "bars": [
+            {
+              "value": 5.13,
+              "text": "5.13%"
+            }
+          ]
+        },
+        {
+          "label": "Construction and engineering",
+          "bars": [
+            {
+              "value": 4.9,
+              "text": "4.9%"
+            }
+          ]
+        },
+        {
+          "label": "Real estate",
+          "bars": [
+            {
+              "value": 2.8,
+              "text": "2.8%"
+            }
+          ]
+        },
+        {
+          "label": "Health and social care",
+          "bars": [
+            {
+              "value": 2.3,
+              "text": "2.3%"
+            }
+          ]
+        }
+      ],
+      "source": "Source: Ruler Analytics, Conversion Rate Benchmarks, Nov 2026"
+    },
+    {
+      "file": "lead-response.webp",
+      "kind": "bars",
+      "kicker": "How fast businesses answer web form leads",
+      "title": "Many leads never get a *reply*",
+      "gap": 34,
+      "rows": [
+        {
+          "label": "Replied within 5 minutes (2021)",
+          "bars": [
+            {
+              "value": 13,
+              "text": "13%"
+            }
+          ]
+        },
+        {
+          "label": "Replied within 5 minutes (2025)",
+          "bars": [
+            {
+              "value": 25,
+              "text": "25%"
+            }
+          ]
+        },
+        {
+          "label": "Never replied (2025)",
+          "bars": [
+            {
+              "value": 26,
+              "text": "26%"
+            }
+          ]
+        }
+      ],
+      "source": "Source: Hennessey Digital lead form study, 1,333 US law firms"
+    }
+  ]
+}

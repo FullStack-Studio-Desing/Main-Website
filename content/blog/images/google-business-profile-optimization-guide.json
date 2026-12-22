@@ -1,0 +1,59 @@
+{
+  "slug": "google-business-profile-optimization-guide",
+  "images": [
+    {
+      "file": "overview.webp",
+      "kind": "hero",
+      "kicker": "Local search guide, 2026",
+      "title": "Optimize your *Google Business Profile*",
+      "titleSize": 76,
+      "chips": [
+        { "value": "9", "label": "extra categories allowed" },
+        { "value": "750", "label": "characters to describe you" },
+        { "value": "74%", "label": "want reviews under 3 months old" },
+        { "value": "47%", "label": "skip you with under 20 reviews" }
+      ]
+    },
+    {
+      "file": "ranking-factors.webp",
+      "kind": "bars",
+      "kicker": "Google Maps ranking factors, expert score",
+      "title": "The ranking factors *you can control*",
+      "gap": 34,
+      "rows": [
+        { "label": "Primary category", "bars": [{ "value": 227 }] },
+        { "label": "Open at time of search", "bars": [{ "value": 189 }] },
+        { "label": "High star rating", "bars": [{ "value": 181 }] },
+        { "label": "Additional categories", "bars": [{ "value": 173 }] },
+        { "label": "Reviews with text", "bars": [{ "value": 170 }] }
+      ],
+      "source": "Source: Whitespark Local Search Ranking Factors, 2026"
+    },
+    {
+      "file": "review-expectations.webp",
+      "kind": "bars",
+      "kicker": "Share of US consumers",
+      "title": "Customers expect *better, newer* reviews",
+      "legend": ["2025", "2026"],
+      "gap": 44,
+      "rows": [
+        { "label": "Only use 4.5+ stars", "bars": [{ "value": 17, "text": "17%" }, { "value": 31, "text": "31%" }] },
+        { "label": "Only use 4+ stars", "bars": [{ "value": 55, "text": "55%" }, { "value": 68, "text": "68%" }] },
+        { "label": "Want reviews from the last 2 weeks", "bars": [{ "value": 20, "text": "20%" }, { "value": 32, "text": "32%" }] }
+      ],
+      "source": "Source: BrightLocal Local Consumer Review Survey, 2026"
+    },
+    {
+      "file": "thirty-day-plan.webp",
+      "kind": "steps",
+      "kicker": "30-day plan",
+      "title": "One focused task *a week*",
+      "steps": [
+        { "label": "Week 1", "value": "Fix", "size": 62, "note": "Verify, then correct name, categories, hours and map pin" },
+        { "label": "Week 2", "value": "Fill", "size": 62, "note": "Description, services, attributes and 10+ real photos" },
+        { "label": "Week 3", "value": "Ask", "size": 62, "note": "Request reviews from 20 happy customers, reply to all" },
+        { "label": "Week 4", "value": "Measure", "size": 62, "note": "Start posting, then track calls, directions and clicks" }
+      ]
+    }
+  ]
+}

@@ -11,8 +11,9 @@ export const brand = {
 export const navLinks = [
   { href: "/", label: "Home" },
   { href: "/services", label: "Services" },
-  { href: "/#pricing", label: "Pricing" },
-  { href: "/#faq", label: "FAQ" },
+  { href: "/pricing", label: "Pricing" },
+  { href: "/faq", label: "FAQ" },
+  { href: "/blog", label: "Blog" },
   { href: "/contact", label: "Contact" },
 ] as const;
 
@@ -1037,6 +1038,10 @@ export const faq = [
     a: "Yes. Most clients come in with an existing site. We keep what converts, fix what leaks, and rebuild only when the foundation is holding growth back. You will know which path we recommend before you spend.",
   },
   {
+    q: "Can I pay once for a website or app instead?",
+    a: "Yes. We also build websites and apps as one-time projects. You get a fixed quote before any work starts, and you can move to a monthly plan after launch if you want us to keep improving it.",
+  },
+  {
     q: "Can we start on Starter and upgrade later?",
     a: "Yes. Most clients begin where the gaps are loudest and move up when the foundation is working and they want more channels or automation.",
   },
@@ -1061,7 +1066,7 @@ export const closing = {
   line: "One call, then a clear plan.",
   cta: "Book a call",
   secondaryCta: "See pricing",
-  secondaryHref: "/#pricing",
+  secondaryHref: "/pricing",
 } as const;
 
 export const contact = {
@@ -1091,9 +1096,10 @@ export const footer = {
     {
       label: "Plans",
       links: [
-        { href: "/#pricing", label: "Starter" },
-        { href: "/#pricing", label: "Growth" },
-        { href: "/#pricing", label: "Scale" },
+        { href: "/pricing#starter", label: "Starter" },
+        { href: "/pricing#growth", label: "Growth" },
+        { href: "/pricing#scale", label: "Scale" },
+        { href: "/pricing#projects", label: "One-time projects" },
       ],
     },
     {
@@ -1101,7 +1107,9 @@ export const footer = {
       links: [
         { href: "/services", label: "All services" },
         { href: "/#interactive-websites", label: "Interactive sites" },
-        { href: "/#faq", label: "FAQ" },
+        { href: "/pricing", label: "Pricing" },
+        { href: "/faq", label: "FAQ" },
+        { href: "/blog", label: "Blog" },
         { href: "/contact", label: "Contact" },
       ],
     },

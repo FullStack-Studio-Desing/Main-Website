@@ -1,0 +1,61 @@
+{
+  "slug": "facebook-ads-cost-for-small-business",
+  "images": [
+    {
+      "file": "overview.webp",
+      "kind": "hero",
+      "kicker": "US medians, 2026",
+      "title": "What do *Facebook ads* cost a small business?",
+      "chips": [
+        { "value": "$0.60", "label": "per click, traffic campaigns" },
+        { "value": "$1.80", "label": "per click, lead campaigns" },
+        { "value": "$27.39", "label": "per lead" },
+        { "value": "$23.74", "label": "per 1,000 impressions" }
+      ]
+    },
+    {
+      "file": "cost-per-lead-by-industry.webp",
+      "kind": "bars",
+      "kicker": "Facebook lead campaigns, US medians, 2026",
+      "title": "Your industry sets the *price of a lead*",
+      "gap": 22,
+      "rows": [
+        { "label": "Career and employment", "bars": [{ "value": 12.3, "text": "$12.30" }] },
+        { "label": "Real estate", "bars": [{ "value": 13.74, "text": "$13.74" }] },
+        { "label": "Arts and entertainment", "bars": [{ "value": 14.59, "text": "$14.59" }] },
+        { "label": "All industries", "bars": [{ "value": 27.39, "text": "$27.39" }] },
+        { "label": "Home improvement", "bars": [{ "value": 42.95, "text": "$42.95" }] },
+        { "label": "Beauty, personal care", "bars": [{ "value": 50.91, "text": "$50.91" }] },
+        { "label": "Dentists", "bars": [{ "value": 61.56, "text": "$61.56" }] }
+      ],
+      "source": "Source: WordStream by LocalIQ, 2026"
+    },
+    {
+      "file": "cpm-by-month.webp",
+      "kind": "bars",
+      "kicker": "Median US cost per 1,000 impressions, 2026",
+      "title": "The same ad costs *58% more* in November",
+      "gap": 34,
+      "rows": [
+        { "label": "January", "bars": [{ "value": 19.0, "text": "$19.00" }] },
+        { "label": "April", "bars": [{ "value": 22.3, "text": "$22.30" }] },
+        { "label": "July", "bars": [{ "value": 24.7, "text": "$24.70" }] },
+        { "label": "October", "bars": [{ "value": 25.43, "text": "$25.43" }] },
+        { "label": "November", "bars": [{ "value": 29.98, "text": "$29.98" }] }
+      ],
+      "source": "Source: Superads, US Facebook CPM, selected months"
+    },
+    {
+      "file": "budget-steps.webp",
+      "kind": "steps",
+      "kicker": "Illustrative example",
+      "title": "Set your *ad budget* from profit",
+      "steps": [
+        { "label": "Profit", "value": "$600", "note": "Gross profit from one new customer" },
+        { "label": "Break-even", "value": "$90", "note": "Per lead, if you close 15% of your leads" },
+        { "label": "Target", "value": "$30", "note": "Per lead, a third of break-even" },
+        { "label": "Budget", "value": "$1,500", "note": "A month buys 50 leads and 7 to 8 customers" }
+      ]
+    }
+  ]
+}

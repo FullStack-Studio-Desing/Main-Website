@@ -17,6 +17,7 @@ import { brand, contact, hero } from "@/data/site-copy";
 import { btnInverse } from "@/components/buttons";
 import { GoogleSchedulingButton } from "@/components/GoogleSchedulingButton";
 import { mediaUrl } from "@/lib/media";
+import { trackLead } from "@/lib/analytics";
 
 type Status = "idle" | "sending" | "sent" | "error";
 type Step = "name" | "email" | "phone" | "note" | "done";
@@ -381,6 +382,7 @@ export function HeroLeadCard() {
         }),
       });
       if (!res.ok) throw new Error("Request failed");
+      trackLead("hero_chat");
       setStatus("sent");
       setTyping(true);
       window.setTimeout(() => {
