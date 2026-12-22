@@ -1,14 +1,15 @@
 import { JsonLd } from "@/components/seo/JsonLd";
-import { ClientApp } from "@/components/sections/ClientApp";
 import { Closing } from "@/components/sections/Closing";
-import { Pricing } from "@/components/sections/Pricing";
-import { Proof } from "@/components/sections/Proof";
+import { PlanCompare } from "@/components/sections/pricing-page/PlanCompare";
+import { PricingFit } from "@/components/sections/pricing-page/PricingFit";
+import { PricingHero } from "@/components/sections/pricing-page/PricingHero";
+import { ProjectPackages } from "@/components/sections/pricing-page/ProjectPackages";
 import { plans } from "@/data/site-copy";
 import { pageMetadata, SITE_NAME, webPageStructuredData } from "@/lib/seo";
 
-const description = `Flat monthly plans for websites, SEO, ads, and automation: ${plans
+const description = `Flat monthly plans: ${plans
   .map((plan) => `${plan.name} ${plan.price}`)
-  .join(", ")} a month. No hourly billing, no surprise invoices.`;
+  .join(", ")} a month. Or pay once for a landing page, website, online store, or mobile app.`;
 
 export const metadata = pageMetadata({
   title: "Pricing",
@@ -26,9 +27,10 @@ export default function PricingPage() {
           description,
         })}
       />
-      <Pricing page />
-      <ClientApp />
-      <Proof />
+      <PricingHero />
+      <PlanCompare />
+      <ProjectPackages />
+      <PricingFit />
       <Closing secondary={{ label: "Read the FAQ", href: "/faq" }} />
     </main>
   );

@@ -1,7 +1,6 @@
 import { JsonLd } from "@/components/seo/JsonLd";
 import { Closing } from "@/components/sections/Closing";
-import { FAQ } from "@/components/sections/FAQ";
-import { ServiceFaqs } from "@/components/sections/ServiceFaqs";
+import { FaqExplorer } from "@/components/sections/FaqExplorer";
 import { faqStructuredData, pageMetadata } from "@/lib/seo";
 
 const description =
@@ -17,9 +16,8 @@ export default function FaqPage() {
   return (
     <main>
       <JsonLd data={faqStructuredData(description)} />
-      <FAQ page />
-      <ServiceFaqs />
-      <Closing mascot="owl" />
+      <FaqExplorer />
+      <Closing />
     </main>
   );
 }

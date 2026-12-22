@@ -7,25 +7,23 @@ import { plans } from "@/data/site-copy";
 import { btnPrimary, btnInverse } from "@/components/buttons";
 import { reveal, STAGGER } from "@/lib/motion";
 
-/** `page`: the section opens /pricing, so it carries the h1 and clears the header. */
-export function Pricing({ page = false }: { page?: boolean } = {}) {
+export function Pricing() {
   const reduce = useReducedMotion();
-  const Heading = page ? "h1" : "h2";
 
   return (
     <section
       id="pricing"
-      className={`scroll-mt-24 bg-white ${page ? "pb-24 pt-32 lg:pb-32 lg:pt-44" : "py-24 lg:py-32"}`}
+      className="scroll-mt-24 bg-white py-24 lg:py-32"
       aria-labelledby="pricing-heading"
     >
       <div className="mx-auto max-w-[1536px] px-6 sm:px-10">
         <motion.div {...reveal(reduce)} className="mx-auto max-w-[800px] text-center">
-          <Heading
+          <h2
             id="pricing-heading"
             className="text-balance font-display text-[36px] uppercase leading-[0.95] tracking-[-0.0143em] text-ink sm:text-[48px] lg:text-[56px] lg:leading-[48px]"
           >
             Flat monthly <span className="text-leaf">pricing</span>
-          </Heading>
+          </h2>
           <p className="mx-auto mt-6 max-w-[640px] text-lg font-medium leading-snug text-ink sm:text-xl">
             No hourly billing, no surprise invoices. Upgrade any time.
           </p>
@@ -37,9 +35,8 @@ export function Pricing({ page = false }: { page?: boolean } = {}) {
             return (
               <motion.div
                 key={plan.name}
-                id={page ? plan.id : undefined}
                 {...reveal(reduce, i * STAGGER * 2, { y: 24, amount: 0.3 })}
-                className={`relative flex scroll-mt-28 flex-col rounded-shell p-8 lg:p-10 ${
+                className={`relative flex flex-col rounded-shell p-8 lg:p-10 ${
                   dark
                     ? "bg-moss text-white shadow-cinematic-glow lg:min-h-[640px] lg:py-16 lg:scale-[1.03]"
                     : "bg-paper text-ink"
@@ -103,6 +100,16 @@ export function Pricing({ page = false }: { page?: boolean } = {}) {
             );
           })}
         </div>
+
+        <p className="mt-12 text-center text-lg font-medium text-body">
+          Just need a website or an app?{" "}
+          <Link
+            href="/pricing#projects"
+            className="whitespace-nowrap rounded font-semibold text-ink underline decoration-neon decoration-2 underline-offset-[6px] outline-none hover:decoration-ink focus-visible:ring-4 focus-visible:ring-neon"
+          >
+            See one-time projects
+          </Link>
+        </p>
       </div>
     </section>
   );
