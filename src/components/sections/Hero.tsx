@@ -10,16 +10,13 @@ import { GridTexture } from "@/components/brand/GridTexture";
 import { HeroTypewriter } from "@/components/HeroTypewriter";
 import { TechMarquee } from "@/components/graphics/TechMarquee";
 import { enter } from "@/lib/motion";
-import { crewGroup } from "@/data/crew";
 
-/** Served from /public so the clip is available before it is mirrored to R2. */
-const HERO_VIDEO = crewGroup.video;
-const HERO_POSTER = crewGroup.poster;
-/** White shape of the crew (the area it covers in every frame), same framing as the clip. */
-const HERO_BACKING = "/brand/hero-crew-backing.webp";
-/** Shared by the clip and its backing so they always line up. */
-const CREW_SIZE =
-  "block h-auto w-[285vw] max-w-none select-none sm:w-[128vw] lg:landscape:w-[min(138vw,2100px)] lg:landscape:shrink-0 lg:landscape:translate-y-[max(4rem,calc(min(38.4vw,584px)_-_100dvh_+_470px))]";
+/**
+ * The crew clip with the green glow drawn behind the characters in every
+ * frame (CSS alone would tint them). Served from /public, not yet on R2.
+ */
+const HERO_VIDEO = "/hero/crew-glow.mp4";
+const HERO_POSTER = "/hero/crew-glow-poster.jpg";
 /** The clip plays once up to this point, then holds on that frame. */
 const HERO_STOP_AT = 2.05;
 /** Mouse still for this long over the hero pauses the clip again. */
@@ -98,13 +95,11 @@ export function Hero() {
       ref={sectionRef}
       className="relative min-h-[100dvh] overflow-hidden bg-white text-ink lg:landscape:h-[100dvh]"
     >
-      <GridTexture tone="light" />
-      {/* Neon light behind the crew. */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-[70%] bg-[radial-gradient(ellipse_55%_60%_at_50%_85%,rgba(104,239,63,0.3),transparent_75%)]"
+      {/* Fades out before it reaches the crew. */}
+      <GridTexture
+        tone="light"
+        className="[mask-image:radial-gradient(ellipse_75%_48%_at_50%_20%,#000_30%,transparent)]"
       />
-
       <div className="relative z-10 mx-auto flex min-h-[100dvh] max-w-[980px] flex-col items-center justify-center px-6 pb-[80vw] pt-28 text-center sm:px-10 sm:pb-[42vw] sm:pt-32 sm:landscape:pb-[34vh] lg:landscape:h-full lg:landscape:justify-end lg:landscape:pb-[min(calc(min(38.4vw,584px)_-_4rem),calc(100dvh_-_440px))] lg:landscape:pt-28">
         <motion.h1
           {...enter(reduce, 0)}
@@ -164,16 +159,8 @@ export function Hero() {
         Landscape: the crew's visible height is ~38.4vw (capped at 584px) minus
         the 4rem nudge. On short screens the clip slides further down so the
         copy keeps ~440px above it, with ~30px of air before the ears.
-        Multiply drops the clip's white backdrop so the grid and glow show; the
-        white backing keeps them from tinting the crew itself.
+        Multiply lets the grid show through the clip's white backdrop.
       */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-x-0 bottom-0 z-0 flex justify-center"
-      >
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={HERO_BACKING} alt="" width={2100} height={1156} className={CREW_SIZE} />
-      </div>
       <div
         aria-hidden
         className="pointer-events-none absolute inset-x-0 bottom-0 z-0 flex justify-center mix-blend-multiply"
@@ -186,7 +173,7 @@ export function Hero() {
           playsInline
           preload="auto"
           disablePictureInPicture
-          className={CREW_SIZE}
+          className="block h-auto w-[285vw] max-w-none select-none sm:w-[128vw] lg:landscape:w-[min(138vw,2100px)] lg:landscape:shrink-0 lg:landscape:translate-y-[max(4rem,calc(min(38.4vw,584px)_-_100dvh_+_470px))]"
         />
       </div>
     </section>
