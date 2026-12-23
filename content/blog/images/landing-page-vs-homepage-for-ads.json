@@ -1,0 +1,45 @@
+{
+  "slug": "landing-page-vs-homepage-for-ads",
+  "images": [
+    {
+      "file": "overview.webp",
+      "kind": "hero",
+      "kicker": "Where should ad clicks go?",
+      "title": "*Landing page* vs homepage for ads",
+      "chips": [
+        { "value": "53%", "label": "send most ad traffic to generic pages" },
+        { "value": "24%", "label": "mainly use campaign landing pages" },
+        { "value": "6.6%", "label": "median landing page conversion" },
+        { "value": "$5.42", "label": "median US search ad click" }
+      ]
+    },
+    {
+      "file": "conversion-by-source.webp",
+      "kind": "bars",
+      "kicker": "Average landing page conversion rate",
+      "title": "How landing pages convert *by traffic source*",
+      "gap": 56,
+      "rows": [
+        { "label": "Email", "bars": [{ "value": 19.3, "text": "19.3%" }] },
+        { "label": "Paid social", "bars": [{ "value": 12, "text": "12%" }] },
+        { "label": "Paid search", "bars": [{ "value": 10.9, "text": "10.9%" }] }
+      ],
+      "source": "Source: Unbounce Conversion Benchmark Report, 2024"
+    },
+    {
+      "file": "cost-per-lead-by-conversion.webp",
+      "kind": "bars",
+      "kicker": "Same $5.42 click, different page",
+      "title": "A better page cuts your *cost per lead*",
+      "gap": 34,
+      "rows": [
+        { "label": "2% of visitors convert", "bars": [{ "value": 271, "text": "$271" }] },
+        { "label": "4% convert", "bars": [{ "value": 135.5, "text": "$136" }] },
+        { "label": "6% convert", "bars": [{ "value": 90.33, "text": "$90" }] },
+        { "label": "8% convert", "bars": [{ "value": 67.75, "text": "$68" }] },
+        { "label": "10% convert", "bars": [{ "value": 54.2, "text": "$54" }] }
+      ],
+      "source": "Calculated from WordStream's 2026 median click price"
+    }
+  ]
+}

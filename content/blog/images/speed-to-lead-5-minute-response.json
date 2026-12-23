@@ -1,0 +1,58 @@
+{
+  "slug": "speed-to-lead-5-minute-response",
+  "images": [
+    {
+      "file": "overview.webp",
+      "kind": "hero",
+      "kicker": "Speed to lead",
+      "title": "Why *5 minutes* wins more sales",
+      "chips": [
+        { "value": "21x", "label": "lower odds of qualifying at 30 min" },
+        { "value": "26%", "label": "of law firms never replied" },
+        { "value": "52%", "label": "of home services calls answered" },
+        { "value": "15%", "label": "of missed callers leave voicemail" }
+      ]
+    },
+    {
+      "file": "law-firm-response.webp",
+      "kind": "bars",
+      "kicker": "1,333 US law firms, website leads, 2025",
+      "title": "One in four firms *never replied*",
+      "gap": 46,
+      "rows": [
+        { "label": "Under 5 minutes", "bars": [{ "value": 25, "text": "25%" }] },
+        { "label": "Within 10 minutes", "bars": [{ "value": 33, "text": "33%" }] },
+        { "label": "Within an hour", "bars": [{ "value": 56, "text": "56%" }] },
+        { "label": "Never replied", "bars": [{ "value": 26, "text": "26%" }] }
+      ],
+      "source": "Source: Hennessey Digital, 2025. First three bars are cumulative"
+    },
+    {
+      "file": "call-answer-rate.webp",
+      "kind": "bars",
+      "kicker": "Calls answered by a live person, 2026",
+      "title": "Nearly half of business calls *go unanswered*",
+      "gap": 34,
+      "rows": [
+        { "label": "Automotive", "bars": [{ "value": 58, "text": "58%" }] },
+        { "label": "All industries", "bars": [{ "value": 56, "text": "56%" }] },
+        { "label": "Healthcare", "bars": [{ "value": 54, "text": "54%" }] },
+        { "label": "Senior care", "bars": [{ "value": 53, "text": "53%" }] },
+        { "label": "Home services", "bars": [{ "value": 52, "text": "52%" }] }
+      ],
+      "source": "Source: Invoca, 2026, selected industries"
+    },
+    {
+      "file": "follow-up-plan.webp",
+      "kind": "steps",
+      "kicker": "Suggested starting plan",
+      "title": "A follow-up plan *you can copy*",
+      "steps": [
+        { "label": "Text", "value": "1 min", "note": "Automatic text that offers a time to talk" },
+        { "label": "Call", "value": "5 min", "note": "A person calls and leaves a short voicemail" },
+        { "label": "Try again", "value": "Day 1", "note": "Second call later in the day, plus an email" },
+        { "label": "Stay close", "value": "Day 14", "note": "A few helpful messages, then a last check-in" }
+      ]
+    }
+  ]
+}

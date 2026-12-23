@@ -21,7 +21,9 @@ night and go live the same night (Diego, 2026-12-20): start by merging `origin/m
    `generate-image` (16:9, editorial photo of a US small business owner in the post's industry, no
    text or logos), then `create-design` with that media id as the only reference and a brief of
    "only the referenced photo, full-bleed, no text", then `export-design` as JPG 1600x900, download
-   the URL with curl and convert to WebP. Put the rendered `hero` graphic in the body as
+   the URL with curl and convert to WebP. If `create-design` says there are not enough AI credits,
+   `copy-design` an earlier full-bleed cover, swap the photo with `edit-design-v2` (`update_fill`),
+   commit and export the copy; that path uses no AI credits. Put the rendered `hero` graphic in the body as
    `overview.webp` right after the intro. If Canva fails, retry up to 3 times. Only if it still
    fails, use the rendered `hero` graphic as the cover (it includes a chart illustration), and say
    so in the run summary. Before pushing, look at every new cover image.
@@ -55,8 +57,8 @@ night and go live the same night (Diego, 2026-12-20): start by merging `origin/m
 - [x] how long does SEO take to work: how-long-does-seo-take-to-work
 - [x] Facebook ads cost for small business: facebook-ads-cost-for-small-business
 - [x] Google Business Profile optimization guide: google-business-profile-optimization-guide
-- [ ] landing page vs homepage for ads
-- [ ] speed to lead: why responding in 5 minutes wins more sales
+- [x] landing page vs homepage for ads: landing-page-vs-homepage-for-ads
+- [x] speed to lead: speed-to-lead-5-minute-response
 - [ ] custom CRM vs HubSpot for small business
 - [ ] AI receptionist for small business
 - [ ] signs you need a website redesign
