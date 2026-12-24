@@ -1,0 +1,59 @@
+{
+  "slug": "ai-receptionist-for-small-business",
+  "images": [
+    {
+      "file": "overview.webp",
+      "kind": "hero",
+      "kicker": "Costs, pros and cons",
+      "title": "*AI receptionist* for small business",
+      "chips": [
+        { "value": "$129-$500", "label": "a month for 300 calls" },
+        { "value": "$3,168", "label": "median monthly receptionist wage" },
+        { "value": "67%", "label": "want a human for high stakes" },
+        { "value": "85%", "label": "want AI to be disclosed" }
+      ]
+    },
+    {
+      "file": "monthly-cost.webp",
+      "kind": "bars",
+      "kicker": "300 three-minute calls a month",
+      "title": "What it costs to *answer the phone*",
+      "gap": 20,
+      "rows": [
+        { "label": "Goodcall", "bars": [{ "value": 129, "text": "$129" }] },
+        { "label": "Trillet", "bars": [{ "value": 199, "text": "$199" }] },
+        { "label": "My AI Front Desk", "bars": [{ "value": 264, "text": "$264" }] },
+        { "label": "Dialzara", "bars": [{ "value": 349, "text": "$349" }] },
+        { "label": "Smith.ai, AI plan", "bars": [{ "value": 500, "text": "$500" }] },
+        { "label": "Smith.ai, human", "bars": [{ "value": 2100, "text": "$2,100" }] },
+        { "label": "Receptionist wages", "bars": [{ "value": 3168, "text": "$3,168" }] }
+      ],
+      "source": "Sources: Dupple, Dec 2026; BLS median wage, May 2025"
+    },
+    {
+      "file": "caller-views.webp",
+      "kind": "bars",
+      "kicker": "2,003 US consumers, July 2026",
+      "title": "Callers want *a human when it matters*",
+      "gap": 56,
+      "rows": [
+        { "label": "Want a human for high-stakes calls", "bars": [{ "value": 67, "text": "67%" }] },
+        { "label": "Comfortable with AI for less urgent tasks", "bars": [{ "value": 36, "text": "36%" }] },
+        { "label": "Prefer AI for routine tasks", "bars": [{ "value": 30, "text": "30%" }] }
+      ],
+      "source": "Source: Censuswide for Answering Service Care, 2026"
+    },
+    {
+      "file": "rollout-plan.webp",
+      "kind": "steps",
+      "kicker": "Suggested rollout",
+      "title": "Start small, *keep a human close*",
+      "steps": [
+        { "label": "Write", "value": "Top 10", "note": "Your most common calls and the answers you want given" },
+        { "label": "Test", "value": "20 calls", "size": 62, "note": "Mumble, interrupt and ask for a human" },
+        { "label": "Start", "value": "Nights", "note": "After-hours calls only, in place of voicemail" },
+        { "label": "Review", "value": "2 weeks", "size": 62, "note": "Check every call, then add daytime overflow" }
+      ]
+    }
+  ]
+}

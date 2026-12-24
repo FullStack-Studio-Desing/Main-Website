@@ -59,8 +59,8 @@ night and go live the same night (Diego, 2026-12-20): start by merging `origin/m
 - [x] Google Business Profile optimization guide: google-business-profile-optimization-guide
 - [x] landing page vs homepage for ads: landing-page-vs-homepage-for-ads
 - [x] speed to lead: speed-to-lead-5-minute-response
-- [ ] custom CRM vs HubSpot for small business
-- [ ] AI receptionist for small business
+- [x] custom CRM vs HubSpot for small business: custom-crm-vs-hubspot-for-small-business
+- [x] AI receptionist for small business: ai-receptionist-for-small-business
 - [ ] signs you need a website redesign
 - [ ] how to choose a web design company
 - [ ] conversion rate optimization for small business websites

@@ -1,0 +1,45 @@
+{
+  "slug": "custom-crm-vs-hubspot-for-small-business",
+  "images": [
+    {
+      "file": "overview.webp",
+      "kind": "hero",
+      "kicker": "2026 cost guide",
+      "title": "*Custom CRM* vs HubSpot",
+      "chips": [
+        { "value": "$9", "label": "per seat, Sales Hub Starter" },
+        { "value": "$90", "label": "per seat, Sales Hub Professional" },
+        { "value": "$800", "label": "a month, Marketing Hub Professional" },
+        { "value": "$15K+", "label": "typical core custom build" }
+      ]
+    },
+    {
+      "file": "three-year-cost.webp",
+      "kind": "bars",
+      "kicker": "Total cost over three years",
+      "title": "HubSpot or custom: *the 3-year bill*",
+      "gap": 26,
+      "rows": [
+        { "label": "HubSpot Starter, 5 seats", "bars": [{ "value": 1620, "text": "$1,620" }] },
+        { "label": "Sales Pro, 5 seats", "bars": [{ "value": 17700, "text": "$17,700" }] },
+        { "label": "Custom CRM, low end", "bars": [{ "value": 19500, "text": "$19,500" }] },
+        { "label": "Sales Pro, 10 seats", "bars": [{ "value": 33900, "text": "$33,900" }] },
+        { "label": "Custom CRM, high end", "bars": [{ "value": 48000, "text": "$48,000" }] },
+        { "label": "Sales + Marketing Pro, 10 sales seats", "bars": [{ "value": 65700, "text": "$65,700" }] }
+      ],
+      "source": "Calculated from HubSpot and RaftLabs prices, 2026. Custom excludes hosting"
+    },
+    {
+      "file": "decision-path.webp",
+      "kind": "steps",
+      "kicker": "HubSpot or custom?",
+      "title": "Decide *without guessing*",
+      "steps": [
+        { "label": "Map", "value": "1 page", "note": "Every step from first contact to final payment" },
+        { "label": "Price", "value": "2 years", "note": "The HubSpot plan you will need by then, not today" },
+        { "label": "Test", "value": "30 days", "size": 62, "note": "Use the free tools and list each workaround" },
+        { "label": "Decide", "value": "3-yr cost", "size": 58, "note": "Compare the HubSpot total with a fixed custom quote" }
+      ]
+    }
+  ]
+}
