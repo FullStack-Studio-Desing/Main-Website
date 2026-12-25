@@ -1,0 +1,46 @@
+{
+  "slug": "how-to-choose-a-web-design-company",
+  "images": [
+    {
+      "file": "overview.webp",
+      "kind": "hero",
+      "kicker": "Hire with confidence",
+      "title": "How to choose a *web design company*",
+      "chips": [
+        { "value": "$100-$149", "label": "typical US hourly rate" },
+        { "value": "Under $10K", "label": "for most reviewed projects" },
+        { "value": "45%", "label": "of small business sites are agency-built" },
+        { "value": "12", "label": "questions to ask before you sign" }
+      ]
+    },
+    {
+      "file": "who-builds.webp",
+      "kind": "bars",
+      "kicker": "US small business websites",
+      "title": "Who builds *small business websites*",
+      "gap": 32,
+      "rows": [
+        { "label": "Agency", "bars": [{ "value": 45, "text": "45%" }] },
+        { "label": "In-house team", "bars": [{ "value": 37, "text": "37%" }] },
+        { "label": "Freelancer or consultant", "bars": [{ "value": 9, "text": "9%" }] },
+        { "label": "The owner", "bars": [{ "value": 9, "text": "9%" }] },
+        { "label": "Friend or family", "bars": [{ "value": 1, "text": "1%" }] }
+      ],
+      "source": "Source: Clutch survey of 406 US small business owners, 2025"
+    },
+    {
+      "file": "hourly-rates.webp",
+      "kind": "bars",
+      "kicker": "Hourly rates by company location",
+      "title": "What web design companies *charge per hour*",
+      "gap": 46,
+      "rows": [
+        { "label": "US, Canada, Australia", "bars": [{ "value": 149, "text": "$100-$149" }] },
+        { "label": "United Kingdom", "bars": [{ "value": 99, "text": "$50-$99" }] },
+        { "label": "Ukraine, Poland, Spain, Mexico", "bars": [{ "value": 49, "text": "$25-$49" }] },
+        { "label": "India, Philippines", "bars": [{ "value": 25, "text": "Under $25" }] }
+      ],
+      "source": "Source: Clutch, December 2026. Bars show the top of each range"
+    }
+  ]
+}

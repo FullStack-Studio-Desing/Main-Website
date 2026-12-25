@@ -1,0 +1,47 @@
+{
+  "slug": "signs-you-need-a-website-redesign",
+  "images": [
+    {
+      "file": "overview.webp",
+      "kind": "hero",
+      "kicker": "Repair it or rebuild it?",
+      "title": "9 signs you need a *website redesign*",
+      "chips": [
+        { "value": "60%", "label": "say a dated site hurts their view of a business" },
+        { "value": "45%", "label": "distrust an outdated or clunky design" },
+        { "value": "48%", "label": "of sites pass Core Web Vitals on mobile" },
+        { "value": "81%", "label": "of small businesses have redesigned" }
+      ]
+    },
+    {
+      "file": "distrust-factors.webp",
+      "kind": "bars",
+      "kicker": "Share of US consumers",
+      "title": "What makes people *distrust a website*",
+      "gap": 24,
+      "rows": [
+        { "label": "Typos or placeholder text", "bars": [{ "value": 65, "text": "65%" }] },
+        { "label": "Confusing navigation", "bars": [{ "value": 49, "text": "49%" }] },
+        { "label": "Broken links or pages", "bars": [{ "value": 46, "text": "46%" }] },
+        { "label": "Outdated design", "bars": [{ "value": 45, "text": "45%" }] },
+        { "label": "Slow loading", "bars": [{ "value": 44, "text": "44%" }] },
+        { "label": "No visible way to contact", "bars": [{ "value": 42, "text": "42%" }] }
+      ],
+      "source": "Source: Clutch survey of 263 US consumers, June 2025"
+    },
+    {
+      "file": "core-web-vitals.webp",
+      "kind": "bars",
+      "kicker": "Sites with good Core Web Vitals",
+      "title": "Most mobile sites still *fail Google's speed test*",
+      "legend": ["Mobile", "Desktop"],
+      "gap": 44,
+      "rows": [
+        { "label": "2021", "bars": [{ "value": 32, "text": "32%" }, { "value": 41, "text": "41%" }] },
+        { "label": "2023", "bars": [{ "value": 36, "text": "36%" }, { "value": 48, "text": "48%" }] },
+        { "label": "2025", "bars": [{ "value": 48, "text": "48%" }, { "value": 56, "text": "56%" }] }
+      ],
+      "source": "Source: HTTP Archive Web Almanac 2025"
+    }
+  ]
+}

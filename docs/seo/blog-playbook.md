@@ -61,8 +61,8 @@ night and go live the same night (Diego, 2026-12-20): start by merging `origin/m
 - [x] speed to lead: speed-to-lead-5-minute-response
 - [x] custom CRM vs HubSpot for small business: custom-crm-vs-hubspot-for-small-business
 - [x] AI receptionist for small business: ai-receptionist-for-small-business
-- [ ] signs you need a website redesign
-- [ ] how to choose a web design company
+- [x] signs you need a website redesign: signs-you-need-a-website-redesign
+- [x] how to choose a web design company: how-to-choose-a-web-design-company
 - [ ] conversion rate optimization for small business websites
 - [ ] marketing agency vs in-house marketing team
 - [ ] Google Ads for contractors and home services
