@@ -1,0 +1,46 @@
+{
+  "slug": "marketing-agency-vs-in-house-marketing-team",
+  "images": [
+    {
+      "file": "overview.webp",
+      "kind": "hero",
+      "kicker": "Hire or outsource?",
+      "title": "In-house team vs *marketing agency*",
+      "chips": [
+        { "value": "$78,760", "label": "median US marketing specialist pay" },
+        { "value": "~$112,500", "label": "estimated cost with benefits" },
+        { "value": "$100-$149", "label": "typical US agency hourly rate" },
+        { "value": "52%", "label": "of SMBs outsource some marketing" }
+      ]
+    },
+    {
+      "file": "in-house-cost.webp",
+      "kind": "bars",
+      "kicker": "Yearly cost per person",
+      "title": "What an *in-house hire* really costs",
+      "legend": ["Median salary", "Estimate with benefits"],
+      "gap": 26,
+      "rows": [
+        { "label": "Graphic designer", "bars": [{ "value": 62960, "text": "$62,960" }, { "value": 89943, "text": "$89,900" }] },
+        { "label": "Marketing specialist", "bars": [{ "value": 78760, "text": "$78,760" }, { "value": 112514, "text": "$112,500" }] },
+        { "label": "Web developer", "bars": [{ "value": 92650, "text": "$92,650" }, { "value": 132357, "text": "$132,400" }] },
+        { "label": "Marketing manager", "bars": [{ "value": 166790, "text": "$166,790" }, { "value": 238271, "text": "$238,300" }] }
+      ],
+      "source": "Source: BLS, May 2025 pay and Sept 2026 benefit share"
+    },
+    {
+      "file": "yearly-cost.webp",
+      "kind": "bars",
+      "kicker": "Before ad spend and tools",
+      "title": "Agency vs in-house: *cost over one year*",
+      "gap": 46,
+      "rows": [
+        { "label": "Studio plan, $1,500 a month", "bars": [{ "value": 18000, "text": "$18,000" }] },
+        { "label": "Agency, $5,000 a month", "bars": [{ "value": 60000, "text": "$60,000" }] },
+        { "label": "One specialist", "bars": [{ "value": 112514, "text": "~$112,500" }] },
+        { "label": "Three-person team", "bars": [{ "value": 334814, "text": "~$334,800" }] }
+      ],
+      "source": "Sources: BLS, Clutch, our pricing. Staff costs include benefits"
+    }
+  ]
+}

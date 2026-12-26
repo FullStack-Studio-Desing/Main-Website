@@ -1,0 +1,46 @@
+{
+  "slug": "conversion-rate-optimization-for-small-business",
+  "images": [
+    {
+      "file": "overview.webp",
+      "kind": "hero",
+      "kicker": "More leads, same traffic",
+      "title": "Conversion rate optimization for *small business*",
+      "titleSize": 68,
+      "chips": [
+        { "value": "5.13%", "label": "average website conversion rate" },
+        { "value": "68%", "label": "leave a site over unclear pricing" },
+        { "value": "63%", "label": "leave when contact info is missing" },
+        { "value": "2,517", "label": "visitors per version for a basic test" }
+      ]
+    },
+    {
+      "file": "deal-breakers.webp",
+      "kind": "bars",
+      "kicker": "Share of US online shoppers",
+      "title": "What makes people *leave an unfamiliar site*",
+      "gap": 46,
+      "rows": [
+        { "label": "Unclear pricing", "bars": [{ "value": 68, "text": "68%" }] },
+        { "label": "Poor or no photos", "bars": [{ "value": 64, "text": "64%" }] },
+        { "label": "No contact information", "bars": [{ "value": 63, "text": "63%" }] },
+        { "label": "Outdated design", "bars": [{ "value": 38, "text": "38%" }] }
+      ],
+      "source": "Source: Clutch survey of 401 US online shoppers, 2026"
+    },
+    {
+      "file": "ab-test-visitors.webp",
+      "kind": "bars",
+      "kicker": "Page converting at 3% today",
+      "title": "Visitors you need *per version* to A/B test",
+      "gap": 46,
+      "rows": [
+        { "label": "To detect a 20% lift", "bars": [{ "value": 13914, "text": "13,914" }] },
+        { "label": "To detect a 30% lift", "bars": [{ "value": 6454, "text": "6,454" }] },
+        { "label": "To detect a 50% lift", "bars": [{ "value": 2517, "text": "2,517" }] },
+        { "label": "To detect a 100% lift", "bars": [{ "value": 748, "text": "748" }] }
+      ],
+      "source": "Our calculation: 95% confidence, 80% power"
+    }
+  ]
+}

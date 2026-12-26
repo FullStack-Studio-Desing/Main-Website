@@ -63,8 +63,8 @@ night and go live the same night (Diego, 2026-12-20): start by merging `origin/m
 - [x] AI receptionist for small business: ai-receptionist-for-small-business
 - [x] signs you need a website redesign: signs-you-need-a-website-redesign
 - [x] how to choose a web design company: how-to-choose-a-web-design-company
-- [ ] conversion rate optimization for small business websites
-- [ ] marketing agency vs in-house marketing team
+- [x] conversion rate optimization for small business websites: conversion-rate-optimization-for-small-business
+- [x] marketing agency vs in-house marketing team: marketing-agency-vs-in-house-marketing-team
 - [ ] Google Ads for contractors and home services
 - [ ] Google Ads for dentists
 - [ ] Google Ads for law firms
