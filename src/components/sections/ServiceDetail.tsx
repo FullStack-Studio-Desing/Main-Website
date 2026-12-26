@@ -10,11 +10,13 @@ import { ServicePoints } from "@/components/sections/service-detail/ServicePoint
 import { ServiceSteps } from "@/components/sections/service-detail/ServiceSteps";
 import { ServiceFaq } from "@/components/sections/service-detail/ServiceFaq";
 import { OtherServices } from "@/components/sections/service-detail/OtherServices";
+import { InteractiveShowcase } from "@/components/sections/InteractiveShowcase";
 
 /**
  * One data-driven template for all seven service pages. Chapters: white hero,
  * forest proof, white points, paper steps, white FAQ, paper other services,
- * then the forest closing. (Websites and marketing carry their free-audit
+ * then the forest closing. Websites inserts the interactive concept gallery
+ * after the points chapter. (Websites and marketing carry their free-audit
  * offer in the proof chapter, so the page never shows two before/after cards.)
  */
 export function ServiceDetail({ service }: { service: Service }) {
@@ -26,6 +28,7 @@ export function ServiceDetail({ service }: { service: Service }) {
       <ServiceHero service={service} crew={crew} intro={page.intro} />
       <ServiceProof page={page} />
       <ServicePoints page={page} crew={crew} />
+      {service.slug === "websites" && <InteractiveShowcase />}
       <ServiceSteps page={page} crew={crew} />
       <ServiceFaq page={page} crew={crew} />
       <OtherServices current={service.slug} />

@@ -57,6 +57,7 @@ export function DisplayHeading({
   accent,
   entrance = "reveal",
   delay = 0,
+  id,
   className,
   children,
 }: {
@@ -68,6 +69,7 @@ export function DisplayHeading({
   accent?: string;
   entrance?: Entrance;
   delay?: number;
+  id?: string;
   className?: string;
   children: ReactNode;
 }) {
@@ -78,6 +80,7 @@ export function DisplayHeading({
 
   return (
     <Tag
+      id={id}
       {...entranceProps(entrance, reduce, delay)}
       className={cn(
         "font-display uppercase",
