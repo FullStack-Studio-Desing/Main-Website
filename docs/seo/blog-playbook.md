@@ -65,8 +65,8 @@ night and go live the same night (Diego, 2026-12-20): start by merging `origin/m
 - [x] how to choose a web design company: how-to-choose-a-web-design-company
 - [x] conversion rate optimization for small business websites: conversion-rate-optimization-for-small-business
 - [x] marketing agency vs in-house marketing team: marketing-agency-vs-in-house-marketing-team
-- [ ] Google Ads for contractors and home services
-- [ ] Google Ads for dentists
+- [x] Google Ads for contractors and home services: google-ads-for-contractors
+- [x] Google Ads for dentists: google-ads-for-dentists
 - [ ] Google Ads for law firms
 - [ ] lead generation for home service businesses
 - [ ] what is a sales funnel (with examples)

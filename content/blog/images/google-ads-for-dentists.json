@@ -1,0 +1,46 @@
+{
+  "slug": "google-ads-for-dentists",
+  "images": [
+    {
+      "file": "overview.webp",
+      "kind": "hero",
+      "kicker": "Dental practices, 2026",
+      "title": "Google Ads for *dentists*",
+      "chips": [
+        { "value": "$8.00", "label": "median cost per click" },
+        { "value": "10.67%", "label": "of clicks become leads" },
+        { "value": "$69", "label": "median general dentistry lead" },
+        { "value": "$200", "label": "median dental implant lead" }
+      ]
+    },
+    {
+      "file": "cost-per-lead-by-treatment.webp",
+      "kind": "bars",
+      "kicker": "Median cost per lead, 2026",
+      "title": "Implant leads cost *nearly 3x as much*",
+      "gap": 40,
+      "rows": [
+        { "label": "Dental implants", "bars": [{ "value": 200.36, "text": "$200" }] },
+        { "label": "Emergency", "bars": [{ "value": 85.78, "text": "$86" }] },
+        { "label": "Orthodontics", "bars": [{ "value": 85.6, "text": "$86" }] },
+        { "label": "General dentist", "bars": [{ "value": 69.32, "text": "$69" }] },
+        { "label": "Local Services Ads", "bars": [{ "value": 62.05, "text": "$62" }] }
+      ],
+      "source": "Source: Delmain, US dental accounts, May to Aug 2026"
+    },
+    {
+      "file": "cost-per-booked-patient.webp",
+      "kind": "bars",
+      "kicker": "Same $69 lead, different front desk",
+      "title": "What a *booked patient* costs you",
+      "gap": 46,
+      "rows": [
+        { "label": "30% of leads book", "bars": [{ "value": 231, "text": "$231" }] },
+        { "label": "40% of leads book", "bars": [{ "value": 173, "text": "$173" }] },
+        { "label": "50% of leads book", "bars": [{ "value": 139, "text": "$139" }] },
+        { "label": "60% of leads book", "bars": [{ "value": 116, "text": "$116" }] }
+      ],
+      "source": "Our calculation from a $69.32 median lead"
+    }
+  ]
+}

@@ -1,0 +1,59 @@
+{
+  "slug": "google-ads-for-contractors",
+  "images": [
+    {
+      "file": "overview.webp",
+      "kind": "hero",
+      "kicker": "Home services, 2026",
+      "title": "Google Ads for *contractors*",
+      "chips": [
+        { "value": "$90.92", "label": "median Search cost per lead" },
+        { "value": "$53", "label": "average Local Services lead" },
+        { "value": "37.6%", "label": "of non-branded leads get booked" },
+        { "value": "20 sec", "label": "until a missed call can be charged" }
+      ]
+    },
+    {
+      "file": "cost-per-lead-by-trade.webp",
+      "kind": "bars",
+      "kicker": "Median cost per lead, Google Search",
+      "title": "What a lead costs *in each trade*",
+      "gap": 24,
+      "rows": [
+        { "label": "Roofing and gutters", "bars": [{ "value": 228.15, "text": "$228" }] },
+        { "label": "General construction", "bars": [{ "value": 165.67, "text": "$166" }] },
+        { "label": "Painting", "bars": [{ "value": 138.38, "text": "$138" }] },
+        { "label": "Plumbing", "bars": [{ "value": 129.02, "text": "$129" }] },
+        { "label": "AC repair and install", "bars": [{ "value": 127.74, "text": "$128" }] },
+        { "label": "Electricians", "bars": [{ "value": 93.69, "text": "$94" }] },
+        { "label": "Cleaning", "bars": [{ "value": 46.99, "text": "$47" }] }
+      ],
+      "source": "Source: LocaliQ, US campaigns, Apr 2024 to Mar 2025"
+    },
+    {
+      "file": "lsa-vs-search.webp",
+      "kind": "bars",
+      "kicker": "Contractor accounts, early 2026",
+      "title": "Pay per lead vs *pay per click*",
+      "legend": ["Local Services Ads", "Non-branded Google Ads"],
+      "gap": 80,
+      "rows": [
+        { "label": "Cost per lead", "bars": [{ "value": 53, "text": "$53" }, { "value": 149, "text": "$149" }] },
+        { "label": "Cost per paying customer", "bars": [{ "value": 233, "text": "$233" }, { "value": 804, "text": "$804" }] }
+      ],
+      "source": "Source: SearchLight Digital. LSA Feb 2026, Google Ads Jan 2026"
+    },
+    {
+      "file": "launch-plan.webp",
+      "kind": "steps",
+      "kicker": "Your first month",
+      "title": "A launch plan *for contractor ads*",
+      "steps": [
+        { "label": "Set up", "value": "Week 1", "size": 56, "note": "Apply for Local Services Ads and turn on call tracking" },
+        { "label": "Launch", "value": "Week 2", "size": 56, "note": "One Search campaign for your most profitable service" },
+        { "label": "Clean up", "value": "Week 3", "size": 56, "note": "Block bad searches and listen to your calls" },
+        { "label": "Decide", "value": "Week 4", "size": 56, "note": "Compare cost per booked job and move the budget" }
+      ]
+    }
+  ]
+}
