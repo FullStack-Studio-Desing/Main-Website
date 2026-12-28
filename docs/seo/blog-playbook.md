@@ -67,8 +67,8 @@ night and go live the same night (Diego, 2026-12-20): start by merging `origin/m
 - [x] marketing agency vs in-house marketing team: marketing-agency-vs-in-house-marketing-team
 - [x] Google Ads for contractors and home services: google-ads-for-contractors
 - [x] Google Ads for dentists: google-ads-for-dentists
-- [ ] Google Ads for law firms
-- [ ] lead generation for home service businesses
+- [x] Google Ads for law firms: google-ads-for-law-firms
+- [x] lead generation for home service businesses: lead-generation-for-home-service-businesses
 - [ ] what is a sales funnel (with examples)
 - [ ] how to track phone calls from ads
 - [ ] retargeting ads explained for small business

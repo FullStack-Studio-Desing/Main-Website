@@ -1,0 +1,47 @@
+{
+  "slug": "google-ads-for-law-firms",
+  "images": [
+    {
+      "file": "overview.webp",
+      "kind": "hero",
+      "kicker": "Law firms, 2026",
+      "title": "Google Ads for *law firms*",
+      "chips": [
+        { "value": "$9.87", "label": "median cost per click" },
+        { "value": "5.55%", "label": "of clicks become leads" },
+        { "value": "$132", "label": "median cost per lead" },
+        { "value": "40%", "label": "of firms answered a test call" }
+      ]
+    },
+    {
+      "file": "cost-per-lead-by-practice-area.webp",
+      "kind": "bars",
+      "kicker": "Google Ads cost per lead",
+      "title": "Injury leads cost *twice as much* as probate",
+      "gap": 34,
+      "rows": [
+        { "label": "Personal injury", "bars": [{ "value": 159.17, "text": "$159" }] },
+        { "label": "Tax", "bars": [{ "value": 120.3, "text": "$120" }] },
+        { "label": "Family law", "bars": [{ "value": 103.54, "text": "$104" }] },
+        { "label": "Criminal law", "bars": [{ "value": 101.49, "text": "$101" }] },
+        { "label": "Bankruptcy", "bars": [{ "value": 82.27, "text": "$82" }] },
+        { "label": "Estate, probate", "bars": [{ "value": 72.24, "text": "$72" }] }
+      ],
+      "source": "Source: LocaliQ, US campaigns, Apr 2022 to Mar 2023"
+    },
+    {
+      "file": "cost-per-signed-case.webp",
+      "kind": "bars",
+      "kicker": "Same $104 family law lead",
+      "title": "What a *signed case* costs you",
+      "gap": 46,
+      "rows": [
+        { "label": "5% of leads sign", "bars": [{ "value": 2071, "text": "$2,071" }] },
+        { "label": "10% of leads sign", "bars": [{ "value": 1035, "text": "$1,035" }] },
+        { "label": "15% of leads sign", "bars": [{ "value": 690, "text": "$690" }] },
+        { "label": "20% of leads sign", "bars": [{ "value": 518, "text": "$518" }] }
+      ],
+      "source": "Our calculation from a $103.54 lead (LocaliQ)"
+    }
+  ]
+}

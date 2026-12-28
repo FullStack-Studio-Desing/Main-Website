@@ -1,0 +1,57 @@
+{
+  "slug": "lead-generation-for-home-service-businesses",
+  "images": [
+    {
+      "file": "overview.webp",
+      "kind": "hero",
+      "kicker": "Home services, 2026",
+      "title": "Where home service *leads* come from",
+      "chips": [
+        { "value": "52%", "label": "of calls answered by a person" },
+        { "value": "$53", "label": "average Local Services lead" },
+        { "value": "$149", "label": "average Google Search lead" },
+        { "value": "68%", "label": "of buyers want 4+ stars" }
+      ]
+    },
+    {
+      "file": "hundred-calls.webp",
+      "kind": "bars",
+      "kicker": "Home service companies, 2026",
+      "title": "What happens to *100 calls*",
+      "gap": 46,
+      "rows": [
+        { "label": "Calls coming in", "bars": [{ "value": 100, "text": "100" }] },
+        { "label": "Answered", "bars": [{ "value": 52, "text": "52" }] },
+        { "label": "Real leads", "bars": [{ "value": 20, "text": "20" }] },
+        { "label": "Booked on the call", "bars": [{ "value": 9, "text": "9" }] }
+      ],
+      "source": "Our calculation from Invoca's 2026 averages"
+    },
+    {
+      "file": "lsa-cost-by-trade.webp",
+      "kind": "bars",
+      "kicker": "Local Services Ads, February 2026",
+      "title": "Cost per lead *by trade*",
+      "gap": 46,
+      "rows": [
+        { "label": "Drain and sewer", "bars": [{ "value": 59, "text": "$59" }] },
+        { "label": "Plumbing", "bars": [{ "value": 57, "text": "$57" }] },
+        { "label": "HVAC", "bars": [{ "value": 51, "text": "$51" }] },
+        { "label": "Electrical", "bars": [{ "value": 39, "text": "$39" }] }
+      ],
+      "source": "Source: SearchLight Digital, 888 US contractors"
+    },
+    {
+      "file": "ninety-day-plan.webp",
+      "kind": "steps",
+      "kicker": "Your first 90 days",
+      "title": "Fix the leak, *then add leads*",
+      "steps": [
+        { "label": "Weeks 1-2", "value": "Phones", "size": 62, "note": "Call tracking and a text back for every missed call" },
+        { "label": "Weeks 3-4", "value": "Reviews", "size": 62, "note": "Finish your Google profile, ask 30 past customers" },
+        { "label": "Month 2", "value": "$1,100+", "size": 62, "note": "Local Services Ads budget for 20 to 30 leads" },
+        { "label": "Month 3", "value": "Search", "size": 62, "note": "One campaign for your best job, plus service pages" }
+      ]
+    }
+  ]
+}
