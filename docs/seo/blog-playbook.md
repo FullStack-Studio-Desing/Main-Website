@@ -69,11 +69,21 @@ night and go live the same night (Diego, 2026-12-20): start by merging `origin/m
 - [x] Google Ads for dentists: google-ads-for-dentists
 - [x] Google Ads for law firms: google-ads-for-law-firms
 - [x] lead generation for home service businesses: lead-generation-for-home-service-businesses
-- [ ] what is a sales funnel (with examples)
-- [ ] how to track phone calls from ads
+- [x] what is a sales funnel (with examples): what-is-a-sales-funnel
+- [x] how to track phone calls from ads: how-to-track-phone-calls-from-ads
 - [ ] retargeting ads explained for small business
 - [ ] Core Web Vitals explained for business owners
 - [ ] email marketing for small business
 - [ ] Shopify vs WordPress for small business
 - [ ] AI automation ideas for small business
 - [ ] how to get more Google reviews
+- [ ] how to show up in ChatGPT and Google AI answers (generative engine optimization for small business)
+- [ ] how much do Google Ads cost per month for a small business
+- [ ] best CRM for contractors
+- [ ] AI chatbot for small business website: cost and benefits
+- [ ] website maintenance cost per month
+- [ ] SEO for dentists
+- [ ] SEO for contractors
+- [ ] Local Services Ads vs Google Ads
+- [ ] small business advertising ideas that bring customers
+- [ ] how much does it cost to build an app for a small business

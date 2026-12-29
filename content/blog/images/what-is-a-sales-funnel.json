@@ -1,0 +1,36 @@
+{
+  "slug": "what-is-a-sales-funnel",
+  "images": [
+    { "file": "overview.webp", "kind": "hero", "kicker": "Sales funnels, 2026", "title": "What is a *sales funnel?*",
+      "chips": [
+        { "value": "6.6%", "label": "of landing page visitors convert (median)" },
+        { "value": "8.18%", "label": "average Google Ads conversion rate" },
+        { "value": "58", "label": "customers from 1,000 HVAC leads" },
+        { "value": "42%", "label": "say teams skip a 2nd or 3rd try" }
+      ] },
+    { "file": "four-stages.webp", "kind": "steps", "kicker": "The four stages", "title": "From stranger *to customer*",
+      "steps": [
+        { "label": "Stage 1", "value": "Find you", "size": 52, "note": "Google, ads, referrals. Track visitors." },
+        { "label": "Stage 2", "value": "Interest", "size": 52, "note": "Clear page, prices, reviews. Track leads." },
+        { "label": "Stage 3", "value": "Decide", "size": 52, "note": "Fast reply and follow-up. Track quotes." },
+        { "label": "Stage 4", "value": "Buy", "size": 52, "note": "Easy to say yes and pay. Track customers." }
+      ] },
+    { "file": "hvac-funnel.webp", "kind": "bars", "kicker": "HVAC companies, 2026", "title": "What happens to *1,000 leads*", "gap": 34,
+      "rows": [
+        { "label": "Leads", "bars": [{ "value": 1000, "text": "1,000" }] },
+        { "label": "Real buying interest", "bars": [{ "value": 420, "text": "420" }] },
+        { "label": "Qualified by sales", "bars": [{ "value": 214, "text": "214" }] },
+        { "label": "Proposal in hand", "bars": [{ "value": 118, "text": "118" }] },
+        { "label": "Customers", "bars": [{ "value": 58, "text": "58" }] }
+      ], "source": "Our calculation from First Page Sage stage rates" },
+    { "file": "customers-per-1000-leads.webp", "kind": "bars", "kicker": "By industry, 2026", "title": "Customers won per *1,000 leads*", "gap": 24,
+      "rows": [
+        { "label": "HVAC", "bars": [{ "value": 58, "text": "58" }] },
+        { "label": "Legal services", "bars": [{ "value": 25, "text": "25" }] },
+        { "label": "Healthcare", "bars": [{ "value": 24, "text": "24" }] },
+        { "label": "Automotive", "bars": [{ "value": 20, "text": "20" }] },
+        { "label": "Real estate", "bars": [{ "value": 19, "text": "19" }] },
+        { "label": "Construction", "bars": [{ "value": 17, "text": "17" }] }
+      ], "source": "Our calculation from First Page Sage stage rates" }
+  ]
+}

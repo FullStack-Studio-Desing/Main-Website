@@ -1,0 +1,27 @@
+{
+  "slug": "how-to-track-phone-calls-from-ads",
+  "images": [
+    { "file": "overview.webp", "kind": "hero", "kicker": "Call tracking, 2026", "title": "Which ads make your *phone ring?*",
+      "chips": [
+        { "value": "60 sec", "label": "default call length in Google Ads" },
+        { "value": "39%", "label": "of paid search calls are leads" },
+        { "value": "43%", "label": "of those convert on the call" },
+        { "value": "$50", "label": "a month for entry software" }
+      ] },
+    { "file": "calls-by-channel.webp", "kind": "bars", "kicker": "Per 100 answered calls, 2026", "title": "Calls that end in a *sale or booking*", "gap": 34,
+      "rows": [
+        { "label": "ChatGPT", "bars": [{ "value": 20, "text": "20" }] },
+        { "label": "Google Business Profile", "bars": [{ "value": 18, "text": "18" }] },
+        { "label": "Paid search", "bars": [{ "value": 17, "text": "17" }] },
+        { "label": "Organic search", "bars": [{ "value": 15, "text": "15" }] },
+        { "label": "Paid social", "bars": [{ "value": 14, "text": "14" }] }
+      ], "source": "Our calculation from Invoca's 2026 benchmarks" },
+    { "file": "setup-order.webp", "kind": "steps", "kicker": "Set up in this order", "title": "Track every call *in four steps*",
+      "steps": [
+        { "label": "Step 1", "value": "Ad calls", "size": 50, "note": "Call asset plus call reporting in Google Ads. Free." },
+        { "label": "Step 2", "value": "Site calls", "size": 50, "note": "Google tag swaps your number for ad visitors. Free." },
+        { "label": "Step 3", "value": "Taps", "size": 50, "note": "GA4 event for taps on your phone link. Free." },
+        { "label": "Step 4", "value": "All calls", "size": 50, "note": "Call tracking software, from about $50 a month." }
+      ] }
+  ]
+}
