@@ -71,8 +71,8 @@ night and go live the same night (Diego, 2026-12-20): start by merging `origin/m
 - [x] lead generation for home service businesses: lead-generation-for-home-service-businesses
 - [x] what is a sales funnel (with examples): what-is-a-sales-funnel
 - [x] how to track phone calls from ads: how-to-track-phone-calls-from-ads
-- [ ] retargeting ads explained for small business
-- [ ] Core Web Vitals explained for business owners
+- [x] retargeting ads explained for small business: retargeting-ads-for-small-business
+- [x] Core Web Vitals explained for business owners: core-web-vitals-explained-for-business-owners
 - [ ] email marketing for small business
 - [ ] Shopify vs WordPress for small business
 - [ ] AI automation ideas for small business

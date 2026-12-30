@@ -1,0 +1,32 @@
+{
+  "slug": "retargeting-ads-for-small-business",
+  "images": [
+    { "file": "overview.webp", "kind": "hero", "kicker": "Retargeting ads, 2026", "title": "Bring back the visitors *who left*",
+      "chips": [
+        { "value": "$0.66-$1.23", "label": "average cost per click" },
+        { "value": "100", "label": "visitors to start on Google" },
+        { "value": "+14.6%", "label": "more people came back in a test" },
+        { "value": "2 days", "label": "for half the week-one effect" }
+      ] },
+    { "file": "timing.webp", "kind": "bars", "kicker": "Share of the first week's effect", "title": "The first two days *do half the work*", "gap": 60,
+      "rows": [
+        { "label": "By day 1", "bars": [{ "value": 33, "text": "About 33%" }] },
+        { "label": "By day 2", "bars": [{ "value": 50, "text": "About 50%" }] },
+        { "label": "By day 7", "bars": [{ "value": 100, "text": "100%" }] }
+      ], "source": "Source: Stanford GSB, BuildDirect experiment" },
+    { "file": "cost-per-click.webp", "kind": "bars", "kicker": "Average cost per click, 2026", "title": "Retargeting clicks *are cheap*", "gap": 46,
+      "rows": [
+        { "label": "Facebook traffic campaigns", "bars": [{ "value": 0.60, "text": "$0.60" }] },
+        { "label": "Google remarketing, low", "bars": [{ "value": 0.66, "text": "$0.66" }] },
+        { "label": "Google remarketing, high", "bars": [{ "value": 1.23, "text": "$1.23" }] },
+        { "label": "Facebook lead campaigns", "bars": [{ "value": 1.80, "text": "$1.80" }] }
+      ], "source": "Sources: WebFX, WordStream" },
+    { "file": "lists.webp", "kind": "steps", "kicker": "Start with these lists", "title": "Who to show *your ads to*",
+      "steps": [
+        { "label": "Hot", "value": "Days 1-7", "size": 50, "note": "Saw a pricing, service or product page. Most of the budget." },
+        { "label": "Warm", "value": "Days 8-30", "size": 50, "note": "Everyone else who visited. Fewer views per person." },
+        { "label": "Repeat", "value": "Past buyers", "size": 50, "note": "Yearly service, refills or a new season." },
+        { "label": "Exclude", "value": "New buyers", "size": 50, "note": "Reached your thank-you page. Stop showing them ads." }
+      ] }
+  ]
+}

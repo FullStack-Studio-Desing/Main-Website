@@ -1,0 +1,26 @@
+{
+  "slug": "core-web-vitals-explained-for-business-owners",
+  "images": [
+    { "file": "overview.webp", "kind": "hero", "kicker": "Core Web Vitals, 2026", "title": "Does your website *pass Google's test?*",
+      "chips": [
+        { "value": "2.5 sec", "label": "or less to show the main content" },
+        { "value": "200 ms", "label": "or less to react to a tap" },
+        { "value": "0.1", "label": "or less layout movement" },
+        { "value": "57.5%", "label": "of websites pass all three" }
+      ] },
+    { "file": "pass-rates.webp", "kind": "bars", "kicker": "Websites with a good score, Nov 2026", "title": "Loading speed is the *hardest to pass*", "gap": 46,
+      "rows": [
+        { "label": "Reacts to taps (INP)", "bars": [{ "value": 85.2, "text": "85.2%" }] },
+        { "label": "Stays steady (CLS)", "bars": [{ "value": 82.0, "text": "82.0%" }] },
+        { "label": "Loads fast (LCP)", "bars": [{ "value": 70.1, "text": "70.1%" }] },
+        { "label": "Passes all three", "bars": [{ "value": 57.5, "text": "57.5%" }] }
+      ], "source": "Source: Chrome UX Report" },
+    { "file": "platforms.webp", "kind": "bars", "kicker": "Sites with good mobile LCP, Dec 2026", "title": "Loading speed *by platform*", "gap": 46,
+      "rows": [
+        { "label": "Shopify", "bars": [{ "value": 95.7, "text": "95.7%" }] },
+        { "label": "Wix", "bars": [{ "value": 94.1, "text": "94.1%" }] },
+        { "label": "Squarespace", "bars": [{ "value": 87.7, "text": "87.7%" }] },
+        { "label": "WordPress", "bars": [{ "value": 70.1, "text": "70.1%" }] }
+      ], "source": "Source: CoreWebVitals.io" }
+  ]
+}
