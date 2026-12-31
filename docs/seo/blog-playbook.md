@@ -73,8 +73,8 @@ night and go live the same night (Diego, 2026-12-20): start by merging `origin/m
 - [x] how to track phone calls from ads: how-to-track-phone-calls-from-ads
 - [x] retargeting ads explained for small business: retargeting-ads-for-small-business
 - [x] Core Web Vitals explained for business owners: core-web-vitals-explained-for-business-owners
-- [ ] email marketing for small business
-- [ ] Shopify vs WordPress for small business
+- [x] email marketing for small business: email-marketing-for-small-business
+- [x] Shopify vs WordPress for small business: shopify-vs-wordpress-for-small-business
 - [ ] AI automation ideas for small business
 - [ ] how to get more Google reviews
 - [ ] how to show up in ChatGPT and Google AI answers (generative engine optimization for small business)

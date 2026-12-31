@@ -1,0 +1,26 @@
+{
+  "slug": "shopify-vs-wordpress-for-small-business",
+  "images": [
+    { "file": "overview.webp", "kind": "hero", "kicker": "Platform guide, 2026", "title": "Shopify or *WordPress?*",
+      "chips": [
+        { "value": "$29/mo", "label": "Shopify Basic, billed yearly" },
+        { "value": "$0", "label": "WordPress software, plus hosting" },
+        { "value": "57.9%", "label": "WordPress market share" },
+        { "value": "7.9%", "label": "Shopify market share" }
+      ] },
+    { "file": "market-share.webp", "kind": "bars", "kicker": "Share of sites with a known CMS", "title": "WordPress leads, *Shopify grows*", "gap": 40,
+      "legend": ["January 2026", "November 2026"],
+      "rows": [
+        { "label": "WordPress", "bars": [{ "value": 60.2, "text": "60.2%" }, { "value": 57.9, "text": "57.9%" }] },
+        { "label": "Shopify", "bars": [{ "value": 7.0, "text": "7.0%" }, { "value": 7.9, "text": "7.9%" }] },
+        { "label": "Wix", "bars": [{ "value": 5.8, "text": "5.8%" }, { "value": 6.2, "text": "6.2%" }] }
+      ], "source": "Source: W3Techs via Search Engine Journal" },
+    { "file": "extra-fees.webp", "kind": "bars", "kicker": "On $10,000 of monthly sales", "title": "The extra fee for *other payment providers*", "gap": 46,
+      "rows": [
+        { "label": "Basic", "bars": [{ "value": 200, "text": "$200/mo" }] },
+        { "label": "Grow", "bars": [{ "value": 100, "text": "$100/mo" }] },
+        { "label": "Advanced", "bars": [{ "value": 60, "text": "$60/mo" }] },
+        { "label": "With Shopify Payments", "bars": [{ "value": 0, "text": "$0" }] }
+      ], "source": "Calculated from Shopify US pricing" }
+  ]
+}

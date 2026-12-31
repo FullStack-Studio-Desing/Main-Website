@@ -1,0 +1,29 @@
+{
+  "slug": "email-marketing-for-small-business",
+  "images": [
+    { "file": "overview.webp", "kind": "hero", "kicker": "Email marketing, 2026", "title": "Small list, *steady sales*",
+      "chips": [
+        { "value": "43.46%", "label": "average open rate" },
+        { "value": "2.09%", "label": "average click rate" },
+        { "value": "2%", "label": "of emails are automated" },
+        { "value": "30%", "label": "of email revenue comes from them" }
+      ] },
+    { "file": "click-rates.webp", "kind": "bars", "kicker": "Email click rate by industry", "title": "Who gets *the most clicks*", "gap": 26,
+      "rows": [
+        { "label": "Legal", "bars": [{ "value": 4.9, "text": "4.90%" }] },
+        { "label": "Construction", "bars": [{ "value": 3.53, "text": "3.53%" }] },
+        { "label": "Medical and dental", "bars": [{ "value": 2.25, "text": "2.25%" }] },
+        { "label": "Real estate", "bars": [{ "value": 1.72, "text": "1.72%" }] },
+        { "label": "Retail", "bars": [{ "value": 1.27, "text": "1.27%" }] },
+        { "label": "Restaurants, cafes", "bars": [{ "value": 1.06, "text": "1.06%" }] }
+      ], "source": "Source: MailerLite, Dec 2024 to Nov 2025" },
+    { "file": "automations.webp", "kind": "bars", "kicker": "Emails that lead to an order", "title": "Automated emails *sell more*", "gap": 34,
+      "rows": [
+        { "label": "Back in stock", "bars": [{ "value": 6.72, "text": "6.72%" }] },
+        { "label": "Welcome", "bars": [{ "value": 2.11, "text": "2.11%" }] },
+        { "label": "Abandoned cart", "bars": [{ "value": 1.72, "text": "1.72%" }] },
+        { "label": "Order follow-up", "bars": [{ "value": 0.93, "text": "0.93%" }] },
+        { "label": "Regular campaign", "bars": [{ "value": 0.08, "text": "0.08%" }] }
+      ], "source": "Source: Omnisend, 2025 data" }
+  ]
+}
