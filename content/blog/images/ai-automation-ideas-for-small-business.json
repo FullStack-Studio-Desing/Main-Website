@@ -1,0 +1,33 @@
+{
+  "slug": "ai-automation-ideas-for-small-business",
+  "images": [
+    { "file": "overview.webp", "kind": "hero", "kicker": "AI automation, 2026", "title": "Hand off the *busywork*",
+      "chips": [
+        { "value": "74%", "label": "use or are testing AI tools" },
+        { "value": "48%", "label": "of users save 4+ hours a week" },
+        { "value": "78%", "label": "don't fully trust it unsupervised" },
+        { "value": "52%", "label": "of users report a return" }
+      ] },
+    { "file": "hours-saved.webp", "kind": "bars", "kicker": "Time saved each week with AI", "title": "Nearly half save *4+ hours*", "gap": 60,
+      "rows": [
+        { "label": "4 to 6 hours", "bars": [{ "value": 23, "text": "23%" }] },
+        { "label": "7 to 9 hours", "bars": [{ "value": 11, "text": "11%" }] },
+        { "label": "10 hours or more", "bars": [{ "value": 14, "text": "14%" }] }
+      ], "source": "Source: Bluevine, April 2026. Small businesses using AI." },
+    { "file": "ai-uses.webp", "kind": "bars", "kicker": "How small businesses use AI", "title": "Where AI *goes to work*", "gap": 34,
+      "rows": [
+        { "label": "Data analysis", "bars": [{ "value": 39, "text": "39%" }] },
+        { "label": "Marketing and sales", "bars": [{ "value": 37, "text": "37%" }] },
+        { "label": "Automating operations", "bars": [{ "value": 29, "text": "29%" }] },
+        { "label": "Customer service", "bars": [{ "value": 27, "text": "27%" }] },
+        { "label": "Financial management", "bars": [{ "value": 23, "text": "23%" }] }
+      ], "source": "Source: Bluevine, April 2026" },
+    { "file": "thirty-day-plan.webp", "kind": "steps", "kicker": "Your first automation", "title": "One workflow, *four weeks*",
+      "steps": [
+        { "label": "Week 1", "value": "Map it", "size": 54, "note": "List every step and cut the ones nobody needs" },
+        { "label": "Week 2", "value": "Build it", "size": 54, "note": "Connect the tools and test on yourself" },
+        { "label": "Week 3", "value": "Approve", "size": 54, "note": "Go live, but check each message first" },
+        { "label": "Week 4", "value": "Measure", "size": 54, "note": "Compare with week 1, then keep, fix or stop" }
+      ] }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "slug": "how-to-get-more-google-reviews",
+  "images": [
+    { "file": "overview.webp", "kind": "hero", "kicker": "Google reviews, 2026", "title": "Just ask, *every time*",
+      "chips": [
+        { "value": "28%", "label": "always write one if asked" },
+        { "value": "47%", "label": "avoid under 20 reviews" },
+        { "value": "74%", "label": "want the last 3 months" },
+        { "value": "89%", "label": "expect owners to reply" }
+      ] },
+    { "file": "what-customers-want.webp", "kind": "bars", "kicker": "What US consumers look for", "title": "Fresh reviews *and real replies*", "gap": 34,
+      "rows": [
+        { "label": "Owner replies", "bars": [{ "value": 89, "text": "89%" }] },
+        { "label": "From last 3 months", "bars": [{ "value": 74, "text": "74%" }] },
+        { "label": "4 stars or more", "bars": [{ "value": 68, "text": "68%" }] },
+        { "label": "At least 20 reviews", "bars": [{ "value": 47, "text": "47%" }] },
+        { "label": "From last 2 weeks", "bars": [{ "value": 32, "text": "32%" }] }
+      ], "source": "Source: BrightLocal, 2026" },
+    { "file": "reviews-per-100.webp", "kind": "bars", "kicker": "Reviews per 100 requests", "title": "Text and email *work best together*", "gap": 60,
+      "rows": [
+        { "label": "Email only", "bars": [{ "value": 15, "text": "15" }] },
+        { "label": "Text only", "bars": [{ "value": 20, "text": "20" }] },
+        { "label": "Text and email", "bars": [{ "value": 26, "text": "26" }] }
+      ], "source": "Source: GatherUp, via Search Engine Journal, 2024" },
+    { "file": "request-flow.webp", "kind": "steps", "kicker": "Review request flow", "title": "Ask once, *remind once*",
+      "steps": [
+        { "label": "Same day", "value": "Text", "size": 54, "note": "Short thank you with your direct review link" },
+        { "label": "Next day", "value": "Email", "size": 54, "note": "Same link, plus a way to reach you" },
+        { "label": "Day 3 to 5", "value": "Remind", "size": 54, "note": "One reminder, then stop" },
+        { "label": "Within a week", "value": "Reply", "size": 54, "note": "Answer every review, good or bad" }
+      ] }
+  ]
+}

@@ -75,8 +75,8 @@ night and go live the same night (Diego, 2026-12-20): start by merging `origin/m
 - [x] Core Web Vitals explained for business owners: core-web-vitals-explained-for-business-owners
 - [x] email marketing for small business: email-marketing-for-small-business
 - [x] Shopify vs WordPress for small business: shopify-vs-wordpress-for-small-business
-- [ ] AI automation ideas for small business
-- [ ] how to get more Google reviews
+- [x] AI automation ideas for small business: ai-automation-ideas-for-small-business
+- [x] how to get more Google reviews: how-to-get-more-google-reviews
 - [ ] how to show up in ChatGPT and Google AI answers (generative engine optimization for small business)
 - [ ] how much do Google Ads cost per month for a small business
 - [ ] best CRM for contractors
