@@ -77,8 +77,8 @@ night and go live the same night (Diego, 2026-12-20): start by merging `origin/m
 - [x] Shopify vs WordPress for small business: shopify-vs-wordpress-for-small-business
 - [x] AI automation ideas for small business: ai-automation-ideas-for-small-business
 - [x] how to get more Google reviews: how-to-get-more-google-reviews
-- [ ] how to show up in ChatGPT and Google AI answers (generative engine optimization for small business)
-- [ ] how much do Google Ads cost per month for a small business
+- [x] how to show up in ChatGPT and Google AI answers (generative engine optimization for small business): how-to-show-up-in-chatgpt
+- [x] how much do Google Ads cost per month for a small business: how-much-do-google-ads-cost-per-month
 - [ ] best CRM for contractors
 - [ ] AI chatbot for small business website: cost and benefits
 - [ ] website maintenance cost per month

@@ -1,0 +1,34 @@
+{
+  "slug": "how-much-do-google-ads-cost-per-month",
+  "images": [
+    { "file": "overview.webp", "kind": "hero", "kicker": "US small business guide", "title": "Google Ads cost *per month*",
+      "chips": [
+        { "value": "$1K-$2.5K", "label": "sensible monthly starting budget" },
+        { "value": "$5.42", "label": "typical cost per click" },
+        { "value": "$66.69", "label": "typical cost per lead" },
+        { "value": "8.18%", "label": "of clicks become leads" }
+      ] },
+    { "file": "cost-of-20-leads.webp", "kind": "bars", "kicker": "Monthly ad spend by industry", "title": "What *20 leads a month* would cost", "gap": 30,
+      "rows": [
+        { "label": "Auto repair and parts", "bars": [{ "value": 599, "text": "$599" }] },
+        { "label": "Beauty", "bars": [{ "value": 785, "text": "$785" }] },
+        { "label": "Dentists", "bars": [{ "value": 1459, "text": "$1,459" }] },
+        { "label": "Home improvement", "bars": [{ "value": 1818, "text": "$1,818" }] },
+        { "label": "Real estate", "bars": [{ "value": 2050, "text": "$2,050" }] },
+        { "label": "Attorneys and legal", "bars": [{ "value": 2633, "text": "$2,633" }] }
+      ], "source": "Calculated from WordStream 2026 Google Ads benchmarks" },
+    { "file": "total-monthly-cost.webp", "kind": "bars", "kicker": "With a $1,500 ad budget", "title": "Ads plus management: *the full bill*", "gap": 70,
+      "rows": [
+        { "label": "You run it yourself", "bars": [{ "value": 1500, "text": "$1,500" }] },
+        { "label": "Plus $500 management", "bars": [{ "value": 2000, "text": "$2,000" }] },
+        { "label": "Plus $2,000 management", "bars": [{ "value": 3500, "text": "$3,500" }] }
+      ], "source": "Management range: OuterBox, 2026" },
+    { "file": "budget-formula.webp", "kind": "steps", "kicker": "Illustrative example", "title": "Set your budget *from your profit*",
+      "steps": [
+        { "label": "Profit", "value": "$600", "note": "Profit from one new customer" },
+        { "label": "Close rate", "value": "25%", "note": "One in four leads buys, so a lead is worth $150" },
+        { "label": "Lead limit", "value": "$75", "note": "Keep half of that profit, spend the other half" },
+        { "label": "Budget", "value": "$1,500", "note": "20 leads a month, about 5 new customers" }
+      ] }
+  ]
+}

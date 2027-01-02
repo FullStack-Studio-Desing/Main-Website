@@ -1,0 +1,34 @@
+{
+  "slug": "how-to-show-up-in-chatgpt",
+  "images": [
+    { "file": "overview.webp", "kind": "hero", "kicker": "AI search, US data", "title": "How to show up in *ChatGPT*",
+      "chips": [
+        { "value": "45%", "label": "used AI for local picks, up from 6%" },
+        { "value": "4.1", "label": "businesses named per ChatGPT answer" },
+        { "value": "93%", "label": "of cited domains are business sites" },
+        { "value": "75%", "label": "check Google before making contact" }
+      ] },
+    { "file": "mention-rate.webp", "kind": "bars", "kicker": "Share of searches that mention the business", "title": "Maps still shows you *more often than AI*", "gap": 44,
+      "rows": [
+        { "label": "Google Maps", "bars": [{ "value": 66, "text": "66%" }] },
+        { "label": "Google AI Overviews", "bars": [{ "value": 38, "text": "38%" }] },
+        { "label": "ChatGPT", "bars": [{ "value": 33, "text": "33%" }] },
+        { "label": "Google AI Mode", "bars": [{ "value": 32, "text": "32%" }] }
+      ], "source": "Source: BrightLocal Local AI Visibility Study, 2026" },
+    { "file": "citation-sources.webp", "kind": "bars", "kicker": "Share of all citations", "title": "Where AI answers *get local facts*", "gap": 36,
+      "rows": [
+        { "label": "Business websites", "bars": [{ "value": 42, "text": "42%" }] },
+        { "label": "Google Business Profile", "bars": [{ "value": 28.63, "text": "28.6%" }] },
+        { "label": "Yelp", "bars": [{ "value": 9.53, "text": "9.5%" }] },
+        { "label": "Facebook", "bars": [{ "value": 2.23, "text": "2.2%" }] },
+        { "label": "Tripadvisor", "bars": [{ "value": 1.79, "text": "1.8%" }] }
+      ], "source": "Source: BrightLocal, 2026. ChatGPT, AI Mode and AI Overviews" },
+    { "file": "monthly-check.webp", "kind": "steps", "kicker": "Once a month", "title": "Check your AI visibility *in 30 minutes*",
+      "steps": [
+        { "label": "Ask", "value": "10 questions", "size": 46, "note": "What a real buyer would type, without your name" },
+        { "label": "Repeat", "value": "3 times each", "size": 46, "note": "Answers change, so count how often you appear" },
+        { "label": "Visits", "value": "chatgpt.com", "size": 46, "note": "Look for this source in Google Analytics" },
+        { "label": "Leads", "value": "Ask them", "size": 46, "note": "Add AI or ChatGPT to how did you find us" }
+      ] }
+  ]
+}
