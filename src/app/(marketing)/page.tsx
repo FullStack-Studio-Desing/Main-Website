@@ -9,6 +9,7 @@ import { WeeklyReport } from "@/components/sections/WeeklyReport";
 import { ClientApp } from "@/components/sections/ClientApp";
 import { Pricing } from "@/components/sections/Pricing";
 import { Proof } from "@/components/sections/Proof";
+import { InteractiveShowcase } from "@/components/sections/InteractiveShowcase";
 import { Testimonials } from "@/components/sections/Testimonials";
 import { FAQ } from "@/components/sections/FAQ";
 import { Closing } from "@/components/sections/Closing";
@@ -31,6 +32,7 @@ export default function Home() {
       <PlatformSpotlight id="meta-ads" />
       <WeeklyReport />
       <PlatformSpotlight id="custom-websites" />
+      <InteractiveShowcase />
       <Testimonials />
       <PlatformSpotlight id="hubspot" />
       <Audience />
