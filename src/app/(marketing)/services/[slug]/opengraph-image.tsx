@@ -1,5 +1,5 @@
 import { getService } from "@/data/site-copy";
-import { brandOgImage, clipOgText, mascotForService, ogContentType, ogSize } from "@/lib/og-image";
+import { brandOgImage, ogContentType, ogSize, visualForService } from "@/lib/og-image";
 
 export const runtime = "nodejs";
 export const alt = "A service from FullStack Studio Design.";
@@ -11,18 +11,16 @@ export default async function Image({ params }: { params: Promise<{ slug: string
   const service = getService(slug);
   if (!service) {
     return brandOgImage({
-      kicker: "Services",
-      title: "Seven capabilities. One team.",
-      subtitle: "Websites, apps, marketing, AI, and CRMs.",
+      title: "One team.",
       mascot: "group",
+      graphic: "showcase",
     });
   }
 
+  const visual = visualForService(service.slug);
   return brandOgImage({
-    kicker: `${service.category} · ${service.shortLabel}`,
-    title: service.title,
-    subtitle: clipOgText(service.description, 150),
-    mascot: mascotForService(service.slug),
-    footer: "One Team · Flat Monthly Plan",
+    title: visual.title,
+    mascot: visual.mascot,
+    graphic: visual.graphic,
   });
 }
